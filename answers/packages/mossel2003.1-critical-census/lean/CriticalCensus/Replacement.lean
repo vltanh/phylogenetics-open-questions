@@ -1,6 +1,6 @@
 module
 
-public import CriticalCensus.Forest
+public import CriticalCensus.Centering
 public import CriticalCensus.Energy
 
 @[expose] public noncomputable section
@@ -78,7 +78,7 @@ theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    (hp : Primitive M) (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i f, box f →
       |law b M n i f - transition (dual b M) (innovation M π) n (f ∘ decode n)
         (centered b π 0 [i])| ≤ D / ((n:ℝ)+1) := by
@@ -86,7 +86,8 @@ theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
   let B := dual b M
   let W := innovation M π
   let T := 1 + C * K
-  let A := C * T * C
+  obtain ⟨C₀, h₀, hC⟩ := centered_defects hb hM hp hπ ht ht'
+  let A := C * T * C₀
   have hc' : 0 < C := by linarith
   have ht₀ : 0 < T := by unfold T; positivity
   have ha : 0 < A := by unfold A; positivity

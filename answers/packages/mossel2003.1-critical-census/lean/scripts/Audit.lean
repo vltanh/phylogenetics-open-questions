@@ -2,11 +2,15 @@ module
 
 public meta import Lean.Elab.Command
 import all CriticalCensus.Boundary
+import all CriticalCensus.Centering
+import all CriticalCensus.Decay
 import all CriticalCensus.Defs
 import all CriticalCensus.Energy
 import all CriticalCensus.Extinction
 import all CriticalCensus.Forest
 import all CriticalCensus.Main
+import all CriticalCensus.Mixing
+import all CriticalCensus.Moments
 import all CriticalCensus.Profile
 import all CriticalCensus.Replacement
 import all CriticalCensus.Solution
@@ -59,3 +63,4 @@ end Audit
 #print axioms CriticalCensusChallenge.census_rate
 #print axioms CriticalCensusChallenge.census_forgets
 #print axioms CriticalCensusChallenge.census_profile
+#print axioms CriticalCensusChallenge.centered_defects

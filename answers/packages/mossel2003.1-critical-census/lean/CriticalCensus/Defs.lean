@@ -145,4 +145,17 @@ def RoundedProfile {d : ℕ} (b H : ℕ) (B W : Channel d) (π : Vec (d+1))
 def erasure (p : ℝ) : Channel 2 :=
   fun i j => if i = 0 then (if j = 0 then p else 1 - p) else (if j = 0 then 0 else 1)
 
+def Primitive {q : ℕ} (M : Channel q) : Prop :=
+  ∃ L : ℕ, 0 < L ∧ ∀ i j, 0 < (M ^ L) i j
+
+def Stationary {q : ℕ} (M : Channel q) (π : Vec q) : Prop :=
+  (∀ i, 0 < π i) ∧ (∑ i, π i = 1) ∧ ∀ a, ∑ i, π i * M i a = π a
+
+def share {q : ℕ} (b n : ℕ) (a : Fin q) (xs : Level q) : ℝ :=
+  (counts xs a : ℝ) / (b:ℝ)^n
+
+def moment {q : ℕ} (b : ℕ) (M : Channel q) (a : Fin q) (z : ℝ)
+    (n : ℕ) (i : Fin q) : ℝ :=
+  forest b M n [i] (fun xs => (share b n a xs - z)^2)
+
 end CriticalCensus

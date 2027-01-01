@@ -30,10 +30,10 @@ theorem census_rate {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    (hp : Primitive M) (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
       distance b M n i j ≤ D / Real.sqrt ((n:ℝ)+1) := by
-  obtain ⟨D, hD₀, herr⟩ := census_gaussian hd hb hH hM hs ho ht ht' hc hD hL hC hG
+  obtain ⟨D, hD₀, herr⟩ := census_gaussian hd hb hH hM hs ho ht ht' hc hD hL hp hπ hG
   obtain ⟨K, hK, hlev⟩ := control_energy hd _ _ hH hs ho
   have hC₀ : 0 < C := zero_lt_one.trans_le hc
   refine ⟨C * Real.sqrt K + 2 * D, by positivity, ?_⟩
@@ -58,9 +58,9 @@ theorem census_forgets {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    (hp : Primitive M) (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
     Forgets b M Set.univ := by
-  obtain ⟨D, hD₀, hrate⟩ := census_rate hd hb hH hM hs ho ht ht' hc hD hL hC hG
+  obtain ⟨D, hD₀, hrate⟩ := census_rate hd hb hH hM hs ho ht ht' hc hD hL hp hπ hG
   intro ε hε
   obtain ⟨N, hN⟩ := exists_nat_ge ((D / ε) ^ 2)
   refine ⟨max H N, ?_⟩
@@ -76,12 +76,12 @@ theorem census_profile {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C)
+    (hp : Primitive M) (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C)
     (hR : RoundedProfile b H (dual b M) (innovation M π) π C decode) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
       |distance b M n i j - PairProfile (dual b M) (innovation M π) n
         (centered b π 0 [i]) (centered b π 0 [j])| ≤ D / ((n:ℝ)+1) := by
-  obtain ⟨D, hD₀, herr⟩ := census_gaussian hd hb hH hM hs ho ht ht' hc hD hL hC hG
+  obtain ⟨D, hD₀, herr⟩ := census_gaussian hd hb hH hM hs ho ht ht' hc hD hL hp hπ hG
   have hC₀ : 0 < C := zero_lt_one.trans_le hc
   refine ⟨2 * D + C, by positivity, ?_⟩
   intro n hn i j

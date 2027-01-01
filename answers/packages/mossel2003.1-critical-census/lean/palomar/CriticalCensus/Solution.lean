@@ -87,11 +87,11 @@ theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    (hp : Primitive M) (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i f, box f →
       |law b M n i f - transition (dual b M) (innovation M π) n (f ∘ decode n)
         (centered b π 0 [i])| ≤ D / ((n:ℝ)+1) := by
-  exact @CriticalCensus.census_gaussian d b H M π θ C decode hd hb hH hM hs ho ht ht' hc hD hL hC hG
+  exact @CriticalCensus.census_gaussian d b H M π θ C decode hd hb hH hM hs ho ht ht' hc hD hL hp hπ hG
 
 theorem census_rate {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
@@ -99,10 +99,10 @@ theorem census_rate {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    (hp : Primitive M) (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
       distance b M n i j ≤ D / Real.sqrt ((n:ℝ)+1) := by
-  exact @CriticalCensus.census_rate d b H M π θ C decode hd hb hH hM hs ho ht ht' hc hD hL hC hG
+  exact @CriticalCensus.census_rate d b H M π θ C decode hd hb hH hM hs ho ht ht' hc hD hL hp hπ hG
 
 theorem census_forgets {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
@@ -110,9 +110,9 @@ theorem census_forgets {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    (hp : Primitive M) (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
     Forgets b M Set.univ := by
-  exact @CriticalCensus.census_forgets d b H M π θ C decode hd hb hH hM hs ho ht ht' hc hD hL hC hG
+  exact @CriticalCensus.census_forgets d b H M π θ C decode hd hb hH hM hs ho ht ht' hc hD hL hp hπ hG
 
 theorem census_profile {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
@@ -120,11 +120,17 @@ theorem census_profile {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C)
+    (hp : Primitive M) (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C)
     (hR : RoundedProfile b H (dual b M) (innovation M π) π C decode) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
       |distance b M n i j - PairProfile (dual b M) (innovation M π) n
         (centered b π 0 [i]) (centered b π 0 [j])| ≤ D / ((n:ℝ)+1) := by
-  exact @CriticalCensus.census_profile d b H M π θ C decode hd hb hH hM hs ho ht ht' hc hD hL hC hG hR
+  exact @CriticalCensus.census_profile d b H M π θ C decode hd hb hH hM hs ho ht ht' hc hD hL hp hπ hG hR
+
+theorem centered_defects {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    {θ : ℝ} (hb : 2 ≤ b) (hM : Stochastic M) (hp : Primitive M)
+    (hs : Stationary M π) (ht : 0 < θ) (ht' : θ < 1) :
+    ∃ D : ℝ, 0 < D ∧ Centering b M π θ D := by
+  exact @CriticalCensus.centered_defects d b M π θ hb hM hp hs ht ht'
 
 end CriticalCensusChallenge
