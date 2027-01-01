@@ -1,6 +1,7 @@
 module
 
 public meta import Lean.Elab.Command
+import all NNISPRGap.Acceptance
 import all NNISPRGap.Agreement
 import all NNISPRGap.Apply
 import all NNISPRGap.Average
@@ -42,9 +43,11 @@ import all NNISPRGap.LocalGain
 import all NNISPRGap.LongRun
 import all NNISPRGap.Main
 import all NNISPRGap.MainResult
+import all NNISPRGap.Metropolis
 import all NNISPRGap.Model
 import all NNISPRGap.Normalization
 import all NNISPRGap.Observations
+import all NNISPRGap.Offer
 import all NNISPRGap.Optimizer
 import all NNISPRGap.Parameters
 import all NNISPRGap.Pendant
@@ -57,6 +60,7 @@ import all NNISPRGap.Pulse
 import all NNISPRGap.Rare
 import all NNISPRGap.Reconstruct
 import all NNISPRGap.Regraft
+import all NNISPRGap.Rejection
 import all NNISPRGap.Resample
 import all NNISPRGap.Samples
 import all NNISPRGap.Sampling
@@ -140,3 +144,7 @@ end Audit
 #print axioms NNISPRGapChallenge.average_mixes
 #print axioms NNISPRGapChallenge.fast
 #print axioms NNISPRGapChallenge.mixing_separation
+#print axioms NNISPRGapChallenge.uniform_proposal
+#print axioms NNISPRGapChallenge.metropolis_stationary
+#print axioms NNISPRGapChallenge.metropolis_drift
+#print axioms NNISPRGapChallenge.metropolis_mixes

@@ -4,6 +4,7 @@ public import NNISPRGap.Lift
 public import NNISPRGap.Comparisons
 public import NNISPRGap.Trap
 public import NNISPRGap.Fast
+public import NNISPRGap.Metropolis
 
 @[expose] public noncomputable section
 
@@ -41,7 +42,9 @@ theorem mixing_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
   have hn : 0 < n := lt_of_lt_of_le (by decide : 0 < 5) q.nodes
   obtain ⟨hheat, hstat, hmix⟩ := fast (D := 256) hn (by decide) hpos G.bath hg hi
     (by simpa using hrange)
-  refine ⟨hpos, normalized_pmf hpos (G.lift mode), hheat, hstat, hmix, ?_⟩
+  obtain ⟨hmh, hms, hmm⟩ := metropolis_mixes (D := 256) hn (by decide) hpos G.bath hg hi
+    (by simpa using hrange)
+  refine ⟨hpos, normalized_pmf hpos (G.lift mode), hheat, hstat, hmix, hmh, hms, hmm, ?_⟩
   intro P hP hs hl t ht
   exact (escape_time (scale_bounds q).1 hg ht).trans
     (slow hpos hP hs G.away G.degree hl (fun y hy ↦ log_gain G q hN hd hw (hboundary y hy))

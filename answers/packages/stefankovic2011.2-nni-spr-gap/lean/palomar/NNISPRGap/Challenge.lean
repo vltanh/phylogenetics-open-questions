@@ -414,11 +414,25 @@ structure Construction (Ω E X R : Type) [Fintype Ω] [Fintype E] [Fintype R] (n
   repair : ∀ x, (∃ T, validCore T ∧ x = lift T) ∨
     ∃ y, share k x y ∧ ∀ q : Scale n, edit D q (F x) (F y)
 
+def proposal {Ω : Type} [Fintype Ω] (k : Finset Ω → ℝ) : Kernel Ω :=
+  heat (fun _ => 1) k
+
+def accept {Ω : Type} (w : Distribution Ω) (x y : Ω) : ℝ :=
+  min 1 (w y / w x)
+
+def metropolis {Ω : Type} [Fintype Ω] [DecidableEq Ω] (w : Distribution Ω)
+    (Q : Kernel Ω) : Kernel Ω := fun x y =>
+  Q x y * accept w x y +
+    if y = x then ∑ z, Q x z * (1 - accept w x z) else 0
+
 def separated {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [DecidableEq Ω]
     {n : ℕ} (G : Construction Ω E X R n) (w : Distribution Ω) (g : ℝ) : Prop :=
   (∀ x, 0 < w x) ∧ pmf (normalized w) ∧ stochastic (heat w G.k) ∧
   stationary (heat w G.k) (normalized w) ∧
   (∀ x, tv (run (heat w G.k) x (64*256*n^3)) (normalized w) ≤ 1/8) ∧
+  stochastic (metropolis w (proposal G.k)) ∧
+  stationary (metropolis w (proposal G.k)) (normalized w) ∧
+  (∀ x, tv (run (metropolis w (proposal G.k)) x (128*256*n^4)) (normalized w) ≤ 1/8) ∧
   ∀ P : Kernel Ω, stochastic P → stationary P (normalized w) →
     (∀ y, y ≠ G.lift trap → y ∉ G.boundary → P (G.lift trap) y = 0) →
     ∀ t : ℕ, (t:ℝ) ≤ Real.exp (g/2) →
@@ -781,6 +795,35 @@ theorem mixing_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
     {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}
     (hw : ∀ x, covered q (G.F x) d (w x)) :
     separated G w (gap q N) := by
+  sorry
+
+theorem uniform_proposal {Ω : Type} [Fintype Ω] {n : ℕ} {k : Finset Ω → ℝ}
+    (hn : 0 < n) (hk : blocks n k) :
+    stochastic (proposal k) ∧ (∀ x y, proposal k x y = proposal k y x) ∧
+    ∀ x y, share k x y → 1/(8*(n:ℝ)^2) ≤ proposal k x y := by
+  sorry
+
+theorem metropolis_stationary {Ω : Type} [Fintype Ω] [DecidableEq Ω]
+    {w : Distribution Ω} {Q : Kernel Ω} (hw : ∀ x, 0 < w x) (hQ : stochastic Q)
+    (hs : ∀ x y, Q x y = Q y x) :
+    stochastic (metropolis w Q) ∧ stationary (metropolis w Q) (normalized w) := by
+  sorry
+
+theorem metropolis_drift {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ}
+    {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
+    (hn : 0 < n) (hw : ∀ x, 0 < w x) (hk : blocks n k) (hg : 0 < g)
+    (hi : improves w z k g) :
+    drift (metropolis w (proposal k)) (potential w z) z 1 (g/(8*(n:ℝ)^2)) := by
+  sorry
+
+theorem metropolis_mixes {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n D : ℕ}
+    {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
+    (hn : 0 < n) (hD : 0 < D) (hw : ∀ x, 0 < w x)
+    (hk : blocks n k) (hg : 256 * (n:ℝ)^2 ≤ g)
+    (hi : improves w z k g) (hr : ∀ x, potential w z x ≤ D * (n:ℝ)^2 * g) :
+    stochastic (metropolis w (proposal k)) ∧
+    stationary (metropolis w (proposal k)) (normalized w) ∧
+    ∀ x, tv (run (metropolis w (proposal k)) x (128*D*n^4)) (normalized w) ≤ 1/8 := by
   sorry
 
 end NNISPRGapChallenge

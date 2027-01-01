@@ -41,11 +41,25 @@ structure Construction (Ω E X R : Type) [Fintype Ω] [Fintype E] [Fintype R] (n
   repair : ∀ x, (∃ T, validCore T ∧ x = lift T) ∨
     ∃ y, share k x y ∧ ∀ q : Scale n, edit D q (F x) (F y)
 
+def proposal {Ω : Type} [Fintype Ω] (k : Finset Ω → ℝ) : Kernel Ω :=
+  heat (fun _ => 1) k
+
+def accept {Ω : Type} (w : Distribution Ω) (x y : Ω) : ℝ :=
+  min 1 (w y / w x)
+
+def metropolis {Ω : Type} [Fintype Ω] [DecidableEq Ω] (w : Distribution Ω)
+    (Q : Kernel Ω) : Kernel Ω := fun x y =>
+  Q x y * accept w x y +
+    if y = x then ∑ z, Q x z * (1 - accept w x z) else 0
+
 def separated {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [DecidableEq Ω]
     {n : ℕ} (G : Construction Ω E X R n) (w : Distribution Ω) (g : ℝ) : Prop :=
   (∀ x, 0 < w x) ∧ pmf (normalized w) ∧ stochastic (heat w G.k) ∧
   stationary (heat w G.k) (normalized w) ∧
   (∀ x, tv (run (heat w G.k) x (64*256*n^3)) (normalized w) ≤ 1/8) ∧
+  stochastic (metropolis w (proposal G.k)) ∧
+  stationary (metropolis w (proposal G.k)) (normalized w) ∧
+  (∀ x, tv (run (metropolis w (proposal G.k)) x (128*256*n^4)) (normalized w) ≤ 1/8) ∧
   ∀ P : Kernel Ω, stochastic P → stationary P (normalized w) →
     (∀ y, y ≠ G.lift trap → y ∉ G.boundary → P (G.lift trap) y = 0) →
     ∀ t : ℕ, (t:ℝ) ≤ Real.exp (g/2) →

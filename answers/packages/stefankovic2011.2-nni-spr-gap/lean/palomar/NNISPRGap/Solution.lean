@@ -211,4 +211,33 @@ theorem mixing_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
     separated G w (gap q N) := by
   exact @NNISPRGap.mixing_separation Ω E X R _ _ _ _ _ n N G q hN d hd w hw
 
+theorem uniform_proposal {Ω : Type} [Fintype Ω] {n : ℕ} {k : Finset Ω → ℝ}
+    (hn : 0 < n) (hk : blocks n k) :
+    stochastic (proposal k) ∧ (∀ x y, proposal k x y = proposal k y x) ∧
+    ∀ x y, share k x y → 1/(8*(n:ℝ)^2) ≤ proposal k x y := by
+  exact @NNISPRGap.uniform_proposal Ω _ n k hn hk
+
+theorem metropolis_stationary {Ω : Type} [Fintype Ω] [DecidableEq Ω]
+    {w : Distribution Ω} {Q : Kernel Ω} (hw : ∀ x, 0 < w x) (hQ : stochastic Q)
+    (hs : ∀ x y, Q x y = Q y x) :
+    stochastic (metropolis w Q) ∧ stationary (metropolis w Q) (normalized w) := by
+  exact @NNISPRGap.metropolis_stationary Ω _ _ w Q hw hQ hs
+
+theorem metropolis_drift {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ}
+    {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
+    (hn : 0 < n) (hw : ∀ x, 0 < w x) (hk : blocks n k) (hg : 0 < g)
+    (hi : improves w z k g) :
+    drift (metropolis w (proposal k)) (potential w z) z 1 (g/(8*(n:ℝ)^2)) := by
+  exact @NNISPRGap.metropolis_drift Ω _ _ n w k z g hn hw hk hg hi
+
+theorem metropolis_mixes {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n D : ℕ}
+    {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
+    (hn : 0 < n) (hD : 0 < D) (hw : ∀ x, 0 < w x)
+    (hk : blocks n k) (hg : 256 * (n:ℝ)^2 ≤ g)
+    (hi : improves w z k g) (hr : ∀ x, potential w z x ≤ D * (n:ℝ)^2 * g) :
+    stochastic (metropolis w (proposal k)) ∧
+    stationary (metropolis w (proposal k)) (normalized w) ∧
+    ∀ x, tv (run (metropolis w (proposal k)) x (128*D*n^4)) (normalized w) ≤ 1/8 := by
+  exact @NNISPRGap.metropolis_mixes Ω _ _ n D w k z g hn hD hw hk hg hi hr
+
 end NNISPRGapChallenge
