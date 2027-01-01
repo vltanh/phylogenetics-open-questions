@@ -55,13 +55,12 @@ private theorem signal_large {A D : ℝ} (ha : 0 < A) (hd : 0 < D) :
   rw [mul_comm _ (A/2), mul_assoc, ← sq, Real.sq_sqrt (by positivity)]
 
 theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
+    {θ C : ℝ} {J₀ : Noise d}
     (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
+    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
     (hπ : Stationary M π)
-    (hR : RoundedProfile b H (dual b M) (innovation M π) π C decode)
     (hcrit : AtBoundary b M) :
     ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,
       c / Real.sqrt ((n:ℝ)+1) ≤ distance b M n i j := by
@@ -76,7 +75,7 @@ theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
   let L := min (Real.sqrt (c / (1+w))) 1
   have hl : 0 < L := by unfold L; positivity
   obtain ⟨g, hg, hgauss⟩ := normal_lower
-  obtain ⟨D,hD',hprofile⟩ := census_profile hd hb hH hM hbound hpow ht ht' hc hD hL hπ hR
+  obtain ⟨D,hD',hprofile⟩ := census_profile hd hb hH hM hbound hpow ht ht' hc hD hL hπ
   obtain ⟨N, hN⟩ := signal_large (mul_pos hg hl) hD'
   refine ⟨a.castSucc, Fin.last d, g*L/2, by positivity, max N H, ?_⟩
   intro n hn

@@ -4,6 +4,7 @@ public import CriticalCensus.Centering
 public import CriticalCensus.Smoothing
 public import CriticalCensus.Visibility
 public import CriticalCensus.Spectrum
+public import CriticalCensus.Blocks
 
 @[expose] public noncomputable section
 
@@ -75,14 +76,14 @@ private theorem forest_error {q b : ℕ} {M : Channel q}
     exact forest_mono hM b j [i] fun t ht => (le_abs_self _).trans (h t (by simpa using ht))
 
 theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
+    {θ C : ℝ} {J₀ : Noise d}
     (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
+    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
     (hπ : Stationary M π) :
-    ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i f, box f →
-      |law b M n i f - transition (dual b M) (innovation M π) n (f ∘ decode n)
+    ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i f, box f → Measurable f →
+      |law b M n i (blur J₀ n f) - transition (dual b M) (innovation M π) n f
         (centered b π 0 [i])| ≤ D / ((n:ℝ)+1) := by
   have hp : Primitive M := ⟨H, hH, hpow⟩
   have hs := (reduced_spectrum hb hM hp hπ).1 hbound
@@ -93,41 +94,55 @@ theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
   let W := innovation M π
   let T := 1 + J * K
   obtain ⟨C₀, h₀, hC⟩ := centered_defects hb hM hp hπ ht ht'
-  let A := C * T * C₀
+  let A := (2*C) * T * C₀
   have hc' : 0 < C := by linarith
   have ht₀ : 0 < T := by unfold T; positivity
   have ha : 0 < A := by unfold A; positivity
   refine ⟨2 * (A * (2*(H:ℝ)+1)), by positivity, ?_⟩
-  intro n hn i f hf
-  let g := f ∘ decode n
-  have hg : box g := fun _ => hf _
-  have hm : Measurable g := hD.1 n f hf
-  let U := fun j r => forest b M j [i] (fun x => transition B W r g (centered b π j x))
-  have u0 : U 0 n = transition B W n g (centered b π 0 [i]) := rfl
-  have uN : U n 0 = law b M n i f := by rw [hD.2 n hn i f hf]; rfl
+  intro n hn i g hg hm
+  let U := fun j r => forest b M j [i] (observe b π J₀ j r (transition B W r g))
+  have u0 : U 0 n = transition B W n g (centered b π 0 [i]) := by
+    simp only [U, forest, observe, ite_eq_right (by omega : n ≠ 0)]
+  have uN : U n 0 = law b M n i (blur J₀ n g) := rfl
   rw [abs_sub_comm, ← u0, ← uN]
   refine summation hH A ha U n ?_ hn
-  intro j h r he h₁ h₂ hr
+  intro j h r _ h₁ h₂ hr
   let t := transition B W r g
-  obtain ⟨L, hpos, hsmall, hbox, hfit, hcomp⟩ : ∃ L : ℝ, 0 ≤ L ∧
-      L ≤ T / ((r:ℝ)+1) ∧ box t ∧
-      (quadraticError L t ∨ (L = 1 ∧ ∃ f, box f ∧ t = fun z => f (decode (j+h) z))) ∧
+  obtain ⟨L, hpos, hsmall, hbox, hmeas, hfit, hcomp⟩ : ∃ L : ℝ, 0 ≤ L ∧
+      L ≤ T / ((r:ℝ)+1) ∧ box t ∧ Measurable t ∧
+      (if r = 0 then L = 1 else quadraticError L t) ∧
       transition B W h t = transition B W (h+r) g := by
     rcases hr with rfl | hr
-    · have hh : j+h = n := by omega
-      exact ⟨1, zero_le_one, by simp [T, mul_nonneg hJ.le hk.le], hg,
-        Or.inr ⟨rfl, f, hf, by rw [hh]; rfl⟩, rfl⟩
-    · exact ⟨J * K / ((r:ℝ)+1), by positivity, by unfold T; gcongr; linarith,
-        hG.1 r hr g hg hm, Or.inl (hG.2.2.1 K hk hK r hr g hg hm),
+    · exact ⟨1, zero_le_one, by simp [T, mul_nonneg hJ.le hk.le], hg, hm, rfl, rfl⟩
+    · have hmeas : Measurable t := by
+        apply Continuous.measurable
+        apply LipschitzWith.continuous (K := ⟨J * Real.sqrt K / Real.sqrt ((r:ℝ)+1), by positivity⟩)
+        apply LipschitzWith.of_dist_le_mul
+        intro x y
+        rw [Real.dist_eq, dist_eq_norm]
+        change _ ≤ J * Real.sqrt K / Real.sqrt ((r:ℝ)+1) * _
+        rw [div_mul_eq_mul_div]
+        exact hG.2.2.2 K hk hK r hr g hg hm x y
+      exact ⟨J * K / ((r:ℝ)+1), by positivity, by unfold T; gcongr; linarith,
+        hG.1 r hr g hg hm, hmeas, by rw [ite_eq_right (by omega : r ≠ 0)]; exact hG.2.2.1 K hk hK r hr g hg hm,
         hG.2.1 h h₁ r hr g hg hm⟩
+  have hv := gramian_posDef (covariance_symm M π) ho h₁
   have step := forest_error (b := b) hM j i
-    (fun x => forest b M h x (fun y => t (centered b π (j+h) y)))
-    (fun x => transition B W h t (centered b π j x)) (residual b π θ j) (C * L)
-    (fun x hx => hL j h h₁ h₂ x hx t hbox L hpos hfit)
+    (fun x => forest b M h x (observe b π J₀ (j+h) r t))
+    (fun x => transition B W h t (centered b π j x)) (residual b π θ j) (2*C * L)
+    (fun x hx => block_compare hd hb hH hM hπ ht ht' hc hD hL j h r h₁ h₂ x hx hv
+      t hbox hmeas L hpos hfit)
   rw [hcomp, ← forest_split] at step
   rw [abs_sub_comm]
+  have ue : U j (h+r) = forest b M j [i]
+      (fun x => transition B W (h+r) g (centered b π j x)) := by
+    unfold U
+    apply congrArg (forest b M j [i])
+    funext x
+    simp only [observe, ite_eq_right (by omega : h+r ≠ 0)]
+  rw [ue]
   refine step.trans ?_
-  refine (mul_le_mul (mul_le_mul_of_nonneg_left hsmall hc'.le) (hC j i)
+  refine (mul_le_mul (mul_le_mul_of_nonneg_left hsmall (by positivity : 0 ≤ 2*C)) (hC j i)
     ?_ (by positivity)).trans ?_
   · nth_rw 1 [← forest_const hM b j [i] 0]
     apply forest_mono hM

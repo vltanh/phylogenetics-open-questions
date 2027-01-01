@@ -6,9 +6,6 @@ public import CriticalCensus.Forest
 
 namespace CriticalCensus
 
-def reachableList {q : ℕ} (b : ℕ) (M : Channel q) (n : ℕ) (x y : Level q) : Prop :=
-  0 < forest b M n x (fun t => if t = y then 1 else 0)
-
 private theorem test_pos {p : Prop} [Decidable p] :
     0 < (if p then (1 : ℝ) else 0) ↔ p := by
   by_cases h : p <;> simp [h]

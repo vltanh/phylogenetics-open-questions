@@ -103,39 +103,54 @@ def quadraticError {d : ℕ} (L : ℝ) (f : Vec d → ℝ) : Prop :=
 def residual {d : ℕ} (b : ℕ) (π : Vec (d+1)) (θ : ℝ) (j : ℕ) (xs : Level (d+1)) : ℝ :=
   θ ^ j + ∑ i, |(counts xs i : ℝ) / (b : ℝ)^j - π i|
 
-def BlockEstimate {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
-    (θ C : ℝ) (decode : ℕ → Vec d → Counts (d+1)) : Prop :=
+def reachableList {q : ℕ} (b : ℕ) (M : Channel q) (n : ℕ) (x y : Level q) : Prop :=
+  0 < forest b M n x (fun t => if t = y then 1 else 0)
+
+abbrev Noise (d : ℕ) := ℕ → Counts (d+1) → Vec d → ℝ
+
+def blur {d : ℕ} (J : Noise d) (n : ℕ) (f : Vec d → ℝ) (c : Counts (d+1)) : ℝ :=
+  ∫ z, f z * J n c z
+
+def centroid {d : ℕ} (b : ℕ) (π : Vec (d+1)) (n : ℕ) (c : Counts (d+1)) : Vec d :=
+  fun i => ((c i.castSucc : ℝ) - (b : ℝ)^n * π i.castSucc) / (Real.sqrt b)^n
+
+def balanced {d : ℕ} (p : Vec d → ℝ) (x : Vec d) : Prop :=
+  (∀ z, 0 ≤ p z) ∧ MeasureTheory.Integrable p ∧ (∫ z, p z) = 1 ∧
+  ∀ u : Vec d, MeasureTheory.Integrable (fun z => dotProduct u (z-x) * p z) ∧
+    (∫ z, dotProduct u (z-x) * p z) = 0
+
+def Cells {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
+    (θ C : ℝ) (J : Noise d) : Prop :=
+  ∀ n ≥ H,
+    (∀ c, let x := centroid b π n c
+      balanced (J n c) x ∧ Measurable (J n c) ∧
+      MeasureTheory.Integrable (fun z => ‖z-x‖^2 * J n c z) ∧
+        (∫ z, ‖z-x‖^2 * J n c z) ≤ C * θ^n) ∧
+    ∀ i j x y, reachableList b M n [i] x → reachableList b M n [j] y →
+      ∀ z, 0 < J n (counts x) z → 0 < J n (counts y) z → counts x = counts y
+
+def mixture {d : ℕ} (b : ℕ) (M : Channel (d+1)) (J : Noise d)
+    (j h : ℕ) (xs : Level (d+1)) (z : Vec d) : ℝ :=
+  forest b M h xs (fun ys => J (j+h) (counts ys) z)
+
+def weighted {d : ℕ} (p q : Vec d → ℝ) (x z : Vec d) : ℝ :=
+  (1 + ‖z-x‖^2) * |p z - q z|
+
+def LocalLimit {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
+    (θ C : ℝ) (J : Noise d) : Prop :=
   ∀ (j h : ℕ), H ≤ h → h ≤ 2*H → ∀ xs : Level (d+1), xs.length = b^j →
-  ∀ g : Vec d → ℝ, box g → ∀ L : ℝ, 0 ≤ L →
-  (quadraticError L g ∨
-    (L = 1 ∧ ∃ f, box f ∧ g = fun z => f (decode (j+h) z))) →
-  |forest b M h xs (fun ys => g (centered b π (j+h) ys)) -
-    transition (dual b M) (innovation M π) h g (centered b π j xs)| ≤
-    C * L * residual b π θ j xs
+  let x := ((dual b M)^h).transpose.mulVec (centered b π j xs)
+  let V := gramian (dual b M) (innovation M π) h
+  let w := weighted (mixture b M J j h xs) (fun z => density V (z-x)) x
+  MeasureTheory.Integrable w ∧ (∫ z, w z) ≤ C * residual b π θ j xs
 
 def Centering {d : ℕ} (b : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
     (θ C : ℝ) : Prop :=
   ∀ j i, forest b M j [i] (residual b π θ j) ≤ C / ((j:ℝ)+1)^3
 
-def Decodes {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
-    (decode : ℕ → Vec d → Counts (d+1)) : Prop :=
-  (∀ n f, box f → Measurable (f ∘ decode n)) ∧
-  ∀ n ≥ H, ∀ i f, box f → law b M n i f =
-    forest b M n [i] (fun ys => f (decode n (centered b π n ys)))
-
 def PairProfile {d : ℕ} (B W : Channel d) (r : ℕ) (x y : Vec d) : ℝ :=
   let t := Real.sqrt (form (gramian B W r)⁻¹ ((B ^ r).transpose.mulVec (x-y))) / 2
   2 * (∫ z : ℝ in Set.Iic t, Real.exp (-(z^2)/2) / Real.sqrt (2 * Real.pi)) - 1
-
-def RoundedProfile {d : ℕ} (b H : ℕ) (B W : Channel d) (π : Vec (d+1))
-    (C : ℝ) (decode : ℕ → Vec d → Counts (d+1)) : Prop :=
-  ∀ n ≥ H, ∀ i j : Fin (d+1),
-  let x := centered b π 0 [i]
-  let y := centered b π 0 [j]
-  let discrepancy := fun f : Counts (d+1) → ℝ =>
-    |transition B W n (f ∘ decode n) x - transition B W n (f ∘ decode n) y|
-  (∀ f, box f → discrepancy f ≤ PairProfile B W n x y) ∧
-  ∃ f, box f ∧ PairProfile B W n x y ≤ discrepancy f + C / ((n:ℝ)+1)
 
 def erasure (p : ℝ) : Channel 2 :=
   fun i j => if i = 0 then (if j = 0 then p else 1 - p) else (if j = 0 then 0 else 1)

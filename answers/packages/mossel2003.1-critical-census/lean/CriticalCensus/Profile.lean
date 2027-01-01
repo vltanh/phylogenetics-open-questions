@@ -1,6 +1,8 @@
 module
 
 public import CriticalCensus.Replacement
+public import CriticalCensus.PairLaw
+public import CriticalCensus.Recovery
 
 @[expose] public noncomputable section
 
@@ -25,11 +27,11 @@ private theorem centered_zero_dist {d : ℕ} (b : ℕ) (π : Vec (d+1)) (i j : F
     (sub_le_self _ (Nat.cast_nonneg _)).trans (h j)⟩
 
 theorem census_rate {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
+    {θ C : ℝ} {J₀ : Noise d}
     (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
+    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
     (hπ : Stationary M π) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
       distance b M n i j ≤ D / Real.sqrt ((n:ℝ)+1) := by
@@ -43,11 +45,12 @@ theorem census_rate {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
   intro n hn i j
   apply distance_le
   intro f hf
-  refine (pair_error (herr n hn i f hf) (herr n hn j f hf)).1.trans ?_
+  obtain ⟨g,hg,hm,he⟩ := recover hM hD hn hf
+  rw [he i, he j]
+  refine (pair_error (herr n hn i g hg hm) (herr n hn j g hg hm)).1.trans ?_
   rw [add_div, mul_div_assoc 2]
   apply add_le_add
-  · have hderiv := hG.2.2.2 K hK hlev n hn (f ∘ decode n) (fun x => hf (decode n x))
-      (hD.1 n f hf) (centered b π 0 [i]) (centered b π 0 [j])
+  · have hderiv := hG.2.2.2 K hK hlev n hn g hg hm (centered b π 0 [i]) (centered b π 0 [j])
     refine hderiv.trans (div_le_div_of_nonneg_right ?_ (Real.sqrt_nonneg _))
     exact mul_le_of_le_one_right (by positivity) (centered_zero_dist b π i j)
   · have hsqrt : Real.sqrt ((n : ℝ) + 1) ≤ (n : ℝ) + 1 :=
@@ -56,11 +59,11 @@ theorem census_rate {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
       (div_le_div_of_nonneg_left hD₀.le (by positivity) hsqrt) (by norm_num)
 
 theorem census_forgets {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
+    {θ C : ℝ} {J₀ : Noise d}
     (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
+    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
     (hπ : Stationary M π) :
     Forgets b M Set.univ := by
   obtain ⟨D, hD₀, hrate⟩ := census_rate hd hb hH hM hbound hpow ht ht' hc hD hL hπ
@@ -74,30 +77,33 @@ theorem census_forgets {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hN.trans ((Nat.cast_le.mpr hnN).trans (le_add_of_nonneg_right zero_le_one)))
 
 theorem census_profile {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
+    {θ C : ℝ} {J₀ : Noise d}
     (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hπ : Stationary M π)
-    (hR : RoundedProfile b H (dual b M) (innovation M π) π C decode) :
+    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
+    (hπ : Stationary M π) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
       |distance b M n i j - PairProfile (dual b M) (innovation M π) n
         (centered b π 0 [i]) (centered b π 0 [j])| ≤ D / ((n:ℝ)+1) := by
   obtain ⟨D, hD₀, herr⟩ := census_gaussian hd hb hH hM hbound hpow ht ht' hc hD hL hπ
-  refine ⟨2 * D + C, by positivity, ?_⟩
+  have ho := visible hd hb hM hπ hpow
+  refine ⟨2 * D, by positivity, ?_⟩
   intro n hn i j
-  obtain ⟨hupper, f, hf, hlower⟩ := hR n hn i j
-  rw [add_div, mul_div_assoc 2, abs_sub_le_iff]
+  obtain ⟨hupper, f, hf, hm, hlower⟩ := gaussian_pair hd hH (covariance_symm M π) ho hn
+    (centered b π 0 [i]) (centered b π 0 [j])
+  rw [mul_div_assoc 2, abs_sub_le_iff]
   constructor
   · rw [sub_le_iff_le_add']
     apply distance_le
-    intro g hg
-    exact (pair_error (herr n hn i g hg) (herr n hn j g hg)).1.trans
-      (add_le_add (hupper g hg) (le_add_of_nonneg_right (by positivity)))
-  · rw [sub_le_iff_le_add', ← add_assoc]
-    have hpair := (pair_error (herr n hn i f hf) (herr n hn j f hf)).2
-    exact hlower.trans (add_le_add (hpair.trans
-      (add_le_add (le_distance hM b n i j hf) le_rfl)) le_rfl)
+    intro t htst
+    obtain ⟨g,hg,hmg,he⟩ := recover hM hD hn htst
+    rw [he i, he j]
+    exact (pair_error (herr n hn i g hg hmg) (herr n hn j g hg hmg)).1.trans
+      (add_le_add (hupper g hg hmg) le_rfl)
+  · rw [sub_le_iff_le_add']
+    have hpair := (pair_error (herr n hn i f hf hm) (herr n hn j f hf hm)).2
+    exact hlower.trans (hpair.trans
+      (add_le_add (le_distance hM b n i j (blur_box hD hn hf hm)) le_rfl))
 
 end CriticalCensus

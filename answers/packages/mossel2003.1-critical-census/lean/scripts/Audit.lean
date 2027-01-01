@@ -1,7 +1,9 @@
 module
 
 public meta import Lean.Elab.Command
+import all CriticalCensus.Blocks
 import all CriticalCensus.Boundary
+import all CriticalCensus.Cancellation
 import all CriticalCensus.Centering
 import all CriticalCensus.Coercive
 import all CriticalCensus.Composition
@@ -9,6 +11,7 @@ import all CriticalCensus.Crossing
 import all CriticalCensus.Decay
 import all CriticalCensus.Defs
 import all CriticalCensus.Density
+import all CriticalCensus.Drift
 import all CriticalCensus.Duality
 import all CriticalCensus.Energy
 import all CriticalCensus.Expansion
@@ -19,6 +22,7 @@ import all CriticalCensus.Lattice
 import all CriticalCensus.Main
 import all CriticalCensus.Mass
 import all CriticalCensus.Mixing
+import all CriticalCensus.Mixture
 import all CriticalCensus.Modulus
 import all CriticalCensus.Moments
 import all CriticalCensus.Noise
@@ -27,6 +31,7 @@ import all CriticalCensus.PairLaw
 import all CriticalCensus.Profile
 import all CriticalCensus.Projection
 import all CriticalCensus.Reach
+import all CriticalCensus.Recovery
 import all CriticalCensus.Replacement
 import all CriticalCensus.Rotation
 import all CriticalCensus.Score
