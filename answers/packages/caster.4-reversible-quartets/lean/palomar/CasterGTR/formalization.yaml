@@ -1,0 +1,190 @@
+version: v0.4
+project:
+  name: Two sites per locus suffice for CASTER under general time reversibility
+  description: A double match between conditionally independent sites on a common genealogy recovers the
+    species tree under reversible substitution without a molecular clock. A hidden mean-one speed can
+    make complete single-site data identical across quartet topologies. A spectral criterion characterizes
+    fixed single-site scores, and a score fitted to the alignment works with independent rate variation
+    across populations.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  - math.PR
+  msc2020:
+  - 92D15
+  - 62F12
+  - 60J27
+sources:
+- title: Two sites per locus suffice for CASTER under general time reversibility
+  type: original-proof
+  relationship: other
+  location: Formal Phylogenetics, docs/paper.pdf
+- title: 'CASTER: Direct species tree inference from whole-genome alignments'
+  authors:
+  - Chao Zhang
+  - Rasmus Nielsen
+  - Siavash Mirarab
+  type: article
+  id: doi:10.1126/science.adk9688
+  relationship: background
+  location: Discussion on general time reversibility, Theorem 1 and supplement, Models and notation, Propositions
+    1 and 2
+  author_endorsement: not-contacted
+- title: Reconstructing trees when sequence sites evolve at variable rates
+  authors:
+  - Mike Steel
+  - László A. Székely
+  - Michael D. Hendy
+  type: article
+  id: doi:10.1089/cmb.1994.1.153
+  relationship: background
+  location: Theorem 3, part 2
+  author_endorsement: not-contacted
+- title: Species tree inference from genomic sequences using the log-det distance
+  authors:
+  - Elizabeth S. Allman
+  - Colby Long
+  - John A. Rhodes
+  type: article
+  id: doi:10.1137/18M1194134
+  relationship: background
+  location: Lemma 4.1, Theorem 4 and Example 3
+  author_endorsement: not-contacted
+status:
+  scope: The proofs use finite-state transition matrices and explicit coalescent laws. They cover the
+    paired score with supplied or learned frequencies, equality of single-site experiments under hidden
+    speeds, the fixed table classification and failure bounds, the communicating-class criterion, and
+    recovery and reversal for the fitted score. The full species-tree experiment starts from independent
+    exponential waiting times and uniform pair choices. The compact sampler for the negative results is
+    proved to have exactly the column law obtained from the general binary species tree, after mapping
+    its leaf positions to taxon labels.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Lean, Mathlib, formalize-math-paper 4.8.3 and Python checks
+    cost:
+      wall_time: not individually tracked
+      spend_usd: not tracked
+  spend_usd: not tracked
+  notes: The manuscript byline is Formal Phylogenetics. Roles are in docs/CREDITS.md.
+fidelity:
+  divergences: The biological interpretation of the coalescent and the change of time from population
+    size are outside Lean. The proofs concern independent loci and exact maximization. They make no assertion
+    about heuristic software or recombining pairs.
+review:
+  status: agent-reviewed
+  notes: Separate checks concern the mathematical argument, the signatures, finite examples and the kernels.
+    No human verification is claimed.
+alignment:
+  namespace: CasterGTRChallenge
+  statements:
+  - source: Conditional trace identities for the paired score
+    lean: CasterGTRChallenge.pair_means
+    module: CasterGTR.Solution
+    status: proved
+  - source: Strict decrease of the trace for a nonzero reversible generator
+    lean: CasterGTRChallenge.trace_strict
+    module: CasterGTR.Solution
+    status: proved
+  - source: Signed expectation of the eigenfunction comparison on each gene quartet
+    lean: CasterGTRChallenge.difference_mean
+    module: CasterGTR.Solution
+    status: proved
+  - source: Strict gap exactly when a minor occurs on communicating states
+    lean: CasterGTRChallenge.visible_iff_gap_pos
+    module: CasterGTR.Solution
+    status: proved
+  - source: Equivalence with repeated spectrum in a single communicating class
+    lean: CasterGTRChallenge.block_criterion
+    module: CasterGTR.Solution
+    status: proved
+  - source: Exact sample mean of a fitted site table
+    lean: CasterGTRChallenge.site_average
+    module: CasterGTR.Solution
+    status: proved
+  - source: Spectral expansion of the reference matrix ratio
+    lean: CasterGTRChallenge.ratio_eq
+    module: CasterGTR.Solution
+    status: proved
+  - source: Probability law of a column on the binary caterpillar
+    lean: CasterGTRChallenge.locus_probability
+    module: CasterGTR.Solution
+    status: proved
+  - source: Strict wins from a visible pair of modes on the caterpillar
+    lean: CasterGTRChallenge.wins_of_modes
+    module: CasterGTR.Solution
+    status: proved
+  - source: Characterization on the caterpillar even with disclosed rates
+    lean: CasterGTRChallenge.singles_iff
+    module: CasterGTR.Solution
+    status: proved
+  - source: One rate profile defeats every fixed comparison at simple spectrum
+    lean: CasterGTRChallenge.simple_failure
+    module: CasterGTR.Solution
+    status: proved
+  - source: Characterization with several closed classes for tables fixed over rate profiles
+    lean: CasterGTRChallenge.classes_iff
+    module: CasterGTR.Solution
+    status: proved
+  - source: Probability law on the full sampled tree and a single column
+    lean: CasterGTRChallenge.one_law
+    module: CasterGTR.Solution
+    status: proved
+  - source: Eventual unique recovery using modes in a common communicating class
+    lean: CasterGTRChallenge.single_recovery
+    module: CasterGTR.Solution
+    status: proved
+  - source: Probability law of conditionally independent columns on the same tree
+    lean: CasterGTRChallenge.paired_law
+    module: CasterGTR.Solution
+    status: proved
+  - source: Eventual unique recovery with supplied locus frequencies
+    lean: CasterGTRChallenge.paired_recovery
+    module: CasterGTR.Solution
+    status: proved
+  - source: Eventual unique recovery with empirical common frequencies
+    lean: CasterGTRChallenge.frequency_recovery
+    module: CasterGTR.Solution
+    status: proved
+  - source: Recovery by fitting the conditional matrices at one reference
+    lean: CasterGTRChallenge.fitted_recovery
+    module: CasterGTR.Solution
+    status: proved
+  - source: The species caterpillar has the indicated split and gives exactly the compact single-column
+      law
+    lean: CasterGTRChallenge.caterpillar_law
+    module: CasterGTR.Solution
+    status: proved
+  - source: A binary global multiplier gives eventual unique recovery of a wrong quartet for every reference
+    lean: CasterGTRChallenge.fitted_reversal
+    module: CasterGTR.Solution
+    status: proved
+  - source: Identical laws across labelings under the stationary fourth moment condition
+    lean: CasterGTRChallenge.hidden_speeds
+    module: CasterGTR.Solution
+    status: proved
+  - source: Unequal aggregate rates into every disjoint nonempty set for different states of the example
+    lean: CasterGTRChallenge.no_lumping
+    module: CasterGTR.Solution
+    status: proved
+  - source: Positive reversible four-state generator with indistinguishable single-site experiments
+    lean: CasterGTRChallenge.common_law
+    module: CasterGTR.Solution
+    status: proved
+  - source: Success probabilities of any measurable split rule on identical experiments sum to one
+    lean: CasterGTRChallenge.accuracy
+    module: CasterGTR.Solution
+    status: proved
+related_formalizations: []
