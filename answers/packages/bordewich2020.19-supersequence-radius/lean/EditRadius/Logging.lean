@@ -26,6 +26,29 @@ theorem slot_witnesses {W X L : Word} {r n i : ℕ} {J : Finset Start}
     (guard : guarded W X A r L i ss xs)
     (away : Disjoint (startKeys xs \ J) (hitsAt r z)) :
     witnessed t W r J L i ss xs := by
-  sorry
+  induction ss generalizing L i xs with
+  | nil => simp [witnessed]
+  | cons s ss ih =>
+    cases xs with
+    | nil => contradiction
+    | cons x xs =>
+      rw [placed] at hp
+      rw [guarded] at guard
+      rw [startKeys, (placed_lengths hp.2).1] at away
+      obtain ⟨size, valid⟩ := listsOf_mem.mp mem
+      obtain ⟨head, tail⟩ := List.forall_mem_cons.mp valid
+      have tag : ss.length < r := size
+      rw [witnessed]
+      constructor
+      · intro free
+        have absent : (ss.length,x) ∉ hitsAt r z :=
+          disjoint_left.mp away (mem_sdiff.mpr ⟨mem_insert_self .., free.2 x⟩)
+        have width := (mem_slot.mp head).2.1
+        exact guard.1 free.1 z n hz sz
+          (hits_clear tag (Nat.add_le_add_left width x) absent) hn t
+      · refine ih (listsOf_mem.mpr ⟨tag.le, tail⟩) hp.2 guard.2 (away.mono_left ?_)
+        intro a ha
+        obtain ⟨key, missing⟩ := mem_sdiff.mp ha
+        exact mem_sdiff.mpr ⟨mem_insert_of_mem key, missing⟩
 
 end EditRadius
