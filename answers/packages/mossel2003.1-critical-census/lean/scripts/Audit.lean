@@ -6,6 +6,7 @@ import all CriticalCensus.Centering
 import all CriticalCensus.Coercive
 import all CriticalCensus.Decay
 import all CriticalCensus.Defs
+import all CriticalCensus.Density
 import all CriticalCensus.Duality
 import all CriticalCensus.Energy
 import all CriticalCensus.Expansion
@@ -14,6 +15,7 @@ import all CriticalCensus.Forest
 import all CriticalCensus.Homogeneous
 import all CriticalCensus.Lattice
 import all CriticalCensus.Main
+import all CriticalCensus.Mass
 import all CriticalCensus.Mixing
 import all CriticalCensus.Modulus
 import all CriticalCensus.Moments
@@ -24,9 +26,11 @@ import all CriticalCensus.Reach
 import all CriticalCensus.Replacement
 import all CriticalCensus.Rotation
 import all CriticalCensus.Sharp
+import all CriticalCensus.Shift
 import all CriticalCensus.Solution
 import all CriticalCensus.Span
 import all CriticalCensus.Spectrum
+import all CriticalCensus.Squares
 import all CriticalCensus.Stride
 import all CriticalCensus.Survival
 import all CriticalCensus.Transfer

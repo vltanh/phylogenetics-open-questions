@@ -85,12 +85,17 @@ def observed {d : ℕ} (B W : Channel d) (H : ℕ) : Prop :=
 def leverage {d : ℕ} (B W : Channel d) (H : ℕ) (K : ℝ) : Prop :=
   ∀ r ≥ H, ∀ v, ((r : ℝ) + 1) * ‖(B ^ r).mulVec v‖ ^ 2 ≤ K * energy B W r v
 
+def bell {d : ℕ} (V : Channel d) (z : Vec d) : ℝ :=
+  Real.exp (-form V⁻¹ z / 2)
+
+def density {d : ℕ} (V : Channel d) (z : Vec d) : ℝ :=
+  bell V z / ∫ t : Vec d, bell V t
+
+def average {d : ℕ} (V : Channel d) (f : Vec d → ℝ) (x : Vec d) : ℝ :=
+  ∫ z : Vec d, f z * density V (z - x)
+
 def transition {d : ℕ} (B W : Channel d) (r : ℕ) (f : Vec d → ℝ) (x : Vec d) : ℝ :=
-  if r = 0 then f x else
-  let V := gramian B W r
-  let m := (B ^ r).transpose.mulVec x
-  ∫ z : Vec d, f z * (Real.exp (-form V⁻¹ (z - m) / 2) /
-    Real.sqrt ((2 * Real.pi) ^ d * V.det))
+  if r = 0 then f x else average (gramian B W r) f ((B ^ r).transpose.mulVec x)
 
 def quadraticError {d : ℕ} (L : ℝ) (f : Vec d → ℝ) : Prop :=
   ∀ x, ∃ u : Vec d, ∀ w, |f (x+w) - f x - dotProduct u w| ≤ L * ‖w‖^2

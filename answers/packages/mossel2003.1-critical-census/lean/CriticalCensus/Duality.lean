@@ -6,7 +6,7 @@ public import CriticalCensus.Energy
 
 namespace CriticalCensus
 
-private theorem gramian_posDef {d H n : ℕ} {B W : Channel d}
+theorem gramian_posDef {d H n : ℕ} {B W : Channel d}
     (hs : W.transpose = W) (ho : observed B W H) (hn : H ≤ n) :
     (gramian B W n).PosDef := by
   obtain ⟨hW, K, hK, hobs⟩ := ho
