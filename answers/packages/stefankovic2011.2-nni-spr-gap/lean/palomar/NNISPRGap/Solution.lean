@@ -397,4 +397,15 @@ theorem regular_five {D : Classes Observed Split} (ho : D.o = 0) (x : Row) :
     regular 5 D (report5 x) := by
   exact @NNISPRGap.regular_five D ho x
 
+theorem cuts_sum (x : Row) :
+    (∑ B : Finset Row, if x ∈ B then cuts5 B else 0) = 1 := by
+  exact @NNISPRGap.cuts_sum x
+
+theorem cuts_share (T V : Core) (hT : validCore T) (hV : validCore V)
+    (h : leafSPR T V) : share cuts5 (indexTree T) (indexTree V) := by
+  exact @NNISPRGap.cuts_share T V hT hV h
+
+theorem concrete_blocks : blocks 5 cuts5 := by
+  exact @NNISPRGap.concrete_blocks
+
 end NNISPRGapChallenge

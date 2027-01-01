@@ -515,6 +515,26 @@ def report5 (x : Row) : Report Branch Observed := word (columns x)
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+open scoped Classical
+
+def leafTerm (i : Leaf) (B : Finset Row) : ℝ :=
+  if ∃ y, B = deleteBlock i y then 1/7 else 0
+
+def cherryTerm (c : Cherry) (B : Finset Row) : ℝ :=
+  if B.Nonempty ∧ B = pairBlock c then 1/14 else 0
+
+def alone (B : Finset Row) : ℝ := if B.card = 1 then 1/7 else 0
+
+def cuts5 (B : Finset Row) : ℝ :=
+  (∑ i : Leaf, leafTerm i B) + (∑ c : Cherry, cherryTerm c B) + alone B
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
@@ -906,6 +926,17 @@ theorem report_pulse (x : Row) (e : Branch) (t : Letter) :
 
 theorem regular_five {D : Classes Observed Split} (ho : D.o = 0) (x : Row) :
     regular 5 D (report5 x) := by
+  sorry
+
+theorem cuts_sum (x : Row) :
+    (∑ B : Finset Row, if x ∈ B then cuts5 B else 0) = 1 := by
+  sorry
+
+theorem cuts_share (T V : Core) (hT : validCore T) (hV : validCore V)
+    (h : leafSPR T V) : share cuts5 (indexTree T) (indexTree V) := by
+  sorry
+
+theorem concrete_blocks : blocks 5 cuts5 := by
   sorry
 
 end NNISPRGapChallenge

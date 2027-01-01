@@ -7,6 +7,7 @@ import all NNISPRGap.Average
 import all NNISPRGap.Balance
 import all NNISPRGap.BasicEstimates
 import all NNISPRGap.Bath
+import all NNISPRGap.BlockLaw
 import all NNISPRGap.Boxes
 import all NNISPRGap.Budget
 import all NNISPRGap.Chernoff
@@ -26,6 +27,8 @@ import all NNISPRGap.Fast
 import all NNISPRGap.Fit
 import all NNISPRGap.Frequencies
 import all NNISPRGap.Generator
+import all NNISPRGap.HeatFive
+import all NNISPRGap.Incidence
 import all NNISPRGap.Index
 import all NNISPRGap.Lift
 import all NNISPRGap.LocalGain
@@ -33,6 +36,7 @@ import all NNISPRGap.LongRun
 import all NNISPRGap.Main
 import all NNISPRGap.MainResult
 import all NNISPRGap.Model
+import all NNISPRGap.Normalization
 import all NNISPRGap.Observations
 import all NNISPRGap.Optimizer
 import all NNISPRGap.Parameters
@@ -163,3 +167,6 @@ end Audit
 #print axioms NNISPRGapChallenge.signals_valid
 #print axioms NNISPRGapChallenge.report_pulse
 #print axioms NNISPRGapChallenge.regular_five
+#print axioms NNISPRGapChallenge.cuts_sum
+#print axioms NNISPRGapChallenge.cuts_share
+#print axioms NNISPRGapChallenge.concrete_blocks
