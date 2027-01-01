@@ -378,6 +378,55 @@ def prior {E : Type} (μ : Measure (E → ℝ)) : Prop :=
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+open scoped Classical
+
+def share {Ω : Type} (k : Finset Ω → ℝ) (x y : Ω) : Prop :=
+  ∃ B, x ∈ B ∧ 0 < k B ∧ y ∈ B
+
+structure Construction (Ω E X R : Type) [Fintype Ω] [Fintype E] [Fintype R] (n : ℕ) where
+  D : Classes X R
+  edges : Fintype.card E ≤ 2*n
+  classes : Fintype.card R ≤ 2*n
+  F : Ω → Report E X
+  trees : ∀ x, regular n D (F x)
+  lift : Core → Ω
+  S : Component E D
+  U : Component E D
+  left : S.f = F (lift trap)
+  right : U.f = F (lift mode)
+  labels : ∀ i, D.w i = (intensity S i + intensity U i)/2
+  k : Finset Ω → ℝ
+  bath : blocks n k
+  boundary : Finset Ω
+  away : lift trap ∉ boundary
+  degree : boundary.card ≤ 2*n
+  leaf : ∀ T V, validCore T → validCore V →
+    leafSPR T V → share k (lift T) (lift V)
+  core : ∀ T V, validCore T → validCore V → coreScore V < coreScore T →
+    ∀ q : Scale n, edit D q (F (lift T)) (F (lift V))
+  neighbor : ∀ x ∈ boundary,
+    (∃ T, validCore T ∧ coreNNI trap T ∧ x = lift T) ∨
+      ∀ q : Scale n, edit D q (F x) (F (lift trap))
+  repair : ∀ x, (∃ T, validCore T ∧ x = lift T) ∨
+    ∃ y, share k x y ∧ ∀ q : Scale n, edit D q (F x) (F y)
+
+def separated {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [DecidableEq Ω]
+    {n : ℕ} (G : Construction Ω E X R n) (w : Distribution Ω) (g : ℝ) : Prop :=
+  (∀ x, 0 < w x) ∧ pmf (normalized w) ∧ stochastic (heat w G.k) ∧
+  stationary (heat w G.k) (normalized w) ∧
+  (∀ x, tv (run (heat w G.k) x (64*256*n^3)) (normalized w) ≤ 1/8) ∧
+  ∀ P : Kernel Ω, stochastic P → stationary P (normalized w) →
+    (∀ y, y ≠ G.lift trap → y ∉ G.boundary → P (G.lift trap) y = 0) →
+    ∀ t : ℕ, (t:ℝ) ≤ Real.exp (g/2) →
+      1/2 ≤ tv (run P (G.lift trap) t) (normalized w)
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
@@ -680,6 +729,36 @@ theorem uniform_covered {E X : Type} [Fintype E] [Fintype X] {n N : ℕ} (q : Sc
     (h : q.s = Real.exp (-q.L)) (hm : Fintype.card E ≤ 2*n) (hN : abundant q N)
     (f : Report E X) (d : Fin N → X) :
     covered q f d (integrated f d (uniformJC E)) := by
+  sorry
+
+theorem local_edits {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
+    {n : ℕ} (G : Construction Ω E X R n) (q : Scale n) :
+    edit G.D q (G.F (G.lift trap)) (G.F (G.lift mode)) ∧
+    (∀ x ∈ G.boundary, edit G.D q (G.F x) (G.F (G.lift trap))) ∧
+    ∀ x, x ≠ G.lift mode → ∃ y, share G.k x y ∧ edit G.D q (G.F x) (G.F y) := by
+  sorry
+
+theorem log_range {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [Fintype X]
+    {n N : ℕ} (G : Construction Ω E X R n) (q : Scale n) (hN : abundant q N)
+    {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}
+    (hw : ∀ x, covered q (G.F x) d (w x)) :
+    (∀ x, 0 < w x) ∧ ∀ x, potential w (G.lift mode) x ≤ 256*(n:ℝ)^2*gap q N := by
+  sorry
+
+theorem log_gain {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [Fintype X]
+    {n N : ℕ} (G : Construction Ω E X R n) (q : Scale n) (hN : abundant q N)
+    {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}
+    (hw : ∀ x, covered q (G.F x) d (w x))
+    {x y : Ω} (he : edit G.D q (G.F x) (G.F y)) :
+    Real.log (w x) + gap q N ≤ Real.log (w y) := by
+  sorry
+
+theorem mixing_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
+    [Fintype X] [DecidableEq Ω] {n N : ℕ}
+    (G : Construction Ω E X R n) (q : Scale n) (hN : abundant q N)
+    {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}
+    (hw : ∀ x, covered q (G.F x) d (w x)) :
+    separated G w (gap q N) := by
   sorry
 
 end NNISPRGapChallenge

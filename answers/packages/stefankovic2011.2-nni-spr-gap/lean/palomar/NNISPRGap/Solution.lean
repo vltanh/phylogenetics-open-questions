@@ -308,4 +308,34 @@ theorem uniform_covered {E X : Type} [Fintype E] [Fintype X] {n N : ℕ} (q : Sc
     covered q f d (integrated f d (uniformJC E)) := by
   exact @NNISPRGap.uniform_covered E X _ _ n N q h hm hN f d
 
+theorem local_edits {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
+    {n : ℕ} (G : Construction Ω E X R n) (q : Scale n) :
+    edit G.D q (G.F (G.lift trap)) (G.F (G.lift mode)) ∧
+    (∀ x ∈ G.boundary, edit G.D q (G.F x) (G.F (G.lift trap))) ∧
+    ∀ x, x ≠ G.lift mode → ∃ y, share G.k x y ∧ edit G.D q (G.F x) (G.F y) := by
+  exact @NNISPRGap.local_edits Ω E X R _ _ _ n G q
+
+theorem log_range {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [Fintype X]
+    {n N : ℕ} (G : Construction Ω E X R n) (q : Scale n) (hN : abundant q N)
+    {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}
+    (hw : ∀ x, covered q (G.F x) d (w x)) :
+    (∀ x, 0 < w x) ∧ ∀ x, potential w (G.lift mode) x ≤ 256*(n:ℝ)^2*gap q N := by
+  exact @NNISPRGap.log_range Ω E X R _ _ _ _ n N G q hN d hd w hw
+
+theorem log_gain {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [Fintype X]
+    {n N : ℕ} (G : Construction Ω E X R n) (q : Scale n) (hN : abundant q N)
+    {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}
+    (hw : ∀ x, covered q (G.F x) d (w x))
+    {x y : Ω} (he : edit G.D q (G.F x) (G.F y)) :
+    Real.log (w x) + gap q N ≤ Real.log (w y) := by
+  exact @NNISPRGap.log_gain Ω E X R _ _ _ _ n N G q hN d hd w hw x y he
+
+theorem mixing_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
+    [Fintype X] [DecidableEq Ω] {n N : ℕ}
+    (G : Construction Ω E X R n) (q : Scale n) (hN : abundant q N)
+    {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}
+    (hw : ∀ x, covered q (G.F x) d (w x)) :
+    separated G w (gap q N) := by
+  exact @NNISPRGap.mixing_separation Ω E X R _ _ _ _ _ n N G q hN d hd w hw
+
 end NNISPRGapChallenge

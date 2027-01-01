@@ -9,7 +9,9 @@ import all NNISPRGap.Bath
 import all NNISPRGap.Boxes
 import all NNISPRGap.Budget
 import all NNISPRGap.Chernoff
+import all NNISPRGap.Comparisons
 import all NNISPRGap.Concentration
+import all NNISPRGap.Construction
 import all NNISPRGap.Convolution
 import all NNISPRGap.Core
 import all NNISPRGap.Deviation
@@ -21,6 +23,7 @@ import all NNISPRGap.Fast
 import all NNISPRGap.Fit
 import all NNISPRGap.Frequencies
 import all NNISPRGap.Generator
+import all NNISPRGap.Lift
 import all NNISPRGap.LocalGain
 import all NNISPRGap.LongRun
 import all NNISPRGap.Main
@@ -38,6 +41,7 @@ import all NNISPRGap.Resample
 import all NNISPRGap.Sampling
 import all NNISPRGap.Scale
 import all NNISPRGap.Scored
+import all NNISPRGap.Separation
 import all NNISPRGap.Signals
 import all NNISPRGap.Site
 import all NNISPRGap.Small
@@ -131,3 +135,7 @@ end Audit
 #print axioms NNISPRGapChallenge.log_budget
 #print axioms NNISPRGapChallenge.eventual_integral
 #print axioms NNISPRGapChallenge.uniform_covered
+#print axioms NNISPRGapChallenge.local_edits
+#print axioms NNISPRGapChallenge.log_range
+#print axioms NNISPRGapChallenge.log_gain
+#print axioms NNISPRGapChallenge.mixing_separation
