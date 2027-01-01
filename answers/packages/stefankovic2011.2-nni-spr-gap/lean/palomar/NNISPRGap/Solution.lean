@@ -268,4 +268,27 @@ theorem mixture_centered {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R
     centered D q (mixture S U q.s) := by
   exact @NNISPRGap.mixture_centered E X R _ _ D n q hm ht S U hw
 
+theorem chance_exists {X R : Type} [Fintype X] [Fintype R] {p : Distribution X} (hp : pmf p)
+    (A : R → X → Prop) :
+    chance p (fun x => ∃ i, A i x) ≤ ∑ i, chance p (A i) := by
+  exact @NNISPRGap.chance_exists X R _ _ p hp A
+
+theorem split_tail {X R : Type} [Fintype X] {D : Classes X R} {n : ℕ} (q : Scale n)
+    (N : ℕ) {p : Distribution X} (hp : centered D q p) (i : R) :
+    chance (iid p N) (fun d => (N:ℝ)*q.s/10000 < |tally (D.A i) d - N*q.s*D.w i|) ≤
+    2 * singleTail q N := by
+  exact @NNISPRGap.split_tail X R _ D n q N p hp i
+
+theorem other_tail {X R : Type} [Fintype X] {D : Classes X R} {n : ℕ} (q : Scale n)
+    (N : ℕ) {p : Distribution X} (hp : centered D q p) :
+    chance (iid p N) (fun d => (N:ℝ)*q.s/(10000*n) < tally (other D) d) ≤
+    singleTail q N := by
+  exact @NNISPRGap.other_tail X R _ D n q N p hp
+
+theorem good_sample {X R : Type} [Fintype X] [Fintype R] {D : Classes X R} {n N : ℕ}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hN : abundant q N)
+    {p : Distribution X} (hp : centered D q p) :
+    chance (iid p N) (fun d => ¬ good D q d) ≤ failureBound q N := by
+  exact @NNISPRGap.good_sample X R _ _ D n N q hr hN p hp
+
 end NNISPRGapChallenge

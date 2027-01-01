@@ -344,6 +344,24 @@ def centered {X R : Type} [Fintype X] {n : ℕ} (D : Classes X R) (q : Scale n)
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+open scoped Classical
+
+def failureBound {n : ℕ} (q : Scale n) (N : ℕ) : ℝ :=
+  Real.exp (-((N:ℝ)*q.s)/(20000000000*n))
+
+def abundant {n : ℕ} (q : Scale n) (N : ℕ) : Prop :=
+  100000000000*(n:ℝ)^2 ≤ (N:ℝ)*q.s
+
+def singleTail {n : ℕ} (q : Scale n) (N : ℕ) : ℝ :=
+  Real.exp (-((N:ℝ)*q.s)/(10000000000*n))
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
@@ -606,6 +624,29 @@ theorem mixture_centered {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R
     {n : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n) (ht : 100000*(n:ℝ)*q.H^2 ≤ q.s)
     (S U : Component E D) (hw : ∀ i, D.w i = (intensity S i + intensity U i)/2) :
     centered D q (mixture S U q.s) := by
+  sorry
+
+theorem chance_exists {X R : Type} [Fintype X] [Fintype R] {p : Distribution X} (hp : pmf p)
+    (A : R → X → Prop) :
+    chance p (fun x => ∃ i, A i x) ≤ ∑ i, chance p (A i) := by
+  sorry
+
+theorem split_tail {X R : Type} [Fintype X] {D : Classes X R} {n : ℕ} (q : Scale n)
+    (N : ℕ) {p : Distribution X} (hp : centered D q p) (i : R) :
+    chance (iid p N) (fun d => (N:ℝ)*q.s/10000 < |tally (D.A i) d - N*q.s*D.w i|) ≤
+    2 * singleTail q N := by
+  sorry
+
+theorem other_tail {X R : Type} [Fintype X] {D : Classes X R} {n : ℕ} (q : Scale n)
+    (N : ℕ) {p : Distribution X} (hp : centered D q p) :
+    chance (iid p N) (fun d => (N:ℝ)*q.s/(10000*n) < tally (other D) d) ≤
+    singleTail q N := by
+  sorry
+
+theorem good_sample {X R : Type} [Fintype X] [Fintype R] {D : Classes X R} {n N : ℕ}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hN : abundant q N)
+    {p : Distribution X} (hp : centered D q p) :
+    chance (iid p N) (fun d => ¬ good D q d) ≤ failureBound q N := by
   sorry
 
 end NNISPRGapChallenge

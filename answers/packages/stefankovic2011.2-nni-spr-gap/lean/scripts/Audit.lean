@@ -8,11 +8,14 @@ import all NNISPRGap.BasicEstimates
 import all NNISPRGap.Bath
 import all NNISPRGap.Boxes
 import all NNISPRGap.Chernoff
+import all NNISPRGap.Concentration
 import all NNISPRGap.Convolution
 import all NNISPRGap.Core
+import all NNISPRGap.Deviation
 import all NNISPRGap.Drift
 import all NNISPRGap.Edits
 import all NNISPRGap.Factors
+import all NNISPRGap.Failures
 import all NNISPRGap.Fast
 import all NNISPRGap.Fit
 import all NNISPRGap.Frequencies
@@ -44,6 +47,7 @@ import all NNISPRGap.Suppress
 import all NNISPRGap.Transfer
 import all NNISPRGap.Trap
 import all NNISPRGap.Trial
+import all NNISPRGap.Union
 import all NNISPRGap.Volume
 import all NNISPRGap.Zero
 
@@ -116,3 +120,7 @@ end Audit
 #print axioms NNISPRGapChallenge.probability_error
 #print axioms NNISPRGapChallenge.component_signals
 #print axioms NNISPRGapChallenge.mixture_centered
+#print axioms NNISPRGapChallenge.chance_exists
+#print axioms NNISPRGapChallenge.split_tail
+#print axioms NNISPRGapChallenge.other_tail
+#print axioms NNISPRGapChallenge.good_sample

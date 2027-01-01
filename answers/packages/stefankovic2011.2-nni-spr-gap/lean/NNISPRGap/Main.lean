@@ -6,6 +6,5 @@ public import NNISPRGap.Trap
 public import NNISPRGap.Fast
 public import NNISPRGap.Volume
 public import NNISPRGap.Support
-public import NNISPRGap.Chernoff
 public import NNISPRGap.LocalGain
-public import NNISPRGap.Population
+public import NNISPRGap.Concentration
