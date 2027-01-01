@@ -9,7 +9,9 @@ import all EditRadius.Bisect
 import all EditRadius.Bookends
 import all EditRadius.Boundary
 import all EditRadius.Box
+import all EditRadius.Carve
 import all EditRadius.Center
+import all EditRadius.Charge
 import all EditRadius.Clean
 import all EditRadius.Clear
 import all EditRadius.Clique
@@ -23,6 +25,7 @@ import all EditRadius.Erase
 import all EditRadius.Explore
 import all EditRadius.Extreme
 import all EditRadius.Feasible
+import all EditRadius.Float
 import all EditRadius.Floor
 import all EditRadius.Grant
 import all EditRadius.Independent
@@ -41,6 +44,7 @@ import all EditRadius.Quiet
 import all EditRadius.Relocate
 import all EditRadius.Repeat
 import all EditRadius.Reward
+import all EditRadius.RoundBox
 import all EditRadius.Run
 import all EditRadius.Saving
 import all EditRadius.Schedule
