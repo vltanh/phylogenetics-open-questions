@@ -1,10 +1,13 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public noncomputable section
 
 open scoped BigOperators
 
 namespace ContinuousLikelihood
 
-noncomputable section
 
 abbrev Law (Ω : Type*) := Ω → ℝ
 
@@ -28,10 +31,6 @@ def independentMass {Ω : Type*} [Fintype Ω] {k : ℕ} (p : Law Ω)
   classical
   exact ∑ x ∈ Finset.univ.filter (fun x => x ∈ E), likelihood p x
 
-def Competitive {Ω : Type*} {k : ℕ} (p : Law Ω) (wrong : Set (Law Ω))
-    (b : ℝ) : Set (Fin k → Ω) :=
-  {x | ∃ q ∈ wrong, Real.exp (-(k : ℝ) * b) * likelihood p x ≤ likelihood q x}
-
 def CompetitiveSup {Ω : Type*} {k : ℕ} (p : Law Ω) (wrong : Set (Law Ω))
     (b : ℝ) : Set (Fin k → Ω) :=
   {x | wrong.Nonempty ∧ Real.exp (-(k : ℝ) * b) * likelihood p x ≤
@@ -43,7 +42,5 @@ def Envelope {Ω : Type*} (c : ℝ) (wrong : Set (Law Ω))
 
 def ProbabilityMatrix {r : ℕ} (A : Matrix (Fin r) (Fin r) ℝ) : Prop :=
   (∀ i j, 0 ≤ A i j) ∧ ∑ i, ∑ j, A i j = 1
-
-end
 
 end ContinuousLikelihood

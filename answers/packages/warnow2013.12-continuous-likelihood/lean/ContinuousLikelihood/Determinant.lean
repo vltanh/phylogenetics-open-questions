@@ -1,9 +1,13 @@
-import ContinuousLikelihood.Defs
+module
+
+public import ContinuousLikelihood.Defs
+
+@[expose] public noncomputable section
 
 open scoped BigOperators
-open ContinuousLikelihood Finset Matrix
+open Finset Matrix
 
-namespace ContinuousLikelihoodSolution
+namespace ContinuousLikelihood
 
 private theorem det_le_column_product {r : ℕ} (A : Matrix (Fin r) (Fin r) ℝ) :
     |A.det| ≤ ∏ j, ∑ i, |A i j| := by
@@ -46,7 +50,7 @@ private theorem one_column_step {r : ℕ} (A B : Matrix (Fin r) (Fin r) ℝ)
     ext i col
     by_cases h : col = j
     · subst col; simp [mixed,mixCols]
-    · simp [updateCol_ne h,h,mixed,mixCols]
+    · simp [h, mixed, mixCols]
   have updB : mixed.updateCol j (fun i => B i j) = mixed := by
     ext i col
     by_cases h : col = j
@@ -66,7 +70,7 @@ private theorem one_column_step {r : ℕ} (A B : Matrix (Fin r) (Fin r) ℝ)
     simpa [diff, updateCol_ne ne, mixed] using mixed_column_le_one A B hA hB s c
   rw [determinant]
   refine (det_le_column_product diff).trans ?_
-  rw [prod_eq_mul_prod_diff_singleton j _ (by simp), same]
+  rw [prod_eq_mul_prod_sdiff_singleton j _ (by simp), same]
   have prodBound : (∏ c ∈ (univ : Finset (Fin r)) \ {j}, ∑ i, |diff i c|) ≤ 1 := by
     exact prod_le_one₀ (fun c _ => sum_nonneg fun i _ => abs_nonneg _) others
   simpa using mul_le_mul_of_nonneg_left prodBound (sum_nonneg fun i (_ : i ∈ univ) => abs_nonneg (A i j - B i j))
@@ -88,4 +92,4 @@ theorem probability_determinant_lipschitz (r : ℕ) (A B : Matrix (Fin r) (Fin r
   rw [sum_comm]
   simpa only [h] using all univ
 
-end ContinuousLikelihoodSolution
+end ContinuousLikelihood

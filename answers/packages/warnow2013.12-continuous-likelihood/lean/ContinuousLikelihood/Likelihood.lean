@@ -1,9 +1,13 @@
-import ContinuousLikelihood.Inequalities
+module
+
+public import ContinuousLikelihood.Inequalities
+
+@[expose] public noncomputable section
 
 open scoped BigOperators
-open Finset ContinuousLikelihood
+open Finset
 
-namespace ContinuousLikelihoodSolution
+namespace ContinuousLikelihood
 
 private theorem likelihood_nonneg {Ω : Type*} [Fintype Ω] {k : ℕ}
     (p : Law Ω) (hp : ProbabilityLaw p) (x : Fin k → Ω) : 0 ≤ likelihood p x :=
@@ -101,23 +105,7 @@ private theorem rescale_threshold {Ω : Type*} {k : ℕ}
       mul_le_mul_of_nonneg_left bound (Real.exp_pos _).le
     _ = _ := by rw [← mul_assoc, ← Real.exp_add, mul_add]
 
-/-- A finite envelope of separated probability laws bounds the competitive likelihood event. -/
-theorem continuous_likelihood_union_bound {Ω : Type*} [Fintype Ω] {k : ℕ}
-    (p : Law Ω) (wrong : Set (Law Ω)) (grid : Finset (Law Ω))
-    (δ b c : ℝ) (hp : ProbabilityLaw p) (hδ : 0 ≤ δ)
-    (hwrong : ∀ q ∈ wrong, ProbabilityLaw q)
-    (hgrid : ∀ q ∈ grid, ProbabilityLaw q ∧ δ ≤ tv p q)
-    (hcover : Envelope c wrong grid) (hpenalty : b + c ≤ δ ^ 2 / 2) :
-    independentMass (k := k) p (Competitive p wrong b) ≤
-      (grid.card : ℝ) * Real.exp (-(k : ℝ) * δ ^ 2 / 4) := by
-  refine finite_likelihood_bound p _ grid δ (b + c) hp hδ hgrid ?_ hpenalty
-  intro x hx
-  obtain ⟨q, hq, competitive⟩ := hx
-  obtain ⟨u, ug, dom⟩ := hcover q hq
-  have env := likelihood_envelope q u (hwrong q hq) c dom x
-  exact ⟨u, ug, rescale_threshold p u x b c (competitive.trans env)⟩
-
-/-- The same probability bound applies to a likelihood supremum, including an unattained one. -/
+/-- A finite envelope controls the supremum even when no optimizer exists. -/
 theorem continuous_likelihood_supremum_union_bound {Ω : Type*} [Fintype Ω] {k : ℕ}
     (p : Law Ω) (wrong : Set (Law Ω)) (grid : Finset (Law Ω))
     (δ b c : ℝ) (hp : ProbabilityLaw p) (hδ : 0 ≤ δ)
@@ -130,7 +118,7 @@ theorem continuous_likelihood_supremum_union_bound {Ω : Type*} [Fintype Ω] {k 
   refine finite_likelihood_bound p _ grid δ (b + c) hp hδ hgrid ?_ hpenalty
   intro x hx
   obtain ⟨ne, competitive⟩ := hx
-  letI : Nonempty wrong := ne.to_subtype
+  let : Nonempty wrong := ne.to_subtype
   have grid_ne : grid.Nonempty := by
     obtain ⟨q, hq⟩ := ne
     obtain ⟨u, ug, _⟩ := hcover q hq
@@ -145,4 +133,4 @@ theorem continuous_likelihood_supremum_union_bound {Ω : Type*} [Fintype Ω] {k 
       (mul_le_mul_of_nonneg_left (largest u ug) (Real.exp_pos _).le)
   exact ⟨best, bg, rescale_threshold p best x b c (competitive.trans upper)⟩
 
-end ContinuousLikelihoodSolution
+end ContinuousLikelihood

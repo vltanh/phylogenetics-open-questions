@@ -1,2 +1,3 @@
-import ContinuousLikelihood.Determinant
-import ContinuousLikelihood.Likelihood
+module
+
+public import ContinuousLikelihood.Recovery

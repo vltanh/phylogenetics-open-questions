@@ -1,9 +1,13 @@
-import ContinuousLikelihood.Defs
+module
+
+public import ContinuousLikelihood.Defs
+
+@[expose] public noncomputable section
 
 open scoped BigOperators
-open ContinuousLikelihood Finset
+open Finset
 
-namespace ContinuousLikelihoodSolution
+namespace ContinuousLikelihood
 
 /-- Normalizing upward-rounded entries preserves a stochastic row and provides a common envelope. -/
 theorem rounded_row_dominates (r m : ℕ) (hm : 0 < m) (p : Law (Fin r))
@@ -51,28 +55,6 @@ theorem likelihood_factors_dominate {H : Type*} [Fintype H] {k : ℕ}
   rw [← constant, ← prod_mul_distrib]
   exact prod_le_prod₀ (fun i _ => positive h i) (fun i _ => dom h i)
 
-private theorem log_diff_le (x y : ℝ) (hx : 0 < x) (hy : 0 < y) :
-    Real.log x - Real.log y ≤ (x - y) / y := by
-  have h := Real.log_le_sub_one_of_pos (div_pos hx hy)
-  simpa [Real.log_div hx.ne' hy.ne', sub_div, hy.ne'] using h
-
-/-- Small additive determinant errors yield controlled logarithmic errors away from zero. -/
-theorem separated_log_determinants (a b α δ : ℝ)
-    (hα : 0 < α) (ha : α ≤ |a|) (hδ₀ : 0 ≤ δ) (hδ : 4 * δ ≤ α)
-    (hab : |a - b| ≤ 2 * δ) :
-    |Real.log (|a|) - Real.log (|b|)| ≤ 4 * δ / α := by
-  have d : |(|a| - |b|)| ≤ 2 * δ := (abs_abs_sub_abs_le_abs_sub a b).trans hab
-  have apos : 0 < |a| := hα.trans_le ha
-  have half : α / 2 ≤ |b| := by linarith [(abs_le.mp d).2]
-  have bpos : 0 < |b| := (by positivity : 0 < α / 2).trans_le half
-  have bd x (hx : α / 2 ≤ x) (xpos : 0 < x) : 2 * δ / x ≤ 4 * δ / α := by
-    apply (div_le_div_iff₀ xpos hα).mpr
-    nlinarith [mul_nonneg hδ₀ (show 0 ≤ x - α / 2 by linarith)]
-  refine abs_sub_le_iff.mpr ⟨?_, ?_⟩
-  · exact (log_diff_le _ _ apos bpos).trans ((div_le_div_of_nonneg_right (abs_le.mp d).2 bpos.le).trans (bd _ half bpos))
-  · have delta : |b| - |a| ≤ 2 * δ := by linarith [(abs_le.mp d).1]
-    exact (log_diff_le _ _ bpos apos).trans ((div_le_div_of_nonneg_right delta apos.le).trans (bd _ (by linarith) apos))
-
 private theorem affinity_as_inner {Ω : Type*} [Fintype Ω] (p q : Law Ω)
     (hp : ProbabilityLaw p) : affinity p q = ∑ x, Real.sqrt (p x) * Real.sqrt (q x) := by
   unfold affinity
@@ -112,4 +94,4 @@ theorem affinity_upper_bound {Ω : Type*} [Fintype Ω] (p q : Law Ω)
     _ ≤ 1 + (-tv p q ^ 2 / 2) := by nlinarith [sq_nonneg (1 - s)]
     _ ≤ Real.exp (-tv p q ^ 2 / 2) := by simpa only [add_comm] using Real.add_one_le_exp (-tv p q ^ 2 / 2)
 
-end ContinuousLikelihoodSolution
+end ContinuousLikelihood
