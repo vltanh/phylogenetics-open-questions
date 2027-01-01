@@ -26,12 +26,12 @@ theorem centered_defects {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hs : Stationary M π) (ht : 0 < θ) (ht' : θ < 1) :
     ∃ D : ℝ, 0 < D ∧ Centering b M π θ D := by
   obtain ⟨A,α,hA,ha,hal,mix⟩ := mixing hM hp hs
-  obtain ⟨E,hE,grow⟩ := moment_decay hb hM hA ha hal
+  obtain ⟨E,hE,grow⟩ := moment_decay (2*(d+2)+3) hb hM hA ha hal
   obtain ⟨T,hT,htail⟩ := geometric_tail 3 ht ht'
-  refine ⟨T + (d+1:ℕ) * E, by positivity, ?_⟩
+  refine ⟨T + (1 + (d+1:ℕ) * E), by positivity, ?_⟩
   intro n i
   have ctrl (a : Fin (d+1)) :
-      moment b M a (π a) n i ≤ (E / ((n:ℝ)+1)^3)^2 := by
+      moment b M a (π a) n i ≤ (E / ((n:ℝ)+1)^(2*(d+2)+3))^2 := by
     refine grow (moment b M a (π a)) ?_ ?_ n i
     · intro j
       have hm := hs.1 a
@@ -51,10 +51,16 @@ theorem centered_defects {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
       rw [← sq_abs]
       exact pow_le_pow_left₀ (abs_nonneg _) hi _
   unfold residual
-  rw [forest_add, forest_const hM, forest_sum hM, add_div]
+  rw [forest_add, forest_const hM,add_div]
   apply add_le_add (htail n)
+  rw [forest_add, forest_const hM,add_div,forest_scale hM,forest_sum hM]
+  apply add_le_add le_rfl
   have e (a : Fin (d+1)) := one_coord hM n i a (π a) _ (by positivity) (ctrl a)
-  simpa only [share, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-    mul_div_assoc] using Finset.sum_le_sum (s := Finset.univ) (fun a _ => e a)
+  have he := Finset.sum_le_sum (s := Finset.univ) (fun a _ => e a)
+  simp only [share, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at he
+  refine (mul_le_mul_of_nonneg_left he (by positivity :
+    0 ≤ ((n:ℝ)+1)^(2*(d+2)))).trans ?_
+  rw [pow_add]
+  exact le_of_eq (by field_simp)
 
 end CriticalCensus

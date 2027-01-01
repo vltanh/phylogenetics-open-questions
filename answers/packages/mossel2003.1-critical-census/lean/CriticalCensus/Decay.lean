@@ -15,11 +15,11 @@ theorem geometric_tail (k : ℕ) {β : ℝ} (h : 0 < β) (hl : β < 1) :
   rw [le_div_iff₀ (by positivity), le_div_iff₀ h, mul_comm (β^n), mul_assoc, ← pow_succ]
   simpa using hC (Set.mem_range_self (n+1))
 
-theorem moment_decay {q b : ℕ} {M : Channel q} {A α : ℝ}
+theorem moment_decay (k : ℕ) {q b : ℕ} {M : Channel q} {A α : ℝ}
     (hb : 2 ≤ b) (hM : Stochastic M) (ha : 0 < A) (hp : 0 < α) (hl : α < 1) :
     ∃ E : ℝ, 0 < E ∧ ∀ u : ℕ → Vec q, (∀ i, u 0 i ≤ 1) →
       (∀ n i, (b:ℝ) * u (n+1) i ≤ (∑ j, M i j * u n j) + b * (A * α^(n+1))^2) →
-      ∀ n i, u n i ≤ (E / ((n:ℝ)+1)^3)^2 := by
+      ∀ n i, u n i ≤ (E / ((n:ℝ)+1)^k)^2 := by
   have hb' : (1 : ℝ) < b := Nat.one_lt_cast.mpr hb
   have hb₀ := zero_lt_one.trans hb'
   have h₁ : 1 / (b : ℝ) < 1 := (div_lt_iff₀ hb₀).mpr (by simpa using hb')
@@ -34,7 +34,7 @@ theorem moment_decay {q b : ℕ} {M : Channel q} {A α : ℝ}
   have hD : 1 ≤ D := le_max_left _ _
   have hD₀ := zero_lt_one.trans_le hD
   have hD' : b * A^2 ≤ D * (b * β - 1) := (div_le_iff₀ hd).mp (le_max_right _ _)
-  obtain ⟨C, hC, hpow⟩ := geometric_tail 6 hβ₀ hβ'
+  obtain ⟨C, hC, hpow⟩ := geometric_tail (k*2) hβ₀ hβ'
   refine ⟨Real.sqrt (D * C), Real.sqrt_pos.mpr (mul_pos hD₀ hC), ?_⟩
   intro u hu hrec
   have hbound (n : ℕ) (i : Fin q) : u n i ≤ D * β^n := by
@@ -62,7 +62,7 @@ theorem moment_decay {q b : ℕ} {M : Channel q} {A α : ℝ}
   intro n i
   calc
     _ ≤ _ := hbound n i
-    _ ≤ D * (C / ((n:ℝ)+1)^6) := mul_le_mul_of_nonneg_left (hpow n) hD₀.le
+    _ ≤ D * (C / ((n:ℝ)+1)^(k*2)) := mul_le_mul_of_nonneg_left (hpow n) hD₀.le
     _ = _ := by rw [div_pow, Real.sq_sqrt (by positivity), ← pow_mul, mul_div_assoc]
 
 end CriticalCensus

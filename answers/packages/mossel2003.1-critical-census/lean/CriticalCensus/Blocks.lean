@@ -32,7 +32,9 @@ theorem block_compare {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
   let u := fun ys => blur J (j+h) g (counts ys)
   have hC : 0 < C := by linarith
   have he : θ^j ≤ e := by
-    exact le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => abs_nonneg _)
+    unfold e residual
+    apply le_add_of_nonneg_right
+    positivity
   have ha : 0 ≤ C * L * e := mul_nonneg (mul_nonneg hC.le hpos)
     ((pow_nonneg ht.le j).trans he)
   have noise : |forest b M h xs (observe b π J (j+h) r g) - forest b M h xs u| ≤

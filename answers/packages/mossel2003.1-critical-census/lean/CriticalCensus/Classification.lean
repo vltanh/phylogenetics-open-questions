@@ -13,7 +13,7 @@ open MeasureTheory
 
 theorem census_classification {q d b : ℕ} {M : Channel q} {e : Fin (d+1) ↪ Fin q}
     (hb : 2 ≤ b) (hM : Stochastic M) (hR : Closed M (Set.range e))
-    (hi : IrreducibleChannel (restricted M e)) (hCLT : FixedLatticeLimit d) :
+    (hi : IrreducibleChannel (restricted M e)) :
     Forgets b M Set.univ ↔ Below b (restricted M e) ∧
       spectralBound (transientMatrix b M (Set.range e)) := by
   have hk := restriction_stochastic hM hR
@@ -35,7 +35,7 @@ theorem census_classification {q d b : ℕ} {M : Channel q} {e : Fin (d+1) ↪ F
       intro ε hε
       by_cases hd : 0 < d
       · obtain ⟨N,hN⟩ :=
-          (irreducible_census hd hb hk hi hbound hCLT).1 ε hε
+          (irreducible_census hd hb hk hi hbound).1 ε hε
         refine ⟨N,?_⟩
         rintro n hn' _ ⟨i,rfl⟩ _ ⟨j,rfl⟩
         rw [restriction_tv hM hR]
