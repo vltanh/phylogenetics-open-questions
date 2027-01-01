@@ -1,6 +1,6 @@
 # Finding centers and medians of strings at small edit distance
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00766v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00766v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Could each input string have come from a single word by at most $r$ insertions, deletions or substitutions? The deterministic center search takes $(r+2)^{O(r)}N^{O(1)}$ time for encoded input size $N$, even if the alphabet is part of the input. One may prescribe the answer length.
 
@@ -10,7 +10,7 @@ A length constraint gives the common supersequence and subsequence tests. A smal
 
 ## Formal statements
 
-[Definitions](lean/EditRadius/Model.lean) · [Center](lean/EditRadius/Main.lean) · [Median](lean/EditRadius/Median.lean) · [Clique reduction](lean/EditRadius/Hardness.lean) · [Challenge](lean/palomar/EditRadius/Challenge.lean) · [Solution](lean/palomar/EditRadius/Solution.lean) · [Comparator](lean/palomar/EditRadius/comparator.json) · [Metadata](lean/palomar/EditRadius/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/5328fc681a59cf77832e119ea45f1e9fc288dea7)
+[Definitions](lean/EditRadius/Model.lean) · [Center](lean/EditRadius/Main.lean) · [Median](lean/EditRadius/Median.lean) · [Clique reduction](lean/EditRadius/Hardness.lean) · [Challenge](lean/palomar/EditRadius/Challenge.lean) · [Solution](lean/palomar/EditRadius/Solution.lean) · [Comparator](lean/palomar/EditRadius/comparator.json) · [Metadata](lean/palomar/EditRadius/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/d0197b50b7f57d6372b5962294c4ea7f14beaf4b)
 
 Lean proves correctness and explicit bounds on the searches, including the comparison of moving groups, the sublist theorem and the median rounding argument. The [formal audit](docs/REPORT.md) distinguishes finite state bounds from the implementation and time analysis in the article.
 
