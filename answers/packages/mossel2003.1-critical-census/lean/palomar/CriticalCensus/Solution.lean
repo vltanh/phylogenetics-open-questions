@@ -48,73 +48,39 @@ theorem control_energy {d : ℕ} (hd : 0 < d) (B W : Channel d) {H : ℕ}
     ∃ K : ℝ, 0 < K ∧ leverage B W H K := by
   exact @CriticalCensus.control_energy d hd B W H hH hs ho
 
-theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {J₀ : Noise d}
-    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
-    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
-    (hπ : Stationary M π) :
-    ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i f, box f → Measurable f →
-      |law b M n i (blur J₀ n f) - transition (dual b M) (innovation M π) n f
-        (centered b π 0 [i])| ≤ D / ((n:ℝ)+1) := by
-  exact @CriticalCensus.census_gaussian d b H M π θ C J₀ hd hb hH hM hbound hpow ht ht' hc hD hL hπ
-
-theorem census_rate {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {J₀ : Noise d}
-    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
-    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
-    (hπ : Stationary M π) :
-    ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
-      distance b M n i j ≤ D / Real.sqrt ((n:ℝ)+1) := by
-  exact @CriticalCensus.census_rate d b H M π θ C J₀ hd hb hH hM hbound hpow ht ht' hc hD hL hπ
-
-theorem census_forgets {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {J₀ : Noise d}
-    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
-    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
-    (hπ : Stationary M π) :
-    Forgets b M Set.univ := by
-  exact @CriticalCensus.census_forgets d b H M π θ C J₀ hd hb hH hM hbound hpow ht ht' hc hD hL hπ
-
-theorem census_profile {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {J₀ : Noise d}
-    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
-    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
-    (hπ : Stationary M π) :
-    ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
-      |distance b M n i j - PairProfile (dual b M) (innovation M π) n
-        (centered b π 0 [i]) (centered b π 0 [j])| ≤ D / ((n:ℝ)+1) := by
-  exact @CriticalCensus.census_profile d b H M π θ C J₀ hd hb hH hM hbound hpow ht ht' hc hD hL hπ
-
-theorem centered_defects {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ : ℝ} (hb : 2 ≤ b) (hM : Stochastic M) (hp : Primitive M)
-    (hs : Stationary M π) (ht : 0 < θ) (ht' : θ < 1) :
-    ∃ D : ℝ, 0 < D ∧ Centering b M π θ D := by
-  exact @CriticalCensus.centered_defects d b M π θ hb hM hp hs ht ht'
-
-theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {J₀ : Noise d}
-    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
-    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
-    (hπ : Stationary M π)
-    (hcrit : AtBoundary b M) :
-    ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,
-      c / Real.sqrt ((n:ℝ)+1) ≤ distance b M n i j := by
-  exact @CriticalCensus.critical_distance d b H M π θ C J₀ hd hb hH hM hbound hpow ht ht' hc hD hL hπ hcrit
-
 theorem transient_threshold {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
     (hb : 2 ≤ b) (hM : Stochastic M) (hne : R.Nonempty) (hR : Closed M R)
     (hF : Forgets b M R) :
     Forgets b M Set.univ ↔ spectralBound (transientMatrix b M R) := by
   exact @CriticalCensus.transient_threshold q b M R hb hM hne hR hF
+
+theorem block_covariance {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    (hb : 2 ≤ b) (hM : Stochastic M) (hπ : Stationary M π) (h : ℕ) (u : Vec d) :
+    (∑ i, π i * variance (forest b M) b π h u i) =
+      form (gramian (dual b M) (innovation M π) h) u := by
+  exact @CriticalCensus.block_covariance d b M π hb hM hπ h u
+
+theorem positive_power {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hi : IrreducibleChannel M)
+    (hπ : Stationary M π) (hbound : Below b M) : Primitive M := by
+  exact @CriticalCensus.positive_power d b M π hd hb hM hi hπ hbound
+
+theorem irreducible_census {d b : ℕ} {M : Channel (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hi : IrreducibleChannel M)
+    (hs : Below b M) (hCLT : FixedLatticeLimit d) :
+    Forgets b M Set.univ ∧
+    (∃ (D : ℝ) (N : ℕ), 0 < D ∧ ∀ n ≥ N, ∀ i j,
+      distance b M n i j ≤ D / Real.sqrt ((n:ℝ)+1)) ∧
+    (AtBoundary b M → ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,
+      c / Real.sqrt ((n:ℝ)+1) ≤ distance b M n i j) := by
+  exact @CriticalCensus.irreducible_census d b M hd hb hM hi hs hCLT
+
+theorem irreducible_profile {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hi : IrreducibleChannel M)
+    (hπ : Stationary M π) (hs : Below b M) (hCLT : FixedLatticeLimit d) :
+    ∃ (D : ℝ) (N : ℕ), 0 < D ∧ ∀ n ≥ N, ∀ i j,
+      |distance b M n i j - PairProfile (dual b M) (innovation M π) n
+        (centered b π 0 [i]) (centered b π 0 [j])| ≤ D / ((n:ℝ)+1) := by
+  exact @CriticalCensus.irreducible_profile d b M π hd hb hM hi hπ hs hCLT
 
 end CriticalCensusChallenge

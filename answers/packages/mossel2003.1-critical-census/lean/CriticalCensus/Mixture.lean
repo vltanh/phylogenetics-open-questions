@@ -42,7 +42,7 @@ private theorem mixture_integral {d b : ℕ} {M : Channel (d+1)} (hM : Stochasti
     Integrable (fun z => f z * mixture b M J j h xs z) ∧
     (∫ z, f z * mixture b M J j h xs z) =
       forest b M h xs (fun ys => blur J (j+h) f (counts ys)) := by
-  simpa only [forest_scale hM, mixture, blur] using
+  simpa only [forest_scale hM, mixture, blend, blur] using
     forest_integral b h M xs (fun ys z => f z * J (j+h) (counts ys) z) hf
 
 private theorem cell_moment {d : ℕ} {p : Vec d → ℝ} {y : Vec d}
@@ -69,7 +69,7 @@ theorem mixture_balanced {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
   have hp := forest_integral b h M xs (fun ys => J (j+h) (counts ys)) fun ys => (hc ys).2.1
   refine ⟨?_, hp.1, hp.2.trans ?_, ?_⟩
   · intro z
-    rw [mixture, ← forest_const hM b h xs 0]
+    rw [mixture, blend, ← forest_const hM b h xs 0]
     exact forest_mono hM b h xs fun ys _ => (hc ys).1 z
   · have he (ys : Level (d+1)) : (∫ z, J (j+h) (counts ys) z) = 1 := (hc ys).2.2.1
     simp only [he, forest_const hM]

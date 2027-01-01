@@ -6,9 +6,6 @@ public import CriticalCensus.Reach
 
 namespace CriticalCensus
 
-def projected {d : ℕ} (xs : Level (d+1)) : Fin d → ℤ :=
-  fun i => counts xs i.castSucc
-
 def blockSet {d : ℕ} (b : ℕ) (M : Channel (d+1)) (L : ℕ) : Set (Fin d → ℤ) :=
   {s | ∃ i y, reachableList b M L [i] y ∧ s = projected y}
 

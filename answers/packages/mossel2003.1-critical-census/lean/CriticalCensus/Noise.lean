@@ -6,7 +6,7 @@ public import CriticalCensus.Defs
 
 namespace CriticalCensus
 
-private theorem row_variance {q : ℕ} {M : Channel q} (hM : Stochastic M)
+theorem row_variance {q : ℕ} {M : Channel q} (hM : Stochastic M)
     (w : Vec q) (i : Fin q) :
     (∑ j, M i j * (w j - M.mulVec w i)^2) =
       (∑ j, M i j * (w j)^2) - (M.mulVec w i)^2 := by

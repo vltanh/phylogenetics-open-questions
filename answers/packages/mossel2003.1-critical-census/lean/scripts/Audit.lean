@@ -1,8 +1,12 @@
 module
 
 public meta import Lean.Elab.Command
+import all CriticalCensus.Application
+import all CriticalCensus.BlockCovariance
 import all CriticalCensus.Blocks
 import all CriticalCensus.Boundary
+import all CriticalCensus.BranchSignal
+import all CriticalCensus.BranchVariance
 import all CriticalCensus.Cancellation
 import all CriticalCensus.Centering
 import all CriticalCensus.Coercive
@@ -31,6 +35,7 @@ import all CriticalCensus.Noise
 import all CriticalCensus.Normal
 import all CriticalCensus.PairLaw
 import all CriticalCensus.Primitive
+import all CriticalCensus.ProductLaw
 import all CriticalCensus.Profile
 import all CriticalCensus.Projection
 import all CriticalCensus.Reach
@@ -88,10 +93,8 @@ end Audit
 #print axioms CriticalCensusChallenge.stride_control
 #print axioms CriticalCensusChallenge.energy_identity
 #print axioms CriticalCensusChallenge.control_energy
-#print axioms CriticalCensusChallenge.census_gaussian
-#print axioms CriticalCensusChallenge.census_rate
-#print axioms CriticalCensusChallenge.census_forgets
-#print axioms CriticalCensusChallenge.census_profile
-#print axioms CriticalCensusChallenge.centered_defects
-#print axioms CriticalCensusChallenge.critical_distance
 #print axioms CriticalCensusChallenge.transient_threshold
+#print axioms CriticalCensusChallenge.block_covariance
+#print axioms CriticalCensusChallenge.positive_power
+#print axioms CriticalCensusChallenge.irreducible_census
+#print axioms CriticalCensusChallenge.irreducible_profile

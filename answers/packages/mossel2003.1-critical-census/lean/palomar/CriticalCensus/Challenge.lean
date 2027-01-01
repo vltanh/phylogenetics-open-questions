@@ -119,30 +119,86 @@ def balanced {d : ℕ} (p : Vec d → ℝ) (x : Vec d) : Prop :=
   ∀ u : Vec d, MeasureTheory.Integrable (fun z => dotProduct u (z-x) * p z) ∧
     (∫ z, dotProduct u (z-x) * p z) = 0
 
-def Cells {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
+abbrev Family (d : ℕ) := ℕ → Level (d+1) → (Level (d+1) → ℝ) → ℝ
+
+def occurs {d : ℕ} (F : Family d) (n : ℕ) (i : Fin (d+1)) (y : Level (d+1)) : Prop :=
+  0 < F n [i] (fun t => if t = y then 1 else 0)
+
+def independent {d : ℕ} (F : Family d) (b H : ℕ) : Prop :=
+  ∀ n ≥ H,
+    (∀ f, F n [] f = f []) ∧
+    (∀ x y f, F n (x ++ y) f = F n x (fun u => F n y (fun v => f (u ++ v)))) ∧
+    ∀ i, (∀ c, F n [i] (fun _ => c) = c) ∧
+      (∀ a f g, F n [i] (fun t => a * f t + g t) = a * F n [i] f + F n [i] g) ∧
+      (∀ f g, (∀ t : Level (d+1), t.length = b^n → f t ≤ g t) → F n [i] f ≤ F n [i] g)
+
+def projected {d : ℕ} (xs : Level (d+1)) : Fin d → ℤ :=
+  fun i => counts xs i.castSucc
+
+def commonSpan {d : ℕ} (F : Family d) (H : ℕ) : Prop :=
+  ∃ (S : Set (Fin d → ℤ)) (k : ℕ), 0 < k ∧ 0 ∈ S ∧
+    (∀ a : Fin d, (fun i => if i = a then (k:ℤ) else 0) ∈ S) ∧
+    ∀ n ≥ H, ∀ i,
+      S ⊆ {s | ∃ y, occurs F n i y ∧ s = projected y} ∧
+      {s | ∃ y, occurs F n i y ∧ s = projected y} ⊆ (AddSubgroup.closure S : Set (Fin d → ℤ))
+
+def variance {d : ℕ} (F : Family d) (b : ℕ) (π : Vec (d+1)) (h : ℕ)
+    (u : Vec d) (i : Fin (d+1)) : ℝ :=
+  let g := fun ys => dotProduct u (centered b π h ys)
+  F h [i] (fun ys => g ys ^ 2) - (F h [i] g)^2
+
+def momentsMatch {d : ℕ} (F : Family d) (b H : ℕ) (π : Vec (d+1))
+    (A V : ℕ → Channel d) : Prop :=
+  ∀ h ≥ H, h ≤ 2*H → (V h).PosDef ∧
+    (∀ j (xs : Level (d+1)), xs.length = b^j → ∀ u,
+      F h xs (fun ys => dotProduct u (centered b π (j+h) ys)) =
+        dotProduct u ((A h).mulVec (centered b π j xs))) ∧
+    (∀ u, (∑ i, π i * variance F b π h u i) = form (V h) u)
+
+def CellBounds {d : ℕ} (F : Family d) (b H : ℕ) (π : Vec (d+1))
     (θ C : ℝ) (J : Noise d) : Prop :=
   ∀ n ≥ H,
     (∀ c, let x := centroid b π n c
       balanced (J n c) x ∧ Measurable (J n c) ∧
       MeasureTheory.Integrable (fun z => ‖z-x‖^2 * J n c z) ∧
         (∫ z, ‖z-x‖^2 * J n c z) ≤ C * θ^n) ∧
-    ∀ i j x y, reachableList b M n [i] x → reachableList b M n [j] y →
+    ∀ i j x y, occurs F n i x → occurs F n j y →
       ∀ z, 0 < J n (counts x) z → 0 < J n (counts y) z → counts x = counts y
 
-def mixture {d : ℕ} (b : ℕ) (M : Channel (d+1)) (J : Noise d)
+def blend {d : ℕ} (F : Family d) (J : Noise d)
     (j h : ℕ) (xs : Level (d+1)) (z : Vec d) : ℝ :=
-  forest b M h xs (fun ys => J (j+h) (counts ys) z)
+  F h xs (fun ys => J (j+h) (counts ys) z)
 
 def weighted {d : ℕ} (p q : Vec d → ℝ) (x z : Vec d) : ℝ :=
   (1 + ‖z-x‖^2) * |p z - q z|
 
-def LocalLimit {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
+def SumEstimate {d : ℕ} (F : Family d) (b H : ℕ) (π : Vec (d+1))
+    (A V : ℕ → Channel d)
     (θ C : ℝ) (J : Noise d) : Prop :=
   ∀ (j h : ℕ), H ≤ h → h ≤ 2*H → ∀ xs : Level (d+1), xs.length = b^j →
-  let x := ((dual b M)^h).transpose.mulVec (centered b π j xs)
-  let V := gramian (dual b M) (innovation M π) h
-  let w := weighted (mixture b M J j h xs) (fun z => density V (z-x)) x
+  let x := (A h).mulVec (centered b π j xs)
+  let w := weighted (blend F J j h xs) (fun z => density (V h) (z-x)) x
   MeasureTheory.Integrable w ∧ (∫ z, w z) ≤ C * residual b π θ j xs
+
+def FixedLatticeLimit (d : ℕ) : Prop :=
+  ∀ (F : Family d) (b H : ℕ) (π : Vec (d+1)) (A V : ℕ → Channel d),
+    0 < d → 2 ≤ b → 0 < H → (∀ i, 0 < π i) → (∑ i, π i = 1) →
+    independent F b H → commonSpan F H → momentsMatch F b H π A V →
+    ∃ (θ C : ℝ) (J : Noise d), 0 < θ ∧ θ < 1 ∧ 1 ≤ C ∧
+      CellBounds F b H π θ C J ∧ SumEstimate F b H π A V θ C J
+
+def Cells {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
+    (θ C : ℝ) (J : Noise d) : Prop :=
+  CellBounds (forest b M) b H π θ C J
+
+def mixture {d : ℕ} (b : ℕ) (M : Channel (d+1)) (J : Noise d)
+    (j h : ℕ) (xs : Level (d+1)) (z : Vec d) : ℝ :=
+  blend (forest b M) J j h xs z
+
+def LocalLimit {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
+    (θ C : ℝ) (J : Noise d) : Prop :=
+  SumEstimate (forest b M) b H π (fun h => ((dual b M)^h).transpose)
+    (gramian (dual b M) (innovation M π)) θ C J
 
 def Centering {d : ℕ} (b : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
     (θ C : ℝ) : Prop :=
@@ -233,73 +289,39 @@ theorem control_energy {d : ℕ} (hd : 0 < d) (B W : Channel d) {H : ℕ}
     ∃ K : ℝ, 0 < K ∧ leverage B W H K := by
   sorry
 
-theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {J₀ : Noise d}
-    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
-    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
-    (hπ : Stationary M π) :
-    ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i f, box f → Measurable f →
-      |law b M n i (blur J₀ n f) - transition (dual b M) (innovation M π) n f
-        (centered b π 0 [i])| ≤ D / ((n:ℝ)+1) := by
-  sorry
-
-theorem census_rate {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {J₀ : Noise d}
-    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
-    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
-    (hπ : Stationary M π) :
-    ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
-      distance b M n i j ≤ D / Real.sqrt ((n:ℝ)+1) := by
-  sorry
-
-theorem census_forgets {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {J₀ : Noise d}
-    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
-    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
-    (hπ : Stationary M π) :
-    Forgets b M Set.univ := by
-  sorry
-
-theorem census_profile {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {J₀ : Noise d}
-    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
-    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
-    (hπ : Stationary M π) :
-    ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
-      |distance b M n i j - PairProfile (dual b M) (innovation M π) n
-        (centered b π 0 [i]) (centered b π 0 [j])| ≤ D / ((n:ℝ)+1) := by
-  sorry
-
-theorem centered_defects {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ : ℝ} (hb : 2 ≤ b) (hM : Stochastic M) (hp : Primitive M)
-    (hs : Stationary M π) (ht : 0 < θ) (ht' : θ < 1) :
-    ∃ D : ℝ, 0 < D ∧ Centering b M π θ D := by
-  sorry
-
-theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    {θ C : ℝ} {J₀ : Noise d}
-    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
-    (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
-    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
-    (hD : Cells b H M π θ C J₀) (hL : LocalLimit b H M π θ C J₀)
-    (hπ : Stationary M π)
-    (hcrit : AtBoundary b M) :
-    ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,
-      c / Real.sqrt ((n:ℝ)+1) ≤ distance b M n i j := by
-  sorry
-
 theorem transient_threshold {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
     (hb : 2 ≤ b) (hM : Stochastic M) (hne : R.Nonempty) (hR : Closed M R)
     (hF : Forgets b M R) :
     Forgets b M Set.univ ↔ spectralBound (transientMatrix b M R) := by
+  sorry
+
+theorem block_covariance {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    (hb : 2 ≤ b) (hM : Stochastic M) (hπ : Stationary M π) (h : ℕ) (u : Vec d) :
+    (∑ i, π i * variance (forest b M) b π h u i) =
+      form (gramian (dual b M) (innovation M π) h) u := by
+  sorry
+
+theorem positive_power {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hi : IrreducibleChannel M)
+    (hπ : Stationary M π) (hbound : Below b M) : Primitive M := by
+  sorry
+
+theorem irreducible_census {d b : ℕ} {M : Channel (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hi : IrreducibleChannel M)
+    (hs : Below b M) (hCLT : FixedLatticeLimit d) :
+    Forgets b M Set.univ ∧
+    (∃ (D : ℝ) (N : ℕ), 0 < D ∧ ∀ n ≥ N, ∀ i j,
+      distance b M n i j ≤ D / Real.sqrt ((n:ℝ)+1)) ∧
+    (AtBoundary b M → ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,
+      c / Real.sqrt ((n:ℝ)+1) ≤ distance b M n i j) := by
+  sorry
+
+theorem irreducible_profile {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hi : IrreducibleChannel M)
+    (hπ : Stationary M π) (hs : Below b M) (hCLT : FixedLatticeLimit d) :
+    ∃ (D : ℝ) (N : ℕ), 0 < D ∧ ∀ n ≥ N, ∀ i j,
+      |distance b M n i j - PairProfile (dual b M) (innovation M π) n
+        (centered b π 0 [i]) (centered b π 0 [j])| ≤ D / ((n:ℝ)+1) := by
   sorry
 
 end CriticalCensusChallenge

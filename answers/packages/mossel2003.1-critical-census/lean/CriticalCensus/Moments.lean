@@ -34,7 +34,7 @@ private theorem weighted_affine (hM : Stochastic M) (i : Fin q) (x y : Vec q) (r
 
 /-- Each additional child contributes its own second moment and the cross terms
 with the preceding children. -/
-private theorem replicate_moments (hM : Stochastic M) (b n : ℕ) (i : Fin q)
+theorem replicate_moments (hM : Stochastic M) (b n : ℕ) (i : Fin q)
     (g : ℕ → Level q → ℝ) (hzero : g 0 [] = 0)
     (hadd : ∀ k u v, g (k+1) (u ++ v) = g 1 u + g k v) (k : ℕ) :
     let μ := ∑ j, M i j * forest b M n [j] (g 1)
