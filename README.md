@@ -1,6 +1,6 @@
 # Finding centers and medians of strings at small edit distance
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00766v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00766v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Could each input string have come from a single word by at most $r$ insertions, deletions or substitutions? The deterministic center search takes $(r+2)^{O(r)}N^{O(1)}$ time for encoded input size $N$, even if the alphabet is part of the input. One may prescribe the answer length.
 
