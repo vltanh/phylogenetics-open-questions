@@ -10,7 +10,7 @@ A length constraint gives the common supersequence and subsequence tests. A smal
 
 ## Formal statements
 
-[Definitions](lean/EditRadius/Model.lean) · [Center](lean/EditRadius/Main.lean) · [Median](lean/EditRadius/Median.lean) · [Clique reduction](lean/EditRadius/Hardness.lean) · [Challenge](lean/palomar/EditRadius/Challenge.lean) · [Solution](lean/palomar/EditRadius/Solution.lean) · [Comparator](lean/palomar/EditRadius/comparator.json) · [Metadata](lean/palomar/EditRadius/formalization.yaml)
+[Definitions](lean/EditRadius/Model.lean) · [Center](lean/EditRadius/Main.lean) · [Median](lean/EditRadius/Median.lean) · [Clique reduction](lean/EditRadius/Hardness.lean) · [Challenge](lean/palomar/EditRadius/Challenge.lean) · [Solution](lean/palomar/EditRadius/Solution.lean) · [Comparator](lean/palomar/EditRadius/comparator.json) · [Metadata](lean/palomar/EditRadius/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/5328fc681a59cf77832e119ea45f1e9fc288dea7)
 
 Lean proves correctness and explicit bounds on the searches, including the comparison of moving groups, the sublist theorem and the median rounding argument. The [formal audit](docs/REPORT.md) distinguishes finite state bounds from the implementation and time analysis in the article.
 
