@@ -1,0 +1,5 @@
+# Credits
+
+Elchanan Mossel and Yuval Peres posed the equality conjecture, proved strict threshold results and supplied the common support and independent subtree arguments. Elchanan Mossel recorded the ergodic formulation as Conjecture 2 in his survey. Harry Kesten and Bernt P. Stigum developed the multitype branching limit theory. Boris A. Sevast'yanov's extinction criterion underlies the test outside a closed class. The [source audit](../SOURCE_AUDIT.md) gives the relevant statements.
+
+The-Anh Vu-Le directed the research and publication. The initial project work on the Gaussian approximation, the erasure example and computational checks involved AI agents. The identity and version of the initial model were not recorded. OpenAI Codex using GPT-6 developed the proof by fixed-height blocks, the finite-channel criterion, the article and the Lean formalization. Separate AI reviews examined the source question, priority, mathematics, statements and compiled article. No human mathematical verification or understanding is claimed.
