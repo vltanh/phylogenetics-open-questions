@@ -24,6 +24,7 @@ import all NNISPRGap.Fast
 import all NNISPRGap.Fit
 import all NNISPRGap.Frequencies
 import all NNISPRGap.Generator
+import all NNISPRGap.Index
 import all NNISPRGap.Lift
 import all NNISPRGap.LocalGain
 import all NNISPRGap.LongRun
@@ -48,12 +49,14 @@ import all NNISPRGap.Scored
 import all NNISPRGap.Separation
 import all NNISPRGap.Signals
 import all NNISPRGap.Site
+import all NNISPRGap.Sizes
 import all NNISPRGap.Small
 import all NNISPRGap.Solution
 import all NNISPRGap.Source
 import all NNISPRGap.Stable
 import all NNISPRGap.Support
 import all NNISPRGap.Suppress
+import all NNISPRGap.Table
 import all NNISPRGap.Transfer
 import all NNISPRGap.Trap
 import all NNISPRGap.Trial
@@ -146,3 +149,9 @@ end Audit
 #print axioms NNISPRGapChallenge.both_weights
 #print axioms NNISPRGapChallenge.joint_separation
 #print axioms NNISPRGapChallenge.fixed_separation
+#print axioms NNISPRGapChallenge.listed
+#print axioms NNISPRGapChallenge.row_index
+#print axioms NNISPRGapChallenge.extremes
+#print axioms NNISPRGapChallenge.degree_five
+#print axioms NNISPRGapChallenge.delete_size
+#print axioms NNISPRGapChallenge.pair_size

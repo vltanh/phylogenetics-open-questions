@@ -362,4 +362,22 @@ theorem fixed_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
       Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*n)) := by
   exact @NNISPRGap.fixed_separation Ω E X R _ _ _ _ _ n G hn L hL hs μ hμ
 
+theorem listed (T : Core) (h : validCore T) : shape (indexTree T) = T := by
+  exact @NNISPRGap.listed T h
+
+theorem row_index (x : Row) : indexTree (shape x) = x := by
+  exact @NNISPRGap.row_index x
+
+theorem extremes : indexTree trap = 9 ∧ indexTree mode = 7 := by
+  exact @NNISPRGap.extremes
+
+theorem degree_five : boundary5.card = 4 ∧ 9 ∉ boundary5 := by
+  exact @NNISPRGap.degree_five
+
+theorem delete_size (i : Leaf) (x : Row) : (deleteBlock i x).card = 5 := by
+  exact @NNISPRGap.delete_size i x
+
+theorem pair_size (c : Cherry) (h : (pairBlock c).Nonempty) : (pairBlock c).card = 3 := by
+  exact @NNISPRGap.pair_size c h
+
 end NNISPRGapChallenge
