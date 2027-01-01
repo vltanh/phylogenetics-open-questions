@@ -96,6 +96,10 @@ public import EditRadius.Draw
 public import EditRadius.Index
 public import EditRadius.LayoutOf
 public import EditRadius.Fits
+public import EditRadius.Backward
+public import EditRadius.Piece
+public import EditRadius.Single
+public import EditRadius.Logging
 
 @[expose] public noncomputable section
 
