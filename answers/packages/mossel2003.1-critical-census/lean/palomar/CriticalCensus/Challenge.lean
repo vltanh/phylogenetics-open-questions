@@ -243,6 +243,9 @@ def transientMatrix {q : ℕ} (b : ℕ) (M : Channel q) (R : Set (Fin q)) : Chan
   classical
   exact fun i j => if i ∈ R ∨ j ∈ R then 0 else b * M i j
 
+def restricted {q r : ℕ} (M : Channel q) (e : Fin r ↪ Fin q) : Channel r :=
+  fun i j => M (e i) (e j)
+
 end CriticalCensus
 
 open CriticalCensus
@@ -322,6 +325,18 @@ theorem irreducible_profile {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     ∃ (D : ℝ) (N : ℕ), 0 < D ∧ ∀ n ≥ N, ∀ i j,
       |distance b M n i j - PairProfile (dual b M) (innovation M π) n
         (centered b π 0 [i]) (centered b π 0 [j])| ≤ D / ((n:ℝ)+1) := by
+  sorry
+
+theorem strict_separation {q b : ℕ} {M : Channel q} (hb : 2 ≤ b) (hM : Stochastic M)
+    (hg : ¬ Below b M) :
+    ∃ (i j : Fin q) (ε : ℝ), 0 < ε ∧ ∀ n : ℕ, ε ≤ distance b M n i j := by
+  sorry
+
+theorem census_classification {q d b : ℕ} {M : Channel q} {e : Fin (d+1) ↪ Fin q}
+    (hb : 2 ≤ b) (hM : Stochastic M) (hR : Closed M (Set.range e))
+    (hi : IrreducibleChannel (restricted M e)) (hCLT : FixedLatticeLimit d) :
+    Forgets b M Set.univ ↔ Below b (restricted M e) ∧
+      spectralBound (transientMatrix b M (Set.range e)) := by
   sorry
 
 end CriticalCensusChallenge

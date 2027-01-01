@@ -83,4 +83,16 @@ theorem irreducible_profile {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
         (centered b π 0 [i]) (centered b π 0 [j])| ≤ D / ((n:ℝ)+1) := by
   exact @CriticalCensus.irreducible_profile d b M π hd hb hM hi hπ hs hCLT
 
+theorem strict_separation {q b : ℕ} {M : Channel q} (hb : 2 ≤ b) (hM : Stochastic M)
+    (hg : ¬ Below b M) :
+    ∃ (i j : Fin q) (ε : ℝ), 0 < ε ∧ ∀ n : ℕ, ε ≤ distance b M n i j := by
+  exact @CriticalCensus.strict_separation q b M hb hM hg
+
+theorem census_classification {q d b : ℕ} {M : Channel q} {e : Fin (d+1) ↪ Fin q}
+    (hb : 2 ≤ b) (hM : Stochastic M) (hR : Closed M (Set.range e))
+    (hi : IrreducibleChannel (restricted M e)) (hCLT : FixedLatticeLimit d) :
+    Forgets b M Set.univ ↔ Below b (restricted M e) ∧
+      spectralBound (transientMatrix b M (Set.range e)) := by
+  exact @CriticalCensus.census_classification q d b M e hb hM hR hi hCLT
+
 end CriticalCensusChallenge

@@ -9,6 +9,7 @@ import all CriticalCensus.BranchSignal
 import all CriticalCensus.BranchVariance
 import all CriticalCensus.Cancellation
 import all CriticalCensus.Centering
+import all CriticalCensus.Classification
 import all CriticalCensus.Coercive
 import all CriticalCensus.Columns
 import all CriticalCensus.Composition
@@ -22,6 +23,7 @@ import all CriticalCensus.Energy
 import all CriticalCensus.Expansion
 import all CriticalCensus.Extinction
 import all CriticalCensus.Forest
+import all CriticalCensus.GrowingMode
 import all CriticalCensus.Harmonic
 import all CriticalCensus.Homogeneous
 import all CriticalCensus.Lattice
@@ -33,6 +35,7 @@ import all CriticalCensus.Modulus
 import all CriticalCensus.Moments
 import all CriticalCensus.Noise
 import all CriticalCensus.Normal
+import all CriticalCensus.Observable
 import all CriticalCensus.PairLaw
 import all CriticalCensus.Primitive
 import all CriticalCensus.ProductLaw
@@ -41,8 +44,10 @@ import all CriticalCensus.Projection
 import all CriticalCensus.Reach
 import all CriticalCensus.Recovery
 import all CriticalCensus.Replacement
+import all CriticalCensus.Restriction
 import all CriticalCensus.Rotation
 import all CriticalCensus.Score
+import all CriticalCensus.Separation
 import all CriticalCensus.Sharp
 import all CriticalCensus.Shift
 import all CriticalCensus.Smoothing
@@ -52,11 +57,13 @@ import all CriticalCensus.Spectrum
 import all CriticalCensus.Squares
 import all CriticalCensus.Stationary
 import all CriticalCensus.Stride
+import all CriticalCensus.Subnetwork
 import all CriticalCensus.Survival
 import all CriticalCensus.Tilt
 import all CriticalCensus.Transfer
 import all CriticalCensus.Transient
 import all CriticalCensus.Translate
+import all CriticalCensus.Truncation
 import all CriticalCensus.Visibility
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/
@@ -98,3 +105,5 @@ end Audit
 #print axioms CriticalCensusChallenge.positive_power
 #print axioms CriticalCensusChallenge.irreducible_census
 #print axioms CriticalCensusChallenge.irreducible_profile
+#print axioms CriticalCensusChallenge.strict_separation
+#print axioms CriticalCensusChallenge.census_classification

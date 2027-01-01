@@ -17,7 +17,7 @@ private theorem rotate_forms {d : ℕ} (W : Channel d) (u v : Vec d) (z : ℂ) (
       ring
     _ = _ := by rw [Complex.normSq_eq_norm_sq, hz, one_pow, one_mul]
 
-private theorem power_parts {d : ℕ} {B : Channel d} {z : ℂ} {w : Fin d → ℂ}
+theorem power_parts {d : ℕ} {B : Channel d} {z : ℂ} {w : Fin d → ℂ}
     (hw : Module.End.HasEigenvector (B.map Complex.ofReal).toLin' z w) (n : ℕ) :
     let u := fun i => (w i).re
     let v := fun i => (w i).im

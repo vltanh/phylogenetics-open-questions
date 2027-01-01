@@ -243,4 +243,7 @@ def transientMatrix {q : ℕ} (b : ℕ) (M : Channel q) (R : Set (Fin q)) : Chan
   classical
   exact fun i j => if i ∈ R ∨ j ∈ R then 0 else b * M i j
 
+def restricted {q r : ℕ} (M : Channel q) (e : Fin r ↪ Fin q) : Channel r :=
+  fun i j => M (e i) (e j)
+
 end CriticalCensus

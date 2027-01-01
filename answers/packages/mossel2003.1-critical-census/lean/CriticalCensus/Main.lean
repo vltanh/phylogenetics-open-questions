@@ -1,4 +1,3 @@
 module
 
-public import CriticalCensus.Transient
-public import CriticalCensus.Application
+public import CriticalCensus.Classification
