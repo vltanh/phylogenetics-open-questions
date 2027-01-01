@@ -1,6 +1,6 @@
 # Slow interchange and rapid regrafting on the same phylogenetic posterior
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00592v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00592v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Can an interchange chain mix slowly where subtree pruning and regrafting mixes rapidly? In a sitewise mixture of short Jukes–Cantor trees, a tree of very small posterior mass still beats every interchange neighbor. A single leaf move takes it to the mode. This separates the worst-case mixing times on the same fitted single-tree posterior.
 
@@ -8,7 +8,7 @@ The example uses five taxa and extends to larger trees by replacing a leaf with 
 
 ## Formal statements
 
-[Site and chain definitions](lean/NNISPRGap/Model.lean) · [Five taxa](lean/NNISPRGap/Concrete.lean) · [Fixed tree size](lean/NNISPRGap/MainResult.lean) · [Growing trees](lean/NNISPRGap/Polynomial.lean) · [Challenge](lean/palomar/NNISPRGap/Challenge.lean) · [Solution](lean/palomar/NNISPRGap/Solution.lean) · [Comparator](lean/palomar/NNISPRGap/comparator.json) · [Metadata](lean/palomar/NNISPRGap/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/eb4f754cded7ffe8a58d45c9a196e926edcb959a)
+[Site and chain definitions](lean/NNISPRGap/Model.lean) · [Five taxa](lean/NNISPRGap/Concrete.lean) · [Fixed tree size](lean/NNISPRGap/MainResult.lean) · [Growing trees](lean/NNISPRGap/Polynomial.lean) · [Challenge](lean/palomar/NNISPRGap/Challenge.lean) · [Solution](lean/palomar/NNISPRGap/Solution.lean) · [Comparator](lean/palomar/NNISPRGap/comparator.json) · [Metadata](lean/palomar/NNISPRGap/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/187d12bb2e21de9632dda2590f82cf76b8372422)
 
 The five-taxon theorem starts from the split columns and the probabilities of the possible cuts. For general $n$, the paper supplies the combinatorial witnesses used by the formal probability and mixing theorems. The [formal audit](docs/REPORT.md) specifies the interface.
 
