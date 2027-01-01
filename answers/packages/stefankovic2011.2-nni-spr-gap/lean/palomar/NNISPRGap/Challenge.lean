@@ -552,12 +552,63 @@ def fiveClasses (D : Classes Observed Split) : Prop :=
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+open scoped Classical
+
+def leftLabels : Branch → Split := ![0,1,2,3,4,6,5]
+def rightLabels : Branch → Split := ![0,1,2,3,4,8,7]
+
+def leftLengths : Branch → ℝ := ![1,1,1,1,1,2,1]
+def rightLengths : Branch → ℝ := ![1,1,1,1,1,1,3]
+
+def specified {D : Classes Observed Split} (S : Component Branch D)
+    (x : Row) (labels : Branch → Split) (lengths : Branch → ℝ) : Prop :=
+  S.f = report5 x ∧ S.label = labels ∧ S.coeff = lengths
+
+def explicitFive (G : Construction Row Branch Observed Split 5) : Prop :=
+  fiveClasses G.D ∧ G.F = report5 ∧ G.lift = indexTree ∧
+    specified G.S 9 leftLabels leftLengths ∧ specified G.U 7 rightLabels rightLengths ∧
+    G.k = cuts5 ∧ G.boundary = boundary5
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
 
 open scoped Classical
 open MeasureTheory
+
+theorem five_taxa :
+    ∃ G : Construction Row Branch Observed Split 5, explicitFive G ∧
+    ∀ L : ℝ, 1000000 ≤ L →
+      (∀ μ : Row → Measure (Branch → ℝ), (∀ x, prior (μ x)) →
+        ∀ᶠ N : ℕ in Filter.atTop, failure G L μ N ≤
+          Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*5))) ∧
+      (∀ N : ℕ, 100000000000*(5:ℝ)^2 ≤ (N:ℝ)*Real.exp (-L) →
+        failure G L (fun _ => uniformJC Branch) N ≤
+          Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*5))) := by
+  sorry
+
+theorem fixed_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
+    [Fintype X] [DecidableEq Ω] {n : ℕ} (G : Construction Ω E X R n)
+    (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L) (hs : (n:ℝ) ≤ Real.exp (L/100000))
+    {μ : Ω → Measure (E → ℝ)} (hμ : ∀ x, prior (μ x)) :
+    ∀ᶠ N : ℕ in Filter.atTop, failure G L μ N ≤
+      Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*n)) := by
+  sorry
+
+theorem joint_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
+    [Fintype X] [DecidableEq Ω] {n N : ℕ} (G : Construction Ω E X R n)
+    (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L) (hs : (n:ℝ) ≤ Real.exp (L/100000))
+    (hN : 100000000000*(n:ℝ)^2 ≤ (N:ℝ)*Real.exp (-L)) :
+    failure G L (fun _ => uniformJC E) N ≤
+      Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*n)) := by
+  sorry
 
 theorem five_leaf_trap :
     validCore trap ∧ validCore mode ∧
@@ -572,87 +623,51 @@ theorem five_leaf_two_step_descent (T : Core) (h : validCore T) (hT : T ≠ mode
         coreScore mode < coreScore bridge ∧ coreScore bridge < coreScore T) := by
   sorry
 
-theorem slow {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ} {w : Distribution Ω}
-    {P : Kernel Ω} {u z : Ω} {B : Finset Ω} {g : ℝ}
-    (hw : ∀ x, 0 < w x) (hP : stochastic P) (hs : stationary P (normalized w))
-    (hu : u ∉ B) (hb : B.card ≤ 2*n)
-    (hl : ∀ y, y ≠ u → y ∉ B → P u y = 0)
-    (hn : ∀ y ∈ B, Real.log (w y) + g ≤ Real.log (w u))
-    (hz : Real.log (w u) + g ≤ Real.log (w z)) (t : ℕ) :
-    1 - (2 * (n:ℝ) * t + 1) * Real.exp (-g) ≤ tv (run P u t) (normalized w) := by
+theorem five_geometry :
+    ∃ G : Construction Row Branch Observed Split 5, explicitFive G := by
   sorry
 
-theorem average_mixes {Ω : Type} [Fintype Ω] [DecidableEq Ω]
-    {P : Kernel Ω} {π : Distribution Ω} {V : Ω → ℝ} {z : Ω} {a h L : ℝ}
-    (hP : stochastic P) (hπ : pmf π) (hs : stationary P π)
-    (hv : ∀ x, 0 ≤ V x ∧ V x ≤ L) (hh : 0 < h) (hd : drift P V z a h)
-    (t : ℕ) (ht : 0 < t) (hc : L + 2*a*t ≤ (t:ℝ)*h/8) (x : Ω) :
-    tv (run P x t) π ≤ 1/8 := by
+theorem concrete_blocks : blocks 5 cuts5 := by
   sorry
 
-theorem heat_chain {Ω : Type} [Fintype Ω] {n : ℕ}
-    {w : Distribution Ω} {k : Finset Ω → ℝ}
-    (hw : ∀ x, 0 < w x) (hk : blocks n k) :
-    stochastic (heat w k) ∧ stationary (heat w k) (normalized w) := by
+theorem edit_five {D : Classes Observed Split} (hD : fiveClasses D)
+    {x y : Row} (h : coreScore (shape y) < coreScore (shape x)) (q : Scale 5) :
+    edit D q (report5 x) (report5 y) := by
   sorry
 
-theorem log_drift {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ}
-    {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
-    (hn : 0 < n) (hw : ∀ x, 0 < w x) (hk : blocks n k) (hg : 0 < g)
-    (hi : improves w z k g) :
-    (∀ x, 0 ≤ potential w z x) ∧
-      drift (heat w k) (potential w z) z (2*n) (g / (4*n)) := by
+theorem exact_cuts (x y : Row) (i : Split) {u : Observed} (hu : group5 i u) (s : ℝ) :
+    cutRealization (report5 x) (report5 y) s (fun _ => s) u (cut5 x i) (cut5 y i) := by
   sorry
 
-theorem fast {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n D : ℕ}
-    {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
-    (hn : 0 < n) (hD : 0 < D) (hw : ∀ x, 0 < w x)
-    (hk : blocks n k) (hg : 256 * (n:ℝ)^2 ≤ g)
-    (hi : improves w z k g) (hr : ∀ x, potential w z x ≤ D * (n:ℝ)^2 * g) :
-    stochastic (heat w k) ∧ stationary (heat w k) (normalized w) ∧
-    ∀ x, tv (run (heat w k) x (64*D*n^3)) (normalized w) ≤ 1/8 := by
+theorem local_edits {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
+    {n : ℕ} (G : Construction Ω E X R n) (q : Scale n) :
+    edit G.D q (G.F (G.lift trap)) (G.F (G.lift mode)) ∧
+    (∀ x ∈ G.boundary, edit G.D q (G.F x) (G.F (G.lift trap))) ∧
+    ∀ x, x ≠ G.lift mode → ∃ y, share G.k x y ∧ edit G.D q (G.F x) (G.F y) := by
   sorry
 
-theorem reads_word {E I : Type} [Fintype E] {s : E → I → Bool}
-    (hs : ∀ e, ∃ i, s e i = true) : reads (word s) := by
+theorem scale_exists {n : ℕ} (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L)
+    (h : (n:ℝ) ≤ Real.exp (L/100000)) :
+    ∃ q : Scale n, q.s = Real.exp (-L) ∧ q.L = L ∧
+      q.δ = Real.exp (-L-L/10000) ∧ q.T = Real.exp (-L+L/20000) ∧
+      q.H = Real.exp (-L+L/10000) := by
+  sorry
+
+theorem mixture_centered {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R}
+    {n : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n) (ht : 100000*(n:ℝ)*q.H^2 ≤ q.s)
+    (S U : Component E D) (hw : ∀ i, D.w i = (intensity S i + intensity U i)/2) :
+    centered D q (mixture S U q.s) := by
+  sorry
+
+theorem good_sample {X R : Type} [Fintype X] [Fintype R] {D : Classes X R} {n N : ℕ}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hN : abundant q N)
+    {p : Distribution X} (hp : centered D q p) :
+    chance (iid p N) (fun d => ¬ good D q d) ≤ failureBound q N := by
   sorry
 
 theorem edge_bound {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     {f : Report E X} (hf : reads f) (x : X) (i : E) :
     site f a x ≤ 1 - a i := by
-  sorry
-
-theorem many_changes {E : Type} [Fintype E] {a : E → ℝ} (ha : legal a) :
-    (∑ z, if 2 ≤ (flips z).card then massAt a z else 0) ≤ total a ^ 2 := by
-  sorry
-
-theorem site_law {E X : Type} [Fintype E] [Fintype X] {a : E → ℝ} (ha : legal a)
-    (f : Report E X) : pmf (site f a) := by
-  sorry
-
-theorem compare_site {E X : Type} [Fintype E] {a b : E → ℝ} (ha : legal a)
-    (f : Report E X) (x : X) {r : ℝ} (hr : 0 ≤ r)
-    (h : ∀ e c, r * change (a e) c ≤ change (b e) c) :
-    r ^ Fintype.card E * site f a x ≤ site f b x := by
-  sorry
-
-theorem profile_max {E X : Type} [Fintype E] {N : ℕ}
-    (f : Report E X) (d : Fin N → X) :
-    (∃ a, legal a ∧ likelihood f d a = peak f d) ∧
-      ∀ a, legal a → likelihood f d a ≤ peak f d := by
-  sorry
-
-theorem floor_legal {E : Type} {a : E → ℝ} {δ : ℝ} (ha : legal a)
-    (hδ : δ ∈ Set.Icc (0:ℝ) (3/4)) :
-    legal (floorAt a δ) ∧ ∀ e c, (1-δ) * change (a e) c ≤ change (floorAt a δ e) c := by
-  sorry
-
-theorem compare_integral {E X : Type} [Fintype E] [Fintype X] {N : ℕ}
-    (f : Report E X) (d : Fin N → X) {μ : Measure (E → ℝ)} [IsProbabilityMeasure μ]
-    (hμ : ∀ᵐ a ∂μ, legal a) {r v : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1)
-    (hv : ∀ a, legal a → v ≤ μ.real (box a r)) :
-    v * r ^ (Fintype.card E * N) * peak f d ≤ integrated f d μ ∧
-      integrated f d μ ≤ peak f d := by
   sorry
 
 theorem reconstruction {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
@@ -672,96 +687,6 @@ theorem no_change {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     1 - total a ≤ site f a (f 0) ∧ site f a (f 0) ≤ 1 - total a + 2 * total a ^ 2 := by
   sorry
 
-theorem uniform_probability {E : Type} [Fintype E] :
-    IsProbabilityMeasure (uniformJC E) ∧ ∀ᵐ a ∂(uniformJC E), legal a := by
-  sorry
-
-theorem uniform_integral {E X : Type} [Fintype E] [Fintype X] {N : ℕ}
-    (f : Report E X) (d : Fin N → X) {r : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1) :
-    (1-r)^Fintype.card E * r^(Fintype.card E * N) * peak f d ≤
-    integrated f d (uniformJC E) ∧ integrated f d (uniformJC E) ≤ peak f d := by
-  sorry
-
-theorem interior_boxes {E : Type} [Fintype E] {μ : Measure (E → ℝ)} [IsFiniteMeasure μ]
-    (h : fullSupport μ) {r : ℝ} (hr : r ∈ Set.Ico (0:ℝ) 1) :
-    ∃ v : ℝ, 0 < v ∧ ∀ a, legal a → v ≤ μ.real (box a r) := by
-  sorry
-
-theorem chernoff {X : Type} [Fintype X] {p : Distribution X} (hp : pmf p) (N : ℕ)
-    (A : X → Prop) {t : ℝ} (ht : |t| ≤ 1) (b : ℝ) :
-    chance (iid p N) (fun d => (N:ℝ)*b ≤ t*tally A d) ≤
-      Real.exp ((N:ℝ)*(chance p A * (t+t^2)-b)) := by
-  sorry
-
-theorem scale_exists {n : ℕ} (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L)
-    (h : (n:ℝ) ≤ Real.exp (L/100000)) :
-    ∃ q : Scale n, q.s = Real.exp (-L) ∧ q.L = L ∧
-      q.δ = Real.exp (-L-L/10000) ∧ q.T = Real.exp (-L+L/20000) ∧
-      q.H = Real.exp (-L+L/10000) := by
-  sorry
-
-theorem scored_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
-    {f g : Report E X} {x : X} {a b : E → ℝ} (ha : legal a) (hb : legal b)
-    (hA : total a ≤ q.H) (hB : total b ≤ q.H)
-    {k l : ℕ} (hk : k = 1 ∨ k = 2) (hl : l = 1 ∨ l = 2)
-    (h : cutRealization f g q.s b x k l) :
-    Real.exp (((k:ℝ)-l-1/1000)*q.L) * site f a x ≤ site g b x := by
-  sorry
-
-theorem constant_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
-    {f g : Report E X} {x : X} (hf : isolated f x 0) (hg : g 0 = x)
-    {a b : E → ℝ} (ha : legal a) (hb : legal b) (hA : total a ≤ q.H)
-    (hB : total b ≤ q.H) (h : total b ≤ total a + 8*q.s) :
-    Real.exp (-18*q.s) * site f a x ≤ site g b x := by
-  sorry
-
-theorem retained_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
-    {f g : Report E X} {x : X} {a b : E → ℝ} (ha : legal a) (hb : legal b)
-    (hl : ∀ e, q.δ ≤ a e) (hA : total a ≤ q.H) (hB : total b ≤ q.H)
-    (h : preserved f g a b x) :
-    Real.exp (-1/(n:ℝ)) * site f a x ≤ site g b x := by
-  sorry
-
-theorem universal_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
-    {f : Report E X} (hf : reachable n f) (x : X) {a : E → ℝ} (ha : legal a)
-    (hl : ∀ e, q.δ ≤ a e) (hu : total a ≤ q.H) :
-    Real.exp (-3*(n:ℝ)*q.L) ≤ site f a x := by
-  sorry
-
-theorem sum_increments (p r : ℝ) (h : Letter → ℝ) :
-    (∑ u, change p u * ∑ v, change r v * h (u + v)) = ∑ t, change (merged p r) t * h t := by
-  sorry
-
-theorem collapse_site {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
-    {B : Finset E} {i j : E} (hi : i ∉ B) (hj : j ∈ B) (g : Report E X) (x : X) :
-    site (fun z => g (zeroOn B (joinAt i j z))) a x =
-      site (g ∘ zeroOn B) (suppress i j a) x := by
-  sorry
-
-theorem projection_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
-    (hm : Fintype.card E ≤ 2*n) {f g : Report E X} {x : X} {a b : E → ℝ}
-    (ha : legal a) (hb : legal b) (hB : total b ≤ q.H) (h : projection f g q.s a b x) :
-    Real.exp (-1/(n:ℝ)) * site f a x ≤ site g b x := by
-  sorry
-
-theorem varied_count {X R : Type} [Fintype R] {n N : ℕ} {D : Classes X R}
-    (q : Scale n) (hr : Fintype.card R ≤ 2*n) {d : Fin N → X} (hd : good D q d) :
-    tally (fun x => x ≠ D.o) d ≤ 4*(n:ℝ)*N*q.s := by
-  sorry
-
-theorem trial_peak {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Classes X R}
-    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hm : Fintype.card E ≤ 2*n)
-    {d : Fin N → X} (hd : good D q d) {f : Report E X} (hf : regular n D f) :
-    Real.exp (-128 * (n:ℝ)^2 * gap q N) ≤ peak f d := by
-  sorry
-
-theorem optimizer_bound {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Classes X R}
-    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hm : Fintype.card E ≤ 2*n) (hN : 0 < N)
-    {d : Fin N → X} (hd : good D q d) {f : Report E X} (hf : regular n D f)
-    {a : E → ℝ} (ha : legal a) (h : likelihood f d a = peak f d) (i : E) :
-    a i ≤ q.T := by
-  sorry
-
 theorem floored_peak {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Classes X R}
     (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hm : Fintype.card E ≤ 2*n) (hN : 0 < N)
     {d : Fin N → X} (hd : good D q d) {f : Report E X} (hf : regular n D f) :
@@ -769,10 +694,10 @@ theorem floored_peak {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Cla
       Real.exp (-4*(N:ℝ)*q.s) * peak f d ≤ likelihood f d a := by
   sorry
 
-theorem charge_sum {X R : Type} [Fintype R] {D : Classes X R} {n N : ℕ}
-    (q : Scale n) (hr : Fintype.card R ≤ 2*n) {d : Fin N → X} (hd : good D q d)
-    (C : Plan D) :
-    2*gap q N + 4*(N:ℝ)*q.s ≤ ∑ j, charge C q (d j) := by
+theorem projection_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
+    (hm : Fintype.card E ≤ 2*n) {f g : Report E X} {x : X} {a b : E → ℝ}
+    (ha : legal a) (hb : legal b) (hB : total b ≤ q.H) (h : projection f g q.s a b x) :
+    Real.exp (-1/(n:ℝ)) * site f a x ≤ site g b x := by
   sorry
 
 theorem charge_site {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R}
@@ -789,59 +714,12 @@ theorem edit_profile {E X R : Type} [Fintype E] [Fintype X] [Fintype R] {D : Cla
     Real.exp (2*gap q N) * peak f d ≤ peak g d := by
   sorry
 
-theorem jump_error {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) (3/4)) :
-    jump t ∈ Set.Icc (0:ℝ) (3/4) ∧ jump t ≤ t ∧ |jump t - t| ≤ 2*t^2 := by
-  sorry
-
-theorem tiny_noise {n : ℕ} (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L)
-    (h : (n:ℝ) ≤ Real.exp (L/100000)) :
-    ∃ q : Scale n, q.s = Real.exp (-L) ∧ q.L = L ∧ 100000 * (n:ℝ) * q.H^2 ≤ q.s := by
-  sorry
-
-theorem probability_error {E X : Type} [Fintype E] [Fintype X] {a : E → ℝ} (ha : legal a)
-    (f : Report E X) (A : X → Prop) (B : (E → Letter) → Prop)
-    (h : ∀ z, (flips z).card < 2 → (A (f z) ↔ B z)) :
-    |chance (site f a) A - chance (massAt a) B| ≤ total a ^ 2 := by
-  sorry
-
-theorem component_signals {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R}
-    {n : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n) (S : Component E D) :
-    (∀ i, |chance (site S.f (edgeLaw S q.s)) (D.A i) - q.s * intensity S i| ≤ 3*q.H^2) ∧
-    chance (site S.f (edgeLaw S q.s)) (other D) ≤ q.H^2 := by
-  sorry
-
-theorem mixture_centered {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R}
-    {n : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n) (ht : 100000*(n:ℝ)*q.H^2 ≤ q.s)
-    (S U : Component E D) (hw : ∀ i, D.w i = (intensity S i + intensity U i)/2) :
-    centered D q (mixture S U q.s) := by
-  sorry
-
-theorem chance_exists {X R : Type} [Fintype X] [Fintype R] {p : Distribution X} (hp : pmf p)
-    (A : R → X → Prop) :
-    chance p (fun x => ∃ i, A i x) ≤ ∑ i, chance p (A i) := by
-  sorry
-
-theorem split_tail {X R : Type} [Fintype X] {D : Classes X R} {n : ℕ} (q : Scale n)
-    (N : ℕ) {p : Distribution X} (hp : centered D q p) (i : R) :
-    chance (iid p N) (fun d => (N:ℝ)*q.s/10000 < |tally (D.A i) d - N*q.s*D.w i|) ≤
-    2 * singleTail q N := by
-  sorry
-
-theorem other_tail {X R : Type} [Fintype X] {D : Classes X R} {n : ℕ} (q : Scale n)
-    (N : ℕ) {p : Distribution X} (hp : centered D q p) :
-    chance (iid p N) (fun d => (N:ℝ)*q.s/(10000*n) < tally (other D) d) ≤
-    singleTail q N := by
-  sorry
-
-theorem good_sample {X R : Type} [Fintype X] [Fintype R] {D : Classes X R} {n N : ℕ}
-    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hN : abundant q N)
-    {p : Distribution X} (hp : centered D q p) :
-    chance (iid p N) (fun d => ¬ good D q d) ≤ failureBound q N := by
-  sorry
-
-theorem log_budget {n N m : ℕ} (q : Scale n) (h : q.s = Real.exp (-q.L))
-    (hm : m ≤ 2*n) (hN : abundant q N) :
-    (m:ℝ)*(1 + Real.log ((N:ℝ)+1)) ≤ gap q N := by
+theorem compare_integral {E X : Type} [Fintype E] [Fintype X] {N : ℕ}
+    (f : Report E X) (d : Fin N → X) {μ : Measure (E → ℝ)} [IsProbabilityMeasure μ]
+    (hμ : ∀ᵐ a ∂μ, legal a) {r v : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1)
+    (hv : ∀ a, legal a → v ≤ μ.real (box a r)) :
+    v * r ^ (Fintype.card E * N) * peak f d ≤ integrated f d μ ∧
+      integrated f d μ ≤ peak f d := by
   sorry
 
 theorem eventual_integral {E X : Type} [Fintype E] [Fintype X] {n : ℕ} (q : Scale n)
@@ -856,26 +734,45 @@ theorem uniform_covered {E X : Type} [Fintype E] [Fintype X] {n N : ℕ} (q : Sc
     covered q f d (integrated f d (uniformJC E)) := by
   sorry
 
-theorem local_edits {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
-    {n : ℕ} (G : Construction Ω E X R n) (q : Scale n) :
-    edit G.D q (G.F (G.lift trap)) (G.F (G.lift mode)) ∧
-    (∀ x ∈ G.boundary, edit G.D q (G.F x) (G.F (G.lift trap))) ∧
-    ∀ x, x ≠ G.lift mode → ∃ y, share G.k x y ∧ edit G.D q (G.F x) (G.F y) := by
+theorem heat_chain {Ω : Type} [Fintype Ω] {n : ℕ}
+    {w : Distribution Ω} {k : Finset Ω → ℝ}
+    (hw : ∀ x, 0 < w x) (hk : blocks n k) :
+    stochastic (heat w k) ∧ stationary (heat w k) (normalized w) := by
   sorry
 
-theorem log_range {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [Fintype X]
-    {n N : ℕ} (G : Construction Ω E X R n) (q : Scale n) (hN : abundant q N)
-    {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}
-    (hw : ∀ x, covered q (G.F x) d (w x)) :
-    (∀ x, 0 < w x) ∧ ∀ x, potential w (G.lift mode) x ≤ 256*(n:ℝ)^2*gap q N := by
+theorem slow {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ} {w : Distribution Ω}
+    {P : Kernel Ω} {u z : Ω} {B : Finset Ω} {g : ℝ}
+    (hw : ∀ x, 0 < w x) (hP : stochastic P) (hs : stationary P (normalized w))
+    (hu : u ∉ B) (hb : B.card ≤ 2*n)
+    (hl : ∀ y, y ≠ u → y ∉ B → P u y = 0)
+    (hn : ∀ y ∈ B, Real.log (w y) + g ≤ Real.log (w u))
+    (hz : Real.log (w u) + g ≤ Real.log (w z)) (t : ℕ) :
+    1 - (2 * (n:ℝ) * t + 1) * Real.exp (-g) ≤ tv (run P u t) (normalized w) := by
   sorry
 
-theorem log_gain {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [Fintype X]
-    {n N : ℕ} (G : Construction Ω E X R n) (q : Scale n) (hN : abundant q N)
-    {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}
-    (hw : ∀ x, covered q (G.F x) d (w x))
-    {x y : Ω} (he : edit G.D q (G.F x) (G.F y)) :
-    Real.log (w x) + gap q N ≤ Real.log (w y) := by
+theorem log_drift {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ}
+    {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
+    (hn : 0 < n) (hw : ∀ x, 0 < w x) (hk : blocks n k) (hg : 0 < g)
+    (hi : improves w z k g) :
+    (∀ x, 0 ≤ potential w z x) ∧
+      drift (heat w k) (potential w z) z (2*n) (g / (4*n)) := by
+  sorry
+
+theorem average_mixes {Ω : Type} [Fintype Ω] [DecidableEq Ω]
+    {P : Kernel Ω} {π : Distribution Ω} {V : Ω → ℝ} {z : Ω} {a h L : ℝ}
+    (hP : stochastic P) (hπ : pmf π) (hs : stationary P π)
+    (hv : ∀ x, 0 ≤ V x ∧ V x ≤ L) (hh : 0 < h) (hd : drift P V z a h)
+    (t : ℕ) (ht : 0 < t) (hc : L + 2*a*t ≤ (t:ℝ)*h/8) (x : Ω) :
+    tv (run P x t) π ≤ 1/8 := by
+  sorry
+
+theorem fast {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n D : ℕ}
+    {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
+    (hn : 0 < n) (hD : 0 < D) (hw : ∀ x, 0 < w x)
+    (hk : blocks n k) (hg : 256 * (n:ℝ)^2 ≤ g)
+    (hi : improves w z k g) (hr : ∀ x, potential w z x ≤ D * (n:ℝ)^2 * g) :
+    stochastic (heat w k) ∧ stationary (heat w k) (normalized w) ∧
+    ∀ x, tv (run (heat w k) x (64*D*n^3)) (normalized w) ≤ 1/8 := by
   sorry
 
 theorem mixing_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
@@ -884,89 +781,6 @@ theorem mixing_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
     {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}
     (hw : ∀ x, covered q (G.F x) d (w x)) :
     separated G w (gap q N) := by
-  sorry
-
-theorem both_weights {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
-    [Fintype X] [DecidableEq Ω] {n N : ℕ} (G : Construction Ω E X R n) (q : Scale n)
-    (hs : q.s = Real.exp (-q.L)) (ht : 100000*(n:ℝ)*q.H^2 ≤ q.s)
-    (hN : abundant q N) {μ : Ω → Measure (E → ℝ)}
-    (hμ : ∀ x (d : Fin N → X), covered q (G.F x) d (integrated (G.F x) d (μ x))) :
-    failure G q.L μ N ≤ failureBound q N := by
-  sorry
-
-theorem joint_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
-    [Fintype X] [DecidableEq Ω] {n N : ℕ} (G : Construction Ω E X R n)
-    (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L) (hs : (n:ℝ) ≤ Real.exp (L/100000))
-    (hN : 100000000000*(n:ℝ)^2 ≤ (N:ℝ)*Real.exp (-L)) :
-    failure G L (fun _ => uniformJC E) N ≤
-      Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*n)) := by
-  sorry
-
-theorem fixed_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
-    [Fintype X] [DecidableEq Ω] {n : ℕ} (G : Construction Ω E X R n)
-    (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L) (hs : (n:ℝ) ≤ Real.exp (L/100000))
-    {μ : Ω → Measure (E → ℝ)} (hμ : ∀ x, prior (μ x)) :
-    ∀ᶠ N : ℕ in Filter.atTop, failure G L μ N ≤
-      Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*n)) := by
-  sorry
-
-theorem listed (T : Core) (h : validCore T) : shape (indexTree T) = T := by
-  sorry
-
-theorem row_index (x : Row) : indexTree (shape x) = x := by
-  sorry
-
-theorem extremes : indexTree trap = 9 ∧ indexTree mode = 7 := by
-  sorry
-
-theorem degree_five : boundary5.card = 4 ∧ 9 ∉ boundary5 := by
-  sorry
-
-theorem delete_size (i : Leaf) (x : Row) : (deleteBlock i x).card = 5 := by
-  sorry
-
-theorem pair_size (c : Cherry) (h : (pairBlock c).Nonempty) : (pairBlock c).card = 3 := by
-  sorry
-
-theorem columns_valid (x : Row) :
-    (∀ e, ∃ i, columns x e i = true) ∧ Function.Injective (columns x) := by
-  sorry
-
-theorem signals_valid :
-    (∀ e, ∃ i, signal e i = true) ∧ Function.Injective signal ∧
-      (∀ i, halfUnits i ≤ 3) := by
-  sorry
-
-theorem report_pulse (x : Row) (e : Branch) (t : Letter) :
-    report5 x (pulse e t) = pattern (columns x e) t := by
-  sorry
-
-theorem regular_five {D : Classes Observed Split} (ho : D.o = 0) (x : Row) :
-    regular 5 D (report5 x) := by
-  sorry
-
-theorem cuts_sum (x : Row) :
-    (∑ B : Finset Row, if x ∈ B then cuts5 B else 0) = 1 := by
-  sorry
-
-theorem cuts_share (T V : Core) (hT : validCore T) (hV : validCore V)
-    (h : leafSPR T V) : share cuts5 (indexTree T) (indexTree V) := by
-  sorry
-
-theorem concrete_blocks : blocks 5 cuts5 := by
-  sorry
-
-theorem score_cut (x : Row) :
-    ∑ i : Split, cut5 x i * halfUnits i = 10 + coreScore (shape x) := by
-  sorry
-
-theorem exact_cuts (x y : Row) (i : Split) {u : Observed} (hu : group5 i u) (s : ℝ) :
-    cutRealization (report5 x) (report5 y) s (fun _ => s) u (cut5 x i) (cut5 y i) := by
-  sorry
-
-theorem edit_five {D : Classes Observed Split} (hD : fiveClasses D)
-    {x y : Row} (h : coreScore (shape y) < coreScore (shape x)) (q : Scale 5) :
-    edit D q (report5 x) (report5 y) := by
   sorry
 
 end NNISPRGapChallenge
