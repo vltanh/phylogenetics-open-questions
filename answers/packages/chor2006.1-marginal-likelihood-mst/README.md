@@ -8,7 +8,7 @@ The charges on a fitted tree sum to its modified loss and cover every marginal r
 
 ## Formal statements
 
-[Tree messages](lean/LikelihoodMST/Defs.lean) · [Allocation](lean/LikelihoodMST/Allocation.lean) · [Transfer and fitted tree](lean/LikelihoodMST/Main.lean) · [Challenge](lean/palomar/LikelihoodMST/Challenge.lean) · [Solution](lean/palomar/LikelihoodMST/Solution.lean) · [Comparator](lean/palomar/LikelihoodMST/comparator.json) · [Metadata](lean/palomar/LikelihoodMST/formalization.yaml)
+[Tree messages](lean/LikelihoodMST/Defs.lean) · [Allocation](lean/LikelihoodMST/Allocation.lean) · [Transfer and fitted tree](lean/LikelihoodMST/Main.lean) · [Challenge](lean/palomar/LikelihoodMST/Challenge.lean) · [Solution](lean/palomar/LikelihoodMST/Solution.lean) · [Comparator](lean/palomar/LikelihoodMST/comparator.json) · [Metadata](lean/palomar/LikelihoodMST/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/2c5aed42c9c1d5edc40d7a6c20d0ced4a63514bc)
 
 The formal proof derives the allocation and verifies the cost comparison under explicit cover, fitting and decoding conditions. The symmetric spanning-tree result derives the circular order and path laws and takes a minimum connected edge set and a realization of its fitted products. Graph construction, the weighted cover, algorithmic complexity and the sharpness examples are proved in the article. See the [formal audit](docs/REPORT.md) for the precise scope.
 
