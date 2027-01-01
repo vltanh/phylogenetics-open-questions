@@ -25,13 +25,17 @@ import all EditRadius.Metric
 import all EditRadius.Model
 import all EditRadius.NodeWeights
 import all EditRadius.Powers
+import all EditRadius.Quiet
 import all EditRadius.Reward
+import all EditRadius.Schedule
 import all EditRadius.Scripts
 import all EditRadius.Signal
 import all EditRadius.Simple
 import all EditRadius.Sizes
+import all EditRadius.Slices
 import all EditRadius.Slide
 import all EditRadius.Solution
+import all EditRadius.Span
 import all EditRadius.Strings
 import all EditRadius.Ties
 

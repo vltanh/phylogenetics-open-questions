@@ -25,6 +25,10 @@ public import EditRadius.Arrangement
 public import EditRadius.Clean
 public import EditRadius.NodeWeights
 public import EditRadius.MedianSearch
+public import EditRadius.Slices
+public import EditRadius.Schedule
+public import EditRadius.Quiet
+public import EditRadius.Span
 
 @[expose] public noncomputable section
 
