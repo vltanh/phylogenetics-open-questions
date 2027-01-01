@@ -13,12 +13,14 @@ import all EditRadius.Box
 import all EditRadius.Breaks
 import all EditRadius.Carve
 import all EditRadius.Center
+import all EditRadius.CenterCost
 import all EditRadius.Charge
 import all EditRadius.Clean
 import all EditRadius.Clear
 import all EditRadius.Clique
 import all EditRadius.Colors
 import all EditRadius.Common
+import all EditRadius.Copies
 import all EditRadius.Coupled
 import all EditRadius.Cuts
 import all EditRadius.Densities
@@ -38,6 +40,7 @@ import all EditRadius.Grant
 import all EditRadius.Independent
 import all EditRadius.Layer
 import all EditRadius.Length
+import all EditRadius.Main
 import all EditRadius.Matching
 import all EditRadius.MedianSearch
 import all EditRadius.Metric
@@ -72,13 +75,13 @@ import all EditRadius.Signal
 import all EditRadius.Simple
 import all EditRadius.Sizes
 import all EditRadius.Slices
-import all EditRadius.Slide
 import all EditRadius.Solution
 import all EditRadius.Span
 import all EditRadius.Stages
 import all EditRadius.Strings
 import all EditRadius.Subscript
 import all EditRadius.Ties
+import all EditRadius.Transfer
 import all EditRadius.Translated
 import all EditRadius.Visibility
 import all EditRadius.WindowSymbol
@@ -110,11 +113,8 @@ end Audit
 
 #audit
 
-#print axioms EditRadiusChallenge.free_window
 #print axioms EditRadiusChallenge.zero_displacement
 #print axioms EditRadiusChallenge.period_cut
-#print axioms EditRadiusChallenge.slide_cost
-#print axioms EditRadiusChallenge.transport_cost
 #print axioms EditRadiusChallenge.median_reduction
 #print axioms EditRadiusChallenge.median_radius
 #print axioms EditRadiusChallenge.distinct_rows
@@ -151,10 +151,6 @@ end Audit
 #print axioms EditRadiusChallenge.visits_bound
 #print axioms EditRadiusChallenge.codes_bound
 #print axioms EditRadiusChallenge.advice_count
-#print axioms EditRadiusChallenge.preserves_budget
-#print axioms EditRadiusChallenge.finds_profile
-#print axioms EditRadiusChallenge.center_search
-#print axioms EditRadiusChallenge.center_any
 #print axioms EditRadiusChallenge.arrange
 #print axioms EditRadiusChallenge.clean_bound
 #print axioms EditRadiusChallenge.node_law
@@ -165,3 +161,7 @@ end Audit
 #print axioms EditRadiusChallenge.edge_pair
 #print axioms EditRadiusChallenge.cycle_spec
 #print axioms EditRadiusChallenge.erase_span
+#print axioms EditRadiusChallenge.transfer_distance
+#print axioms EditRadiusChallenge.center_nodes
+#print axioms EditRadiusChallenge.center_iff
+#print axioms EditRadiusChallenge.center_alphabet

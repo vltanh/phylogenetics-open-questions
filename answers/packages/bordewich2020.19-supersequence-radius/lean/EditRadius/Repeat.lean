@@ -1,7 +1,7 @@
 module
 
 public import EditRadius.Segments
-public import EditRadius.Slide
+public import EditRadius.Copies
 
 @[expose] public noncomputable section
 

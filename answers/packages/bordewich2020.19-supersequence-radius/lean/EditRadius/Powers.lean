@@ -2,7 +2,7 @@ module
 
 public import EditRadius.Floor
 public import EditRadius.Extreme
-public import EditRadius.Slide
+public import EditRadius.Copies
 
 @[expose] public noncomputable section
 

@@ -49,11 +49,4 @@ theorem chainPath {n m : ℕ} {s t x : Word} (h : Path n s t) (g : Path m t x) :
         have ok : a = c ∨ 1 ≤ i+j := by grind
         exact ((ih _ (by simp_all only [List.length_cons]; omega) h g rfl).pair ok).more (by omega)
 
-theorem Replay.cost (h : Replay n s t x) : Path n t x := by
-  induction h with
-  | nil => exact .nil
-  | drop _ b _ ih => exact ih.drop b
-  | add c _ ih => exact ih.add c
-  | pair p q _ ih => exact ih.pair (p.imp_left q)
-
 end EditRadius

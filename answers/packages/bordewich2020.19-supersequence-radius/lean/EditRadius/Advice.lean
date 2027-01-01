@@ -38,10 +38,10 @@ theorem advice_count {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t 
     intro i _
     exact (card_le_card sdiff_subset).trans (view_count P r W A (T i))
 
-/-- An accepting row's view covers its whole shortest script. Its cut certificate
+/-- An accepting row's view covers its whole shortest script. The comparison lemma
 transfers the budget to a trial with the same profile and the required keys. -/
 theorem preserves_budget (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ)
-    (X : Word) (hx : inside A X) (hc : cuts P r W A X) (s y : List Event)
+    (X : Word) (hx : inside A X) (hc : transfers P r W A X) (s y : List Event)
     (hs : legal W.length A 0 s) (hopt : s.length = lev W (write 0 W s)) (hlen : s.length ≤ r)
     (hy : legal W.length A 0 y) (hp : profile P r W none s = profile P r W none y)
     (hk : traceKeys P 0 s ∩ view P r W A X ⊆ traceKeys P 0 y)
@@ -56,6 +56,6 @@ theorem preserves_budget (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ)
   rw [view, dite_eq_left ex, List.take_of_length_le hz] at hk
   have transfer := hc s y ex.choose hs hopt hlen hy ex.choose_spec hz hp hk d hd
     ((lev_iff ..).mp he)
-  exact (lev_iff ..).mpr (transport_cost transfer)
+  exact (lev_iff ..).mpr transfer
 
 end EditRadius

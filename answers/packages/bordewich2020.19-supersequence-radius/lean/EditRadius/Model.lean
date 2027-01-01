@@ -18,37 +18,7 @@ inductive Path : ℕ → Word → Word → Prop
   | add {n u v} (b : ℕ) : Path n u v → Path (n+1) u (b::v)
   | pair {n i u v a b} : (a = b ∨ 1 ≤ i) → Path n u v → Path (n+i) (a::u) (b::v)
 
-/-- Columns of the comparison, including the destination symbols on the input side. -/
-inductive Replay : ℕ → Word → Word → Word → Prop
-  | nil : Replay 0 [] [] []
-  | drop {n u v w} (a b : ℕ) : Replay n u v w → Replay (n+1) (a::u) (b::v) w
-  | add {n u v w} (c : ℕ) : Replay n u v w → Replay (n+1) u v (c::w)
-  | pair {n i u v w a b c} : (a = c ∨ 1 ≤ i) → (a = c → b = c) →
-      Replay n u v w → Replay (n+i) (a::u) (b::v) (c::w)
-
 def copies (u : Word) (j : ℕ) := (List.replicate j u).flatten
-
-/-- In a periodic region the indices count untouched periods on each side.
-A block gives its alignment against the corresponding query power. -/
-inductive Slides (u : Word) : ℕ → ℕ → ℕ → Word → Word → Word → Prop
-  | gap {a b n x} : Path n (copies u a) x →
-      Slides u a b n (copies u a) (copies u b) x
-  | move {c n s t} : Replay n s t (copies u c) →
-      Slides u 0 0 n s t (copies u c)
-  | cat {a b c d n m s t x v w y} : Slides u a b n s t x → Slides u c d m v w y →
-      Slides u (a+c) (b+d) (n+m) (s++v) (t++w) (x++y)
-
-/-- A comparison cut into fixed spans, erased groups, and periodic regions.
-The second word has the destination's private groups removed. -/
-inductive Spans : ℕ → ℕ → Word → Word → Word → Prop
-  | fixed {n s t x} : Replay n s t x → Spans 0 n s t x
-  | erase {n k s x} : Path n s x → (∀ i, Path i s x → k ≤ i) → Spans k n s x x
-  | periodic {u a n s t x} : Slides u a a n s t x → Spans 0 n s t x
-  | cat {k l n m s t x v w y} : Spans k n s t x → Spans l m v w y →
-      Spans (k+l) (n+m) (s++v) (t++w) (x++y)
-
-def transport (r : ℕ) (s t x : Word) :=
-  ∃ k n y, n ≤ r ∧ Path k t y ∧ Spans k n s y x
 
 def windowPeriod (f : ℕ → ℕ) (a l p : ℕ) :=
   ∀ j, j+p < l → f (a+j) = f (a+(j+p))
@@ -316,12 +286,12 @@ def advice {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
     (sampleRows t (failed T b (write 0 W y))).biUnion fun i =>
       view P r W A (T i) \ traceKeys P 0 y
 
-def cuts (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (X : Word) :=
+def transfers (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (X : Word) :=
   ∀ s t z, legal W.length A 0 s → s.length = lev W (write 0 W s) → s.length ≤ r →
     legal W.length A 0 t → optimumScript W X A z → z.length ≤ 2*r →
     profile P r W none s = profile P r W none t →
     traceKeys P 0 s ∩ query P r z ⊆ traceKeys P 0 t →
-    ∀ b ≤ r, Path b (write 0 W s) X → transport b (write 0 W s) (write 0 W t) X
+    ∀ b ≤ r, Path b (write 0 W s) X → Path b (write 0 W t) X
 
 def accepts {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
     (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (lengthOK : ℕ → Prop) :=
@@ -420,5 +390,14 @@ def cycleLen (W : Word) (r k : ℕ) :=
 def partitionGrid (W : Word) (r : ℕ) : Grid :=
   ⟨seg W r, fun i => edge W r (seg W r i), fun i => edge W r (seg W r i + 1),
     fun i => cycleLen W r (seg W r i)⟩
+
+def searches {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
+    (A : Finset ℕ) (lengthOK : ℕ → Prop) (C : Finset I) :=
+  ∃ i ∈ C, accepts T b t (partitionGrid (T i) r) r (T i) A lengthOK
+
+def centerWork {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
+    (A : Finset ℕ) (C : Finset I) :=
+  ∑ i ∈ C, ∑ xs ∈ codes (Shape r) r,
+    (visits (advice T b t (partitionGrid (T i) r) r (T i) A xs) (3*r) ∅).card
 
 end EditRadius

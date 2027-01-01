@@ -1,20 +1,8 @@
 module
-public import EditRadius.Slide
+public import EditRadius.Copies
 @[expose] public noncomputable section
 namespace EditRadius
 open Finset
-
-theorem free_window (M : Finset ℕ) (w n : ℕ) (pos : 0 < w) (h : M.card < n) :
-    ∃ j < n, ∀ b ∈ M, b < j*w ∨ (j+1)*w ≤ b := by
-  have sm : (M.image fun i => i/w).card < (range n).card := by
-    rw [card_range]; exact lt_of_le_of_lt card_image_le h
-  obtain ⟨j,hj,miss⟩ := not_subset.mp (show ¬range n ⊆ M.image (fun i => i/w) from
-    fun sub => sm.not_ge (card_le_card sub))
-  refine ⟨j,mem_range.mp hj,fun b hb => ?_⟩
-  by_contra! no
-  exact miss (mem_image.mpr ⟨b,hb,le_antisymm
-    (Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul pos).mpr no.2))
-    ((Nat.le_div_iff_mul_le pos).mpr no.1)⟩)
 
 theorem zero_displacement (f : ℕ → ℕ) (a b l D : ℕ) (lo : a ≤ b+D) (hi : b ≤ a+D)
     (aper : ∀ p, 0 < p → p ≤ D → ¬windowPeriod f a l p)

@@ -73,6 +73,9 @@ public import EditRadius.Stages
 public import EditRadius.MovingStage
 public import EditRadius.Order
 public import EditRadius.Rolling
+public import EditRadius.Transfer
+public import EditRadius.CenterCost
+public import EditRadius.Main
 
 @[expose] public noncomputable section
 
@@ -81,10 +84,6 @@ open EditRadius
 namespace EditRadiusChallenge
 
 open Finset
-
-theorem free_window (M : Finset ℕ) (w n : ℕ) (pos : 0 < w) (h : M.card < n) :
-    ∃ j < n, ∀ b ∈ M, b < j*w ∨ (j+1)*w ≤ b := by
-  exact @EditRadius.free_window M w n pos h
 
 theorem zero_displacement (f : ℕ → ℕ) (a b l D : ℕ) (lo : a ≤ b+D) (hi : b ≤ a+D)
     (aper : ∀ p, 0 < p → p ≤ D → ¬windowPeriod f a l p)
@@ -95,12 +94,6 @@ theorem period_cut (f : ℕ → ℕ) (a b p : ℕ) (cyc : primitivePeriod f p)
     (matchRun : ∀ i < 2*p, f (a+i) = f (b+i)) :
     ∃ j < p, (a+j)%p = 0 ∧ (b+j)%p = 0 := by
   exact @EditRadius.period_cut f a b p cyc matchRun
-
-theorem slide_cost {n a : ℕ} {u s t x : Word} (h : Slides u a a n s t x) : Path n t x := by
-  exact @EditRadius.slide_cost n a u s t x h
-
-theorem transport_cost {n : ℕ} {s t x : Word} (h : transport n s t x) : Path n t x := by
-  exact @EditRadius.transport_cost n s t x h
 
 theorem median_reduction (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
     picked k V G ↔ ∃ l x, choiceBudget k V G l x := by
@@ -310,42 +303,6 @@ theorem advice_count {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t 
     (advice T b t P r W A xs J).card ≤ (t+1)*querySize r := by
   exact @EditRadius.advice_count I _ T b t P r W A xs J
 
-theorem preserves_budget (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ)
-    (X : Word) (hx : inside A X) (hc : cuts P r W A X) (s y : List Event)
-    (hs : legal W.length A 0 s) (hopt : s.length = lev W (write 0 W s)) (hlen : s.length ≤ r)
-    (hy : legal W.length A 0 y) (hp : profile P r W none s = profile P r W none y)
-    (hk : traceKeys P 0 s ∩ view P r W A X ⊆ traceKeys P 0 y)
-    (d : ℕ) (hd : d ≤ r) (he : lev (write 0 W s) X ≤ d) :
-    lev (write 0 W y) X ≤ d := by
-  exact @EditRadius.preserves_budget P r W A X hx hc s y hs hopt hlen hy hp hk d hd he
-
-theorem finds_profile {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
-    (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (lengthOK : ℕ → Prop)
-    (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))
-    (hc : ∀ i, cuts P r W A (T i))
-    (s : List Event) (hs : legal W.length A 0 s) (hopt : s.length = lev W (write 0 W s))
-    (hlen : s.length ≤ r) (hl : lengthOK (write 0 W s).length)
-    (he : (failed T b (write 0 W s)).card ≤ t) :
-    accepts T b t P r W A lengthOK := by
-  exact @EditRadius.finds_profile I _ T b t P r W A lengthOK bounds alphabet hc s hs hopt hlen hl he
-
-theorem center_search {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
-    (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (lengthOK : ℕ → Prop)
-    (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))
-    (ha : A.Nonempty) (hw : inside A W) (hc : ∀ i, cuts P r W A (T i)) :
-    accepts T b t P r W A lengthOK ↔
-      ∃ X, lev W X ≤ r ∧ lengthOK X.length ∧ (failed T b X).card ≤ t := by
-  exact @EditRadius.center_search I _ T b t P r W A lengthOK bounds alphabet ha hw hc
-
-theorem center_any {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
-    (A : Finset ℕ) (P : I → Grid) (lengthOK : ℕ → Prop)
-    (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))
-    (ha : A.Nonempty) (hc : ∀ i j, cuts (P i) r (T i) A (T j))
-    (C : Finset I) (hcand : t < C.card) :
-    (∃ i ∈ C, accepts T b t (P i) r (T i) A lengthOK) ↔
-      ∃ X, lengthOK X.length ∧ (failed T b X).card ≤ t := by
-  exact @EditRadius.center_any I _ T b t r A P lengthOK bounds alphabet ha hc C hcand
-
 theorem arrange {q : ℕ} (U A : Fin q → Word) (E : ℕ) (X : Word)
     (Z : (Fin q → ℕ) → Word) (h : Layout U A univ X Z) :
     (∀ c, lev X (restrictTo Z E c) ≤ penalty (gapFee U A E) c) ∧
@@ -405,5 +362,35 @@ theorem erase_span {W : Word} {A : Finset ℕ} {l m u z : List Event} {r a b : �
     lev (write 0 W (l++u)) (write 0 W z) + m.length ≤
     lev (write 0 W (l++m++u)) (write 0 W z) := by
   exact @EditRadius.erase_span W A l m u z r a b hs hz sz ab last left mid right away opt size d
+
+theorem transfer_distance {W : Word} {A : Finset ℕ} {r : ℕ} {s t z : List Event}
+    (hs : legal W.length A 0 s) (ht : legal W.length A 0 t)
+    (hz : legal W.length A 0 z) (sz : z.length ≤ 2*r)
+    (opt : s.length = lev W (write 0 W s)) (size : s.length ≤ r)
+    (hp : profile (partitionGrid W r) r W none s = profile (partitionGrid W r) r W none t)
+    (hk : traceKeys (partitionGrid W r) 0 s ∩ query (partitionGrid W r) r z ⊆
+      traceKeys (partitionGrid W r) 0 t)
+    (d : lev (write 0 W s) (write 0 W z) ≤ r) :
+    lev (write 0 W t) (write 0 W z) ≤ lev (write 0 W s) (write 0 W z) := by
+  exact @EditRadius.transfer_distance W A r s t z hs ht hz sz opt size hp hk d
+
+theorem center_nodes {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
+    (A : Finset ℕ) (C : Finset I) :
+    centerWork T b t r A C ≤ C.card*(4*(radix r)^7+1)^r*((t+1)*querySize r+1)^(3*r) := by
+  exact @EditRadius.center_nodes I _ T b t r A C
+
+theorem center_iff {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
+    (A : Finset ℕ) (lengthOK : ℕ → Prop) (bounds : ∀ i, b i ≤ r)
+    (alphabet : ∀ i, inside A (T i)) (ha : A.Nonempty) (C : Finset I) (hc : t < C.card) :
+    searches T b t r A lengthOK C ↔
+      ∃ X, lengthOK X.length ∧ (failed T b X).card ≤ t := by
+  exact @EditRadius.center_iff I _ T b t r A lengthOK bounds alphabet ha C hc
+
+theorem center_alphabet {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
+    (A : Finset ℕ) (lengthOK : ℕ → Prop) (bounds : ∀ i, b i ≤ r)
+    (alphabet : ∀ i, inside A (T i)) (ha : A.Nonempty) (C : Finset I) (hc : t < C.card) :
+    searches T b t r A lengthOK C ↔
+      ∃ X, inside A X ∧ lengthOK X.length ∧ (failed T b X).card ≤ t := by
+  exact @EditRadius.center_alphabet I _ T b t r A lengthOK bounds alphabet ha C hc
 
 end EditRadiusChallenge
