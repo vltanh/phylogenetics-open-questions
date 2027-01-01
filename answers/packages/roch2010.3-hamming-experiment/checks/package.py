@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAN = ROOT / "lean"
-SUFFIXES = {".lean", ".json", ".toml", ".yaml", ".py", ".md", ".tex", ".pdf", ".txt", ".cpp"}
+SUFFIXES = {".lean", ".json", ".toml", ".yaml", ".py", ".md", ".tex", ".pdf", ".txt", ".tsv"}
 
 
 def members(directory):

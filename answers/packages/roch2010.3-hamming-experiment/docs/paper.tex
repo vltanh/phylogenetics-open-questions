@@ -1,264 +1,752 @@
-\documentclass[11pt]{article}
-\usepackage[margin=0.95in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage[hidelinks]{hyperref}
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\setlength{\emergencystretch}{2em}
-\title{Exact Hamming counts match full-alignment risk for short symmetric-model alignments}
-\author{Formal Phylogenetics research draft}
-\date{3 December 2026}
-\begin{document}
-\maketitle
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
 
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sites}{\mathcal W}
+
+\hypersetup{
+  pdftitle={Statistical information in exact Hamming counts on a phylogenetic tree},
+  pdfauthor={Formal Phylogenetics},
+  pdfsubject={Comparison of distance and alignment observations for tree reconstruction},
+  pdfkeywords={phylogeny, Hamming distance, statistical experiments, sample complexity}
+}
+
+\title[Information in exact Hamming counts]{Statistical information in exact Hamming
+counts on a phylogenetic tree}
+\author{Formal Phylogenetics}
+\subjclass[2020]{Primary 92D15. Secondary 62B05, 62C20, 05C05}
+\keywords{Tree reconstruction, Hamming distance, statistical experiments,
+sequence length, Jukes--Cantor model}
+\date{}
+
+\begin{document}
 \begin{abstract}
-Roch suggested that likelihood might improve the constants
-in the sequence-length requirement for distance methods.
-For the complete matrix of exact Hamming counts under
-Jukes--Cantor and other symmetric finite-state models, we
-give a distance-input procedure that reproduces any
-full-alignment estimator up to an explicit exponentially
-small risk error at sublinear sequence length.
-It recovers each site's partition of the taxa through
-the column span of a centered Gram matrix, then assigns
-state names and site order at random. Thus optimal
-vanishing-error sample constants cannot be separated
-by these two observation types at logarithmic length.
-The result concerns information in the exact statistic.
-It does not compare particular agglomerative algorithms.
+Roch suggested that likelihood methods might need fewer sites than
+distance methods to reconstruct a phylogenetic tree. At logarithmic
+sequence length, full alignments and exact Hamming counts have the
+same optimal leading constant for vanishing error under Jukes--Cantor
+with fixed positive branch bounds. The complete count matrix permits
+simulation of the alignment with exponentially small error in the
+number of leaves.
+
+The counts determine a linear space of vectors indexed by leaves.
+With high probability its binary vectors indicate exactly the
+sets of leaves defined by choosing a subset of letters at one site.
+This recovers the site partitions up to order. By symmetry we can
+assign the missing letter names and site order at random.
+
+The simulation extends to sublinear sequence lengths on binary trees
+with a fixed positive lower bound on internal lengths, even if every
+terminal length is zero. With fixed positive bounds on all lengths,
+we further prove equality at every fixed confidence.
 \end{abstract}
 
-\section{Question and setting}
-Roch~\cite[eq.~(3) and p.~1379]{roch} discusses constants
-$C_0,C_1,C_2$ in sequence-length bounds for the
-Jukes--Cantor model. The forms are $C_0f^{-2}\log n$
-below the short-edge threshold and
-$C_1f^{-2}e^{C_2D}\log n$ above it, with minimum
-branch length $f$, depth $D$ and number of taxa $n$.
-He asks whether likelihood can improve the constants.
-The published short-edge theorem uses restrictions
-including discretized lengths in its nonclock setting
-~\cite[Theorem 3]{rochn}. Roch and Sly~\cite{rs}
-prove logarithmic likelihood sample complexity under
-symmetric short-edge assumptions. Our risk comparison
-is between unrestricted estimators with the same
-model knowledge and finite alignment length. It applies
-to any exact maximum-likelihood estimator in particular.
+\maketitle
 
-A related draft~\cite{pairtables} treats full pair-state
-tables for arbitrary finite alphabets and Hamming
-counts for binary symmetric evolution. Here the
-observable is only one scalar count per pair even
-for four states. A centered simplex representation
-recovers every site's equality partition without using
-single-leaf counts or the full pair-state tables.
+\section{Introduction}\label{sec:intro}
 
-Consider $n$ leaves, $k\ge1$ independent identically
-distributed sites and alphabet $[r]$, $r\ge2$. In the
-symmetric model the root is uniform and conditional
-edge transition probabilities have the form
-$f_e I+(1-f_e)J/r$. At each terminal edge suppose
-the probability of each output given its parent
-state is at least $\delta>0$, uniformly in the
-model family. All edge lengths in a fixed compact
-positive range imply that condition. Interior edges
-need no lower bound in the proof. Denote the raw
-Hamming counts by $H_{ij}$ and let $d=k(r-1)$,
-$h=\lfloor n/2\rfloor$. The following error bound
-is useful whenever $h\delta\ge2d$:
+\subsection{The question}
+A DNA alignment records which letter each species carries at each site.
+The Hamming count for a pair of species says only how many sites
+distinguish them. Can a method that sees the alignment reconstruct the
+tree from appreciably fewer sites than a method that sees all the counts?
+
+In 2010 Roch~\cite[equation (3) and p.~1379]{roch} suggested that
+likelihood methods might improve the constants in sequence-length
+bounds for distance methods. In the Jukes--Cantor model his bounds have
+the forms
 \[
-       \varepsilon_n
-       = e^{-h\delta/8}+2^d e^{-(n-h)\delta^2}.
+ C_0 f^{-2}\log n
+ \qquad\text{and}\qquad
+ C_1 f^{-2} e^{C_2\Delta}\log n
 \]
+below and above a threshold for the longest branch, respectively.
+Here $n$ is the number of leaves, $0<f\le1$ bounds branch lengths
+from below, and $\Delta$ is the maximum, over edges, of the shortest
+leaf-to-leaf distance across that edge. The constants are independent
+of $f,\Delta,n$. The first can depend on the upper bound for branch lengths.
 
-\section{Decoding the site partitions}
-
-For site $t$ and state $a$ put
-$Z_{i,(t,a)}=\boldsymbol1_{X_{it}=a}-1/r$.
-Let $E$ be the $d$-dimensional space of arrays
-$v=(v_t(a))$ with $\sum_a v_t(a)=0$ in each block.
-The matrix $Z$ acts on $E$ by $(Zv)_i=\sum_t v_t(X_{it})$.
-Its Gram matrix, which is determined by $H$, has entries
+The comparison below separates loss of information in forming
+distances from the performance of particular algorithms. Both procedures may randomize. They know the model family
+and the number $k$ of sites. One observes the full alignment $X$. The other observes
+exactly the integers
 \[
-      (ZZ^{\mathsf T})_{ij}=k(1-1/r)-H_{ij}.
+ H_{ij}=\#\{t:X_{it}\ne X_{jt}\},\qquad 1\le i,j\le n .
 \]
-Use $J_r=\{-1/r,\,1-1/r\}$ for the range of a centered
-single-letter indicator.
+All entries refer to the same sites. The dependence among them is
+essential.
 
-\begin{lemma}\label{lem:rigid}
-Condition on every internal state at every site. Except
-with conditional probability at most $\varepsilon_n$,
-the map $Z$ on $E$ has rank $d$ and the only vectors
-in its image lying in $J_r^n$ are its $kr$ centered
-single-state columns.
+\subsection{The answer}
+For short alignments the counts usually determine which leaves agree
+at each site, up to a permutation of the sites. In the symmetric model
+the missing site order and letter names carry no information about the tree.
+
+In the symmetric model, sites are independent and identically
+distributed. The root is uniform on $[r]$, $r\ge2$. Independently
+on each edge $e$, the child copies the parent or, with probability
+$u_e$, draws a fresh uniform letter. Jukes--Cantor has $r=4$.
+
+\begin{mainanswer}\label{main}
+Suppose every terminal edge has $u_e\ge\tau>0$ for fixed $\tau$.
+For any $c>0$ and $k=\lceil c\log n\rceil$, a single randomized
+procedure using only $H$ simulates the full alignment with total
+variation error at most $e^{-a n}$ for all sufficiently large $n$,
+where $a>0$ is uniform over the trees. For fixed $c,r$ its expected running time
+is polynomial in $n$.
+
+Consequently the optimal worst-case risks for any loss in $[0,1]$
+differ by at most $e^{-a n}$. The coefficients $c$ that allow uniformly
+vanishing probability of topology error are identical for the two
+observations.
+\end{mainanswer}
+
+Thus even exact maximum likelihood can be run on simulated data
+at the same length. This leaves comparisons of specific algorithms
+open. Clipping large distances may discard some required counts.
+
+\subsection{Extensions}
+Does the conclusion require mutations on every terminal branch?
+A tree can contain many independent opportunities for mutation even
+when every terminal branch has length zero.
+
+\begin{extension}[Short terminal branches, Section~\ref{sec:paths}]\label{ext:paths}
+On unrooted binary trees with $n\ge4$, it suffices that
+$u_e\ge\tau>0$ on the internal edges. Terminal lengths may be arbitrary.
+The exponential error bound for simulation holds throughout $k=o(n)$.
+More generally, it holds whenever a fixed positive fraction of the tips
+can be ordered so that each contributes a path segment unused by
+earlier tips with refresh probability at least $\tau$.
+\end{extension}
+
+Roch measures sequence length at a prescribed confidence. A small
+additive error in risk may cross an exact confidence threshold. For
+the full class of binary trees the leading coefficient is insensitive
+to the choice of threshold.
+
+\begin{extension}[Prescribed confidence, Section~\ref{sec:confidence}]\label{ext:confidence}
+Take all unrooted binary trees with labelled leaves and edge lengths
+in a fixed interval $[f,g]$, $0<f\le g<\infty$. For either observation
+and $0<b<1$, take the infimum of $c>0$ for which success in recovering
+the topology at $\lceil c\log n\rceil$ sites can be guaranteed with
+probability at least $b$ for all sufficiently large $n$. This infimum
+is the same for every $b$ and both observations. It equals the infimum
+for uniformly vanishing error, allowing the value $+\infty$.
+\end{extension}
+
+\subsection{Prior work}
+Roch's distance methods can use joint empirical state tables for pairs
+of leaves~\cite[Definitions 7 and 8]{phase}. His logarithmic bound
+for general binary trees in the short-edge regime assumes a known
+rate matrix and a mesh of permitted lengths~\cite[Theorem 3]{phase}.
+Roch and Sly~\cite[Theorem 1]{rs} proved a logarithmic bound for maximum
+likelihood on discretized short trees. Our comparison applies to
+continuous lengths and makes no assumption about the value or finiteness
+of the optimal logarithmic coefficient.
+
+Each site contributes one unit to pairs in different classes of its
+partition. The representation of a Hamming metric as a sum of such
+multicuts is classical~\cite[Proposition 4.2.9]{dl}. Different
+alignments can yield identical distances, as illustrated by Barrett
+et al.~\cite[Figure 2]{barrett}. Uniqueness here is a probabilistic
+conclusion.
+
+For binary data a centered encoding turns the reconstruction problem
+into a search for sign vectors in a linear space. Odlyzko~\cite{od} quantified the probability of
+extra sign vectors in the span of independent uniform sign vectors.
+Slawski, Hein and Lutsik~\cite[Algorithm 1]{shl} enumerate binary
+vectors by prescribing their values on basis rows. Kueng and
+Tropp~\cite{kt} recover sign components of a correlation matrix in
+polynomial time under Schur independence. Earlier work of Formal
+Phylogenetics~\cite{pair} gives a risk comparison for full pair-state
+tables and, in the binary symmetric case, for Hamming counts.
+For $r>2$, one scalar count per pair must distinguish contributions
+from sites having several different letters. We prove uniqueness for
+these data under a conditional probability bound that permits
+dependence between leaves.
+
+\subsection{Proof strategy}
+The counts determine a Gram matrix. Its column space consists of
+functions obtained by adding a contribution from each site and
+evaluating the sum on the observed leaf sequences. A function taking
+only the values zero and one on the leaves might take other values
+on unobserved sequences. We bound the probability that any such
+function exists. Every new leaf either tests a candidate function or
+reduces the dimension of the remaining choices. Once all the tests
+extend to the entire word space, equality of count matrices forces
+a permutation of sites and their letters.
+
+The spread of possible letters is what makes each test informative.
+It comes from a segment of the next leaf path that has had no effect
+on the observations so far. Such segments suffice for the comparison
+of risks. To handle an exact confidence threshold we use a different
+property of the tree class, the ability to join small trees so that
+success on the larger tree requires correct decisions on every block.
+
+\section{Proof of the main theorem}\label{sec:proof}
+
+We first work with any distribution on $n$ words of length $k\ge1$.
+There are infinitely many additive functions to test, even on this
+finite word space. A dimension bound controls all of them.
+We then recover the site partitions and check the hypothesis on trees.
+
+\subsection{A local test}
+Write $\sites=[r]^k$. Call a function $F\colon\sites\to\RR$ additive
+if it has the form
+\[
+ F_v(w)=\sum_{t=1}^k v_{t,w_t},\qquad v\in\RR^{k\times r}.
+\]
+This class includes constants. Say that $X$ is good if every additive
+function taking values in $\{0,1\}$ on its rows is Boolean on all of
+$\sites$. On a good sample two additive functions agreeing on the rows
+agree everywhere. Indeed, their difference and twice their difference
+are Boolean, so both vanish.
+
+Fix an ordered selection of $m$ rows. Suppose that after any history
+of earlier selected rows, and given the letters outside any one or
+two positions of the next row, every completion of those positions
+has conditional probability at least $\gamma$, with $0<\gamma\le1$.
+We call this the \emph{spread condition}. It applies only to
+conditioning events of positive probability. Neither the selection
+nor its order is supplied to the decoder.
+
+\begin{lemma}\label{lem:local}
+If $F_v$ fails to be Boolean on $\sites$, there is a set of at most
+two positions such that every assignment outside it has a completion
+where $F_v$ fails. Under the spread condition the chance that $F_v$
+is Boolean on the next row, given the history, is at most $1-\gamma$.
 \end{lemma}
 \begin{proof}
-The leaf/site states are now independent, even when
-their categorical laws vary. Given a proper span of
-previous rows in $E$, choose a nonzero $v\in E$
-perpendicular to it. In some block $t$, $v_t$ has at
-least two different values. If other sites are fixed,
-there is at least one state at $t$ making the dot product
-nonzero, so the next row increases rank with probability
-at least $\delta$. After full rank count all further
-steps as successes. Their sum dominates a binomial
-with parameters $h,\delta$ by the conditional success
-bound. The probability of rank below $d$ in the first
-$h$ rows is therefore at most $e^{-h\delta/8}$.
-
-Fix a basis of $d$ rows among those first $h$.
-There are at most $2^d$ candidates $v$ for $Zv$ in
-$J_r^n$, as the values on the basis rows determine $v$.
-If $v=0$, it never gives such a vector. If only
-one block $v_t$ is nonzero and its values all lie
-in $J_r$, the zero sum in that block implies that
-exactly one value is $1-1/r$. This yields the column
-for a specified $t,a$. Otherwise some state gives a
-value outside $J_r$, with probability at least $\delta$
-on each remaining row. If two blocks are nonzero,
-fix all sites outside these two and choose two distinct
-values in each of them. The four sums cannot all be
-in a two-point set at separation one. If they were,
-each of the two nonzero increments would have absolute
-value one and their extreme sums would be two apart.
-Each of the four state pairs has conditional probability
-at least $\delta^2$. Thus every noncolumn candidate
-has probability at most $(1-\delta^2)^{n-h}$ to survive
-the remaining rows. The union bound proves the lemma.
+If at most one summand varies, choose a letter where the test fails,
+using an arbitrary position for a constant function. Otherwise choose
+two varying summands and two distinct values of each. Whatever the
+other summands, the four sums take at least three distinct values.
+Indeed the smallest, the largest, and either of the two intermediate
+sums are distinct. Apply the completion bound and average over the
+other letters.
 \end{proof}
 
-\begin{theorem}\label{thm:decoder}
-There is a deterministic decoder from exact Hamming
-counts to the family of site partitions, ignoring the
-order of sites, with failure probability at most
-$\varepsilon_n$. It takes
-$O(nd\,2^d)+\operatorname{poly}(n,k,r)$ arithmetic
-operations with polynomial bit overhead. In particular
-it is polynomial time at $k=O(\log n)$ for fixed $r$.
-\end{theorem}
+\begin{lemma}\label{lem:dimension}
+Under the spread condition,
+\begin{equation}\label{eq:eps}
+ \Prob\{X\text{ is not good}\}\le
+ \eps(m,k,r,\gamma):=(4/\gamma)^{kr}(1-\gamma/2)^m .
+\end{equation}
+\end{lemma}
 \begin{proof}
-The rank and column span of $Z$ agree with those of
-$G=ZZ^{\mathsf T}$. Use Gaussian elimination to choose
-$d$ independent rows $B$. A vector in the column
-span with specified entries $b$ on those rows is
-$G_{\cdot B}(G_{BB})^{-1}b$. Enumerate the $2^d$
-vectors $b$ with entries in $J_r$ and keep precisely
-the reconstructed vectors with entries in $J_r$.
-This uses the same basis-coordinate enumeration as
-the binary factorization algorithm of Slawski, Hein
-and Lutsik~\cite[Algorithm 1]{shl}. Lemma~\ref{lem:rigid}
-proves that the candidates are exactly the $kr$ columns
-on the good event. The determinant bounds for $rG_{BB}$
-give polynomial bit lengths for these solves.
+Put $L=4/\gamma$ and $\rho=1-\gamma/2$. After a fixed history let
+$S$ be any family of coefficient arrays whose functions fail to be
+Boolean somewhere on $\sites$. Suppose that all differences $u-v$
+with $u,v\in S$ belong to a subspace $K$ of dimension $d$. With $j$
+selected rows still to come, the conditional probability that some
+member of $S$ takes Boolean values on all of them is at most
+$L^d\rho^j$.
 
-To group the columns, form the matrix of candidates
-and its nullspace. Before the map $Z$ on $E$, the
-centered state indicators for one site are the
-$r$ simplex vectors $e_a-\boldsymbol1/r$. Their
-only linear relation is summation of them all.
-Different sites lie in independent coordinate
-blocks. Because $Z$ is injective on $E$, the only
-relations of candidate columns are combinations of
-these block sums. Thus two columns belong to the
-same site exactly when all nullspace vectors have
-equal coordinates at the two columns. A nullspace
-basis lets one recover those groups by comparing
-coordinate rows. Within a group, the entries equal
-to $1-1/r$ in each column identify the taxa with
-the corresponding state. Every group is one
-complete partition of the taxa into $r$ classes.
-The algorithm can reject ranks, group sizes, or
-recomputed Hamming counts inconsistent with the
-reconstruction. Lemma~\ref{lem:rigid} holds unconditionally
-with the same failure bound, since the conditional
-bound is uniform in the internal states.
+Induct on $j$. The assertion is immediate for $j=0$ or $S$ empty.
+Otherwise fix $v\in S$ before seeing the next row $w$. If evaluation
+at $w$ vanishes on $K$, all members agree there. This case contributes
+at most $(1-\gamma)L^d\rho^{j-1}$ by Lemma~\ref{lem:local} and
+induction on the remaining rows. For every other $w$, split the
+survivors according to whether their value is zero or one. Within
+each part the differences lie in the kernel of evaluation on $K$,
+of dimension $d-1$. Induction for each realized $w$, followed by a
+union bound and averaging, gives at most $2L^{d-1}\rho^{j-1}$ from
+this case. Since $1-\gamma+2/L=\rho$, the induction follows.
+
+Use the entire coefficient space for $K$ and all the functions
+failing somewhere for the initial family. Failure of goodness requires
+one of them to pass on all the selected rows.
 \end{proof}
 
-\section{The sample-length constants}
+\subsection{Which alignments give the same counts?}
+Write $\mathcal O(x)$ for the orbit of an alignment $x$ under site
+permutations and independent permutations of the alphabet at each
+site. These operations preserve $H$. Conversely, matching the
+partitions of the leaves at each site, allowing a reordering of sites,
+suffices to put two alignments in the same orbit. A bijection of the
+used letters extends to one of the alphabet.
 
-\begin{theorem}\label{thm:risk}
-For a family of the symmetric tree models above,
-fix any full-alignment procedure $A$ and loss in $[0,1]$.
-There is a procedure with only Hamming counts as input
-whose risk at each model exceeds that of $A$ by at most
-$\varepsilon_n$. Consequently the infimum worst-case
-risks differ by at most $\varepsilon_n$, with the
-Hamming observation having the larger risk.
-\end{theorem}
+\begin{lemma}\label{lem:orbit}
+If $x$ is good, then $\{y:H(y)=H(x)\}=\mathcal O(x)$.
+\end{lemma}
 \begin{proof}
-The symmetry of root and transition laws makes full
-alignments invariant under permutations of state names
-within each site, independently, and permutations of
-the site order. Thus given the orbit of these operations,
-the observed alignment is uniform on that orbit.
-The good event of Lemma~\ref{lem:rigid} is invariant
-under these operations and ensures a unique orbit.
-The decoder in Theorem~\ref{thm:decoder} can use
-the recovered site partitions and apply uniformly
-random site order and independent uniformly random
-state permutations. A uniformly random group action
-is uniform on the orbit even when there are repeated
-site patterns. This generates an observation with the
-same conditional distribution as the original on
-the good event, so using $A$ incurs the same risk
-there. Outside the event the loss difference is
-at most one. Conversely the alignment can always
-produce its Hamming counts.
+For each site $t$ and letter $a$ define $D(x)_{i,(t,a)}=\ind_{x_{it}=a}$.
+Its Gram matrix is
+\[
+ D(x)D(x)^{\mathsf T}= k\one\one^{\mathsf T}-H(x).
+\]
+The image of a real matrix $D$ equals the image of $DD^{\mathsf T}$
+since their orthogonal complements are both $\ker D^{\mathsf T}$.
+If $H(y)=H(x)$, every column of $D(y)$ is therefore the restriction
+to the rows of $x$ of an additive function. By goodness these
+extensions are Boolean. At each output site their sum over the
+letters is identically one, since it is additive and equals one
+on the sample. They define a map $T\colon\sites\to\sites$ with
+$T(x_i)=y_i$.
+
+Let $M(w,z)$ count matching letters. For fixed $z$, the functions
+$M(w,z)$ and $M(Tw,Tz)$ are additive in $w$, by the construction of
+the letter indicators. For $z=x_j$ they agree on all $x_i$ and hence
+on every $w$. Fixing such a $w$ and applying the argument in the other
+variable gives equality for all $w,z$. Thus $T$ is an isometry, and
+it is bijective by finiteness.
+
+Every output letter indicator is nonconstant by surjectivity.
+A Boolean additive function can have only one varying summand,
+since a nonzero change in one summand forces both endpoint
+values, whatever the other summands. All the letter indicators
+of a given output site must depend on the same input site. Otherwise
+one could make two of them equal to one simultaneously by choosing
+the two input letters separately. Every input site must occur, since
+$T$ is injective. The resulting map of sites is a permutation, and
+surjectivity at each output site makes the letter map a bijection.
 \end{proof}
 
-For fixed $\delta$, fixed $r$ and $k=o(n)$ the bound
-is exponentially small. For the lower phase with
-fixed positive $f,g$ and logarithmic site count, any
-coefficient of $\log n$ that allows uniformly vanishing
-error for a full-alignment estimator also does so for an
-estimator using exact Hamming counts. The reverse transfer
-is immediate. The set of achievable leading constants
-in that precise sense is therefore the same, and one
-cannot force a strict information-based improvement
-in the optimal $C_0$ by using the alignment. At fixed
-finite confidence the risk bound transfers the guarantee
-with an additive error of at most $\varepsilon_n$. It
-does not assert exact equality of two finite quantiles
-at the same threshold.
+\subsection{Likelihood and risk}
+For a law $p$ on alignments, write $p_H$ for the induced law of $H$.
+A simulation kernel assigns a distribution on alignments to every
+count matrix. Denote by $Kp_H$ its output law. We use total variation
+in the convention $\|p-q\|_{\rm TV}=\sup_A |p(A)-q(A)|$.
 
-The same finite comparison applies to upper-phase
-sequences of length $C_1f^{-2} e^{C_2D}\log n$ whenever
-they satisfy the stated error-bound regime. It leaves
-open comparisons at larger site counts, as well as the
-values of the constants for specific competing
-algorithms. The input is the exact complete Hamming
-matrix, or any invertible transform thereof. A corrected
-JC distance can fail to be finite at saturated estimates,
-so a matrix that clips or discards them need not contain
-this observation. The decoder has exponential dependence
-on site count outside the logarithmic regime, and
-reproducing a full-alignment estimator does not improve
-its own running time. Cases with nonuniform state symmetries
-need not have constant probability on the recovered orbits.
+\begin{lemma}\label{lem:simulate}
+Suppose $p$ is constant on each orbit. On any fibre of $H$ consisting
+of one orbit,
+\begin{equation}\label{eq:likelihood}
+ p_H(H(x))=|\mathcal O(x)|\,p(x).
+\end{equation}
+There is a common kernel $K$ for all such laws with
+$\|Kp_H-p\|_{\rm TV}$ at most the probability that the observed fibre
+contains several orbits.
+\end{lemma}
+\begin{proof}
+For each realizable matrix choose a representative alignment, then
+draw uniformly from its orbit. Elsewhere take a fixed output.
+Averaging any function $g\colon\sites^n\to[0,1]$ over the true orbit
+leaves its expectation unchanged, by summing separately over the
+orbits. The simulated average equals this average on every single-orbit
+fibre and differs by at most one elsewhere. Taking event indicators
+proves the bound. Summing the common mass on the fibre gives
+\eqref{eq:likelihood}.
+\end{proof}
 
-\paragraph{Credits.}
-S\'ebastien Roch posed the comparison. The-Anh Vu-Le directed
-the investigation. OpenAI Codex developed the simplex
-decoding bound, risk transfer and draft.
+\begin{proposition}\label{prop:experiment}
+Under the spread condition the probability of several orbits in the
+observed fibre is at most $\eps(m,k,r,\gamma)$. For orbit-invariant
+laws the same bound holds for simulation error, uniformly over the
+laws and their witnessing orders.
+\end{proposition}
+\begin{proof}
+Apply Lemmas~\ref{lem:dimension}, \ref{lem:orbit} and~\ref{lem:simulate}.
+\end{proof}
 
-\begin{thebibliography}{9}
-\bibitem{roch} S. Roch. Toward extracting all phylogenetic
-information from matrices of evolutionary distances.
-\emph{Science} 327, 1376--1379 (2010).
-\href{https://doi.org/10.1126/science.1182300}{DOI}.
-\bibitem{rochn} S. Roch. Phase transition in distance-based
-phylogeny reconstruction. \emph{Ann. Appl. Probab.} 23,
-693--721 (2013). \href{https://arxiv.org/abs/1108.5781}{Author version}.
-\bibitem{rs} S. Roch and A. Sly. Phase transition in the sample
-complexity of likelihood-based phylogeny inference.
-\emph{Probab. Theory Related Fields} 169, 3--62 (2017).
-\href{https://doi.org/10.1007/s00440-017-0793-x}{DOI}.
-\bibitem{pairtables} Formal Phylogenetics. When joint pairwise
-counts retain the entire phylogenetic alignment. Draft (2026).
-\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1329}{PR 1329}.
-\bibitem{shl} M. Slawski, M. Hein and P. Lutsik.
-Matrix factorization with binary components.
-\emph{NeurIPS} 26 (2013).
-\href{https://arxiv.org/abs/1401.6024}{Author version}.
+The factor in~\eqref{eq:likelihood} is independent of the parameter.
+Thus on these fibres even the sets of likelihood maximizers agree.
+For any decision rule, take $g(x)$ to be its expected loss at a fixed
+parameter given $x$, averaging any internal randomness. The simulation
+bound applies to this $g$ at every parameter. Taking the supremum
+over parameters and then the infimum over rules bounds the excess
+minimax risk of observing $H$. This excess is nonnegative because
+$X$ gives $H$ directly.
+
+\subsection{Finding a representative}
+To implement the simulation efficiently on good inputs, center the
+columns of $D(x)$ by subtracting $1/r$ from each entry, obtaining $Z$.
+The observed matrix gives
+\[
+ G=ZZ^{\mathsf T}= k(1-1/r)\one\one^{\mathsf T}-H(x).
+\]
+The centered additive functions on $\sites$, those of mean zero
+under the uniform word, have dimension $d=k(r-1)$. Indeed each
+summand may be chosen of mean zero and then the decomposition is
+unique by varying one coordinate at a time. For good $x$, restriction
+is injective. It follows that $G$ has rank $d$ and its image is
+exactly the restricted centered space.
+
+Put $J=\{-1/r,1-1/r\}$. Any vector in $\operatorname{im}G\cap J^n$
+extends, after adding $1/r$, to an additive Boolean function of mean
+$1/r$. It must be a single letter indicator, since it depends on one
+coordinate and is one on exactly one of its $r$ letters. Hence the
+intersection consists precisely of the $kr$ distinct columns of $Z$.
+
+Select independent rows $B$ of $G$ by elimination. The corresponding
+rows of $Z$ are independent, so $G_{BB}$ is invertible. Enumerate
+$b\in J^d$ and retain $G_{\cdot B}G_{BB}^{-1}b$ whenever it belongs
+to $J^n$. This is the basis-row enumeration of~\cite{shl}. It finds
+the entire intersection because restriction to $B$ is injective
+on the image. To group these columns into sites, form their matrix
+in any order and find a basis of its nullspace. A relation among
+centered indicators on the sample holds throughout $\sites$.
+Varying one letter shows that its coefficients are constant within
+each site, and any such coefficients give a relation. Thus two
+columns belong to the same site exactly when their coefficients
+agree in every basis relation. Within each group the larger entries
+give the letter classes.
+
+Reject an unexpected rank, column count, group size or partition,
+or a failure to reproduce $H$. On rejection output any fixed alignment.
+On acceptance apply a uniform site permutation and independent uniform
+letter permutations to the representative. This is uniform on its orbit
+since each image has equally many preimages under the group action.
+On every fibre containing a good sample this procedure succeeds, so
+the same averaging proof bounds its error by~\eqref{eq:eps}.
+Elimination and grouping take polynomial time. After forming the
+transfer matrix, enumeration takes $O(nd\,2^d)$ arithmetic operations.
+Clearing denominators by $r$ gives integer inputs of size $O(kr)$
+in absolute value. Minor bounds for exact elimination give polynomial
+bit lengths. Uniform permutations can be drawn in polynomial expected
+bit time.
+
+\subsection{From edges to the spread condition}
+Orient the tree from a root. For length $\ell$ in expected substitutions
+per site, $u(\ell)=1-\exp(-r\ell/(r-1))$. Call an initial segment of a tip's path
+toward the root fresh if none of its edges belongs to the paths
+of earlier selected tips. Its refresh probability is
+$1-\prod_{e\text{ in the segment}}(1-u_e)$.
+
+\begin{lemma}\label{lem:tree}
+The symmetric model is orbit-invariant. If each of $m$ ordered tips
+has a fresh segment of refresh probability at least $\tau$, the
+spread condition holds with $\gamma=(\tau/r)^2$.
+\end{lemma}
+\begin{proof}
+At one site mark each edge independently with probability $u_e$.
+Give each edge and the root independent uniform colors, independently
+of the marks. A tip takes the color of the first marked edge on its
+path toward the root, or the root color in the absence of a mark.
+This realizes the transition law. A permutation of all the colors
+preserves its distribution, and the sites are independent and
+identically distributed.
+
+The event specifying the past depends only on marks and colors outside
+the fresh segment. Conditioning on such a history therefore preserves the probability
+that the segment contains a mark. If it does contain one,
+the color of the first such mark is uniform and independent of
+the past. Each possible next letter thus has probability at least
+$\delta=\tau/r$. Conditioning on the previous rows imposes separate
+conditions at the different sites. Independence across sites survives
+this conditioning. Prescribing one or two further letters, even given
+the remaining letters of the row, therefore costs a probability factor
+of at least $\delta^2$.
+\end{proof}
+
+\begin{proof}[Proof of the main theorem]
+Each terminal edge is fresh, so take $m=n$ in Lemma~\ref{lem:tree}
+and Proposition~\ref{prop:experiment}. More generally,
+\[
+ \log\eps(m,k,r,\gamma)\le kr\log(4/\gamma)-m\gamma/2
+ \le -m\gamma/4
+\]
+for fixed $r,\gamma$ and sufficiently large $m$ with $k=o(m)$.
+For the stated logarithmic length the enumeration is polynomial in
+$n$. The risk comparison follows from the simulation bound, and the
+error for a topology decision is a loss in $[0,1]$.
+\end{proof}
+\section{Fresh paths and short terminal branches}\label{sec:paths}
+
+The leaves used in the probability bound need not include all the
+leaves to be decoded. One representative of each leaf parent can
+supply a fresh segment for the entire sample.
+
+\begin{proof}[Proof of Theorem~\ref{ext:paths}]
+If $m\ge\alpha n$ tips admit the stated order, with fixed $\alpha>0$,
+Lemma~\ref{lem:tree} and Proposition~\ref{prop:experiment} bound the
+simulation error by $\eps(m,k,r,(\tau/r)^2)$. The exponential estimate
+in the main proof applies because $k=o(m)$.
+
+Root a binary tree at an internal vertex. The root can be moved
+without changing the leaf law since the transition matrices are
+symmetric and the root is uniform. Add a stem above the root with
+refresh probability $\tau$ and start with a uniform state at its
+upper endpoint. This leaves the law unchanged. Every leaf parent
+has an incoming edge with refresh probability at least $\tau$.
+Number the incoming edges so that ancestors precede descendants.
+
+No parent has more than two leaf children when $n\ge4$. Select one
+leaf per parent and order the selected leaves by the numbers of the
+incoming edges. The terminal edge is unique to its leaf. The edge
+entering its parent lies on no earlier selected path, since such a
+path would belong to a leaf of the same parent or of a descendant.
+These two edges give a fresh segment. More generally, if at most
+$d$ leaves share a parent, the argument supplies $m\ge n/d$ and
+the error is at most $\eps(\lfloor n/d\rfloor,k,r,(\tau/r)^2)$.
+\end{proof}
+
+\subsection{When more leaves give no new information}
+A large number of leaves alone does not suffice. Consider a symmetric
+star with four leaves, four sites and any fixed $r\ge2$. Use the
+letters 1 and 2 and read the entries below as columns.
+\[
+ \begin{array}{c|cccc}
+  x&1111&1122&1212&1221\\
+  y&2111&1211&1121&1112
+ \end{array}
+\]
+Every off-diagonal count is two for both alignments. Give all
+branches length $t$. As $t\downarrow0$, the probabilities of a
+specified constant, singleton and balanced column have respective
+orders $1,t,t^2$. Indeed the fewest changes are obtained by taking
+a most frequent letter at the root. The probability ratio
+$p_t(x)/p_t(y)$ therefore tends to zero. As $t\to\infty$ it tends
+to one, since the leaves become independent and uniform.
+
+Choose two fixed positive lengths where these ratios differ.
+The likelihood ratios for testing the lengths at $x$ and $y$ are
+different. Taking prior odds strictly between the corresponding
+decision thresholds makes the optimal decisions opposite and strict.
+Any rule using $H$ must use the same decision distribution at both
+observations, hence has a strictly larger Bayes error.
+
+Replace each tip by a group of identical copies on zero-length
+branches, keeping at least one representative of each group.
+Each experiment is equivalent to its four-tip counterpart, by
+copying in one direction and restricting in the other. Thus the
+gap persists as $n$ grows with $k=4$. A binary refinement with
+zero-length edges has the same law. Giving the added edges positive
+lengths with sum tending to zero preserves the limiting gap, since the
+chance of any refresh on them at any site tends to zero.
+
+\section{The leading constant at prescribed confidence}\label{sec:confidence}
+
+An additive comparison of risks does not by itself transfer a
+guarantee at an exact threshold. We use the fact that a large binary
+tree can encode many independent topology decisions. We first show
+why success on all of them requires high success on one.
+
+\subsection{Independent decisions}
+Let the observation and action sets be finite. For parameter $\theta$,
+write $G_\theta(x,a)$ for the probability of $x$ times the indicator
+that $a$ is correct. A deterministic rule $g$ has success
+$\sum_xG_\theta(x,g(x))$. A randomized rule is a mixture of such maps,
+since its choices for every possible input can be sampled in advance.
+
+\begin{lemma}\label{lem:product}
+Suppose a rule on $M$ independent instances, with possibly different
+parameters, guarantees probability at least $b$ of getting all
+answers right. If $s\ge0$ and $s^M<b$, a rule on one instance
+guarantees success at least $s$.
+\end{lemma}
+\begin{proof}
+Otherwise the closed constraints requiring success at least $s$
+for each parameter have empty intersection in the compact simplex
+of mixed rules. Some finite subfamily already has empty intersection.
+On this subfamily the maximal worst-case success is strictly below
+$s$, by compactness. Finite minimax~\cite{sion} supplies a prior
+$\pi$ for which every rule has average success below $s$. The payoff
+is bilinear on the two finite probability simplexes, so the compactness
+and convexity hypotheses hold. The best average success is
+\[
+ v=\sum_x\max_a\sum_\theta\pi(\theta)G_\theta(x,a),
+\]
+since the choice at each $x$ can be made separately.
+Under the product prior the best probability of simultaneous success
+is $v^M$. Indeed for each observation vector the averaged payoff is a
+product of nonnegative factors, one for each action coordinate.
+Maximizing it and summing over observation vectors both factor.
+Thus $b\le v^M\le s^M$, a contradiction.
+\end{proof}
+
+\subsection{Attaching trees at a specified state}
+\begin{lemma}\label{lem:anchor}
+Choose an anchor leaf of a symmetric tree and prescribe its word $z$.
+In each site interchange the observed anchor letter with the
+corresponding letter of $z$ throughout the tree's observed alignment.
+The result has the law conditional on anchor word $z$.
+\end{lemma}
+\begin{proof}
+Every output with anchor $z$ has one preimage for each of the $r^k$
+possible original anchor words. Undo the corresponding interchanges
+to get that preimage. All have the same mass as the output by orbit
+invariance. The anchor word is uniform, so multiplication by $r^k$
+gives exactly the conditional mass.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ext:confidence}]
+Suppose the full alignment allows success $b>0$ at
+$\lceil c\log n\rceil$ sites for all sufficiently large $n$.
+Fix $c'>c$ and $0<s<1$. Choose a fixed $M\ge3$ with $s^M<b$.
+We turn a rule on $N=M(n-1)$ leaves into a rule for $M$ independent
+$n$-leaf instances, each with a designated anchor.
+
+Take a fixed unrooted binary tree on $M$ leaves with permitted
+lengths. Delete its leaves and their incident edges. For each deleted
+leaf identify the corresponding instance's anchor with the former
+parent of that leaf, retaining the edge from the anchor into the
+instance. Even where two anchors meet, each deleted edge has been
+replaced by one edge, so the resulting tree is binary. Every edge
+length belongs to $[f,g]$. Its leaves are the nonanchors, with labels
+recording their blocks.
+
+Independently of the instance alignments, draw the words at all
+retained vertices jointly under the symmetric model on the fixed tree.
+At each site draw a uniform root letter and evolve it along the
+retained edges. For each instance apply Lemma~\ref{lem:anchor}
+with the word at its attachment vertex and drop the anchor.
+Instances meeting at a vertex use the same word.
+This requires no knowledge of the instance
+parameters. Conditional on the sampled words the blocks have precisely
+the required independent laws, by rooting each instance at its anchor.
+A correct topology for the large tree gives every instance topology.
+Restrict to the leaves of that instance and any one outside leaf,
+suppress vertices of degree two and name the outside leaf as the anchor.
+
+For large $n$, $\lceil c\log N\rceil\le\lceil c'\log n\rceil$,
+since $\log N\le\log n+\log M$. Discard any excess sites from
+the independent alignments and run the large-tree rule on the
+simulated observation. Lemma~\ref{lem:product} gives success at least
+$s$ for one $n$-leaf instance at the larger coefficient. Since $s$
+can be arbitrarily close to one, the optimal error tends to zero.
+At each $n$ an optimal mixed rule exists by compactness, or one may
+take a rule within $1/n$ of the optimum.
+
+The main theorem transfers this vanishing error to $H$ at coefficient
+$c'$. Every guarantee for $H$ was already available from the full
+alignment at the same length. Taking infima and letting $c'$ decrease
+to $c$ proves the claimed equality, including the case in which no
+finite coefficient suffices.
+\end{proof}
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Mathematical implications and limitations}
+A single pair loses the locations of all its differences. The
+constraints across pairs can restore those locations up to a common
+permutation. For symmetric evolution this is enough to evaluate
+likelihood ratios. Outside that model the names of the letters may
+matter even after the partitions have been recovered.
+
+The comparison leaves the numerical constants in Roch's bounds
+undetermined. It applies to a proposed upper-phase length whenever
+\eqref{eq:eps} tends to zero. The estimate can be uninformative if
+depth makes the alignment long or if the refresh probabilities shrink.
+The construction for prescribed confidence uses closure under
+joining trees. A molecular clock or a bound on depth need not survive
+that operation.
+
+\subsection{Open questions and promising directions}
+How far can the length grow before exact counts lose statistical
+information? The dimension estimate suffices even for a small fixed
+ratio $k/n$ when the refresh bound is fixed. For larger ratios,
+failure of the Boolean tests need not imply a loss of information.
+One would need to exhibit different likelihoods within ambiguous
+fibres that together have appreciable probability. The star example
+illustrates the second issue on a fixed set of leaves.
+
+Can one recover the partitions in polynomial time for all
+$k=o(n)$? Enumeration pays for every Boolean assignment on a basis.
+A possible approach is to look for quadratic relations among the
+columns, since indicators of different letters of a single site
+have zero product. A useful criterion would have to distinguish such
+relations from those created by observing only a fraction of word
+space.
+
+\subsection{AI usage}
+The-Anh Vu-Le directed the research. OpenAI Codex using GPT-6.2 and
+GPT-6 developed the arguments and prepared the exposition, code
+and Lean proofs. Separate AI reviews examined the source question,
+prior work and proofs. No human verification of the mathematics
+is claimed.
+
+\subsection{Lean formalization}
+The Lean development~\cite{lean} proves the finite comparison for
+arbitrary alignment laws satisfying the stated symmetry and spread
+conditions. It derives those conditions for independent sites on
+edge paths with random marks and colors. It proves the bound from
+terminal edges or from ordered parent edges with bounded multiplicity,
+and proves exponential decay at sublinear length.
+
+For Theorem~\ref{ext:confidence}, Lean proves the product bound
+by finite minimax, the anchor simulation identity and the asymptotic
+implication given a reduction from the larger tree problem to a rule
+on independent instances. The construction of the joined tree,
+restriction of its topology and the translation from binary trees
+to the path hypotheses are on paper. The formal simulation uses
+a choice of representative. The enumeration algorithm and its cost,
+the star example and the interpretation in terms of minimax risks
+and infima of coefficients are outside Lean.
+
+\begin{thebibliography}{99}
+
+\bibitem{barrett}
+C.~L.~Barrett, A.~C.~Bura, Q.~He, F.~W.~D.~Huang and C.~M.~Reidys,
+The arithmetic topology of genetic alignments,
+\emph{J. Math. Biol.} \textbf{86} (2023), article 34.
+\doi{10.1007/s00285-023-01868-x}.
+
+\bibitem{dl}
+M.~M.~Deza and M.~Laurent, \emph{Geometry of Cuts and Metrics},
+Algorithms and Combinatorics, vol.~15, Springer, Berlin, 1997.
+\doi{10.1007/978-3-642-04295-9}.
+
+\bibitem{pair}
+Formal Phylogenetics, \emph{When joint pairwise counts retain the
+entire phylogenetic alignment}, 2026.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/898c0de097d4265657f5f8937cf7b59d8275411c/answers/packages/roch2008.2-matrix-retains-alignment}{GitHub, commit \texttt{898c0de09}}.
+
+\bibitem{lean}
+Formal Phylogenetics, \emph{HammingPartitions}, Lean~4 formalization
+of statistical information in exact Hamming counts, 2027.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/64bb70b7aff3e9c56ff420f8a0eafea1366730de/answers/packages/roch2010.3-hamming-experiment/lean}{GitHub, commit \texttt{64bb70b7a}}.
+
+\bibitem{kt}
+R.~Kueng and J.~A.~Tropp, Binary component decomposition part~I:
+The positive-semidefinite case, \emph{SIAM J. Math. Data Sci.}
+\textbf{3} (2021), no.~2. \doi{10.1137/19M1278612}.
+
+\bibitem{od}
+A.~M.~Odlyzko, On subspaces spanned by random selections of
+$\pm1$ vectors, \emph{J. Combin. Theory Ser.~A}
+\textbf{47} (1988), 124--133. \doi{10.1016/0097-3165(88)90046-5}.
+
+\bibitem{roch}
+S.~Roch, Toward extracting all phylogenetic information from matrices
+of evolutionary distances, \emph{Science} \textbf{327} (2010), 1376--1379.
+\doi{10.1126/science.1182300}.
+
+\bibitem{phase}
+S.~Roch, Phase transition in distance-based phylogeny reconstruction,
+2011. \arx{1108.5781}.
+
+\bibitem{rs}
+S.~Roch and A.~Sly, Phase transition in the sample complexity of
+likelihood-based phylogeny inference, \emph{Probab. Theory Related
+Fields} \textbf{169} (2017), 3--62. \doi{10.1007/s00440-017-0793-x}.
+
+\bibitem{sion}
+M.~Sion, On general minimax theorems, \emph{Pacific J. Math.}
+\textbf{8} (1958), 171--176. \doi{10.2140/pjm.1958.8.171}.
+
+\bibitem{shl}
+M.~Slawski, M.~Hein and P.~Lutsik, Matrix factorization with binary
+components, \emph{Advances in Neural Information Processing Systems}
+\textbf{26} (2013). \arx{1401.6024}.
+
 \end{thebibliography}
 \end{document}
