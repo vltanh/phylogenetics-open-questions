@@ -132,6 +132,17 @@ def failure (L : ι → Set (Law Ω)) (T : ι → Sides n) (t₀ : ι) (R : Side
 
 end ContinuousLikelihood
 
+namespace ContinuousLikelihood
+
+def tally {Ω : Type} [DecidableEq Ω] {k : ℕ} (x : Fin k → Ω) (y : Ω) : ℝ :=
+  ∑ i, if x i = y then (1 : ℝ) else 0
+
+def residual {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
+    (q : Law Ω) (x : Fin k → Ω) : ℝ :=
+  ∑ y, (tally x y - k * q y) ^ 2 / q y
+
+end ContinuousLikelihood
+
 open ContinuousLikelihood
 
 namespace ContinuousLikelihoodChallenge
@@ -146,6 +157,11 @@ theorem likelihood_factors_dominate {H : Type*} [Fintype H] {k : ℕ}
     (f g : H → Fin k → ℝ) (c : ℝ) (positive : ∀ h i, 0 ≤ f h i)
     (dom : ∀ h i, f h i ≤ c * g h i) :
     (∑ h, ∏ i, f h i) ≤ c ^ k * ∑ h, ∏ i, g h i := by
+  sorry
+
+theorem affinity_deficit {Ω : Type*} [Fintype Ω] (p q : Law Ω)
+    (hp : ProbabilityLaw p) (hq : ProbabilityLaw q) :
+    affinity p q ≤ 1 + (-tv p q ^ 2 / 2) := by
   sorry
 
 theorem affinity_upper_bound {Ω : Type*} [Fintype Ω] (p q : Law Ω)
@@ -212,7 +228,7 @@ theorem split_separation {n r : ℕ} (p q : Law (Pattern n r)) (s u : ℝ) (A : 
 
 theorem upper_tail {Ω : Type} [Fintype Ω] {k : ℕ}
     (p : Law Ω) (M : Set (Law Ω)) (G : Finset (Law Ω)) (c W : ℝ)
-    (hp : ProbabilityLaw p) (hm : ∀ q ∈ M, ProbabilityLaw q)
+    (hm : ∀ q ∈ M, ProbabilityLaw q)
     (hg : ∀ q ∈ G, ProbabilityLaw q) (hc : Envelope c M G) :
     independentMass (k := k) p {x | Real.exp W * likelihood p x < score M x} ≤
       (G.card : ℝ) * Real.exp (k * c - W) := by
@@ -244,6 +260,35 @@ theorem reliable_consensus {ι : Type} [Fintype ι] {n j r k : ℕ}
     independentMass p (failure L T t₀ R W k) ≤
       (budget (Fintype.card ι) j r m : ℝ) *
         (Real.exp (-(k : ℝ) * gap s u ^ 2 / 4) + Real.exp (k * scale j r m - W)) := by
+  sorry
+
+theorem residual_mass {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ} (q : Law Ω)
+    (hq : ProbabilityLaw q) (hpos : ∀ y, 0 < q y) (hk : 0 < k) :
+    1 / 2 ≤ independentMass (k := k) q
+      {x | residual q x ≤ 2 * k * (Fintype.card Ω : ℝ)} := by
+  sorry
+
+theorem residual_ratio {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ} (q z : Law Ω)
+    (hq : ProbabilityLaw q) (hz : ProbabilityLaw z) (hpos : ∀ y, 0 < q y)
+    (hk : 0 < k) (x : Fin k → Ω) :
+    likelihood z x ≤ Real.exp (2 * residual q x / k - k * tv q z ^ 2 / 2) * likelihood q x := by
+  sorry
+
+theorem transfer_event {Ω : Type} [Fintype Ω] {k : ℕ} (p q : Law Ω)
+    (hp : ∀ y, 0 < p y) (C : ℝ) (hk : 0 < k)
+    (hchi : ∑ y, q y ^ 2 / p y ≤ 1 + C / k)
+    (E : Set (Fin k → Ω)) (he : 1 / 2 ≤ independentMass q E) :
+    Real.exp (-C) / 4 ≤ independentMass p E := by
+  sorry
+
+theorem local_alternative {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
+    (p q : Law Ω) (M : Set (Law Ω)) (C W : ℝ) (hk : 0 < k)
+    (hp : ∀ y, 0 < p y) (hq : ProbabilityLaw q) (hpos : ∀ y, 0 < q y)
+    (hchi : ∑ y, q y ^ 2 / p y ≤ 1 + C / k)
+    (hm : ∀ z ∈ M, ProbabilityLaw z ∧
+      8 * (Fintype.card Ω : ℝ) + 2 * W + 2 ≤ k * tv q z ^ 2) :
+    Real.exp (-C) / 4 ≤ independentMass (k := k) p
+      {x | Real.exp W * score M x < likelihood q x} := by
   sorry
 
 end ContinuousLikelihoodChallenge

@@ -61,9 +61,9 @@ private theorem affinity_as_inner {Ω : Type*} [Fintype Ω] (p q : Law Ω)
   exact sum_congr rfl fun x _ => Real.sqrt_mul (hp.1 x) _
 
 /-- Total variation controls the finite Bhattacharyya affinity. -/
-theorem affinity_upper_bound {Ω : Type*} [Fintype Ω] (p q : Law Ω)
+theorem affinity_deficit {Ω : Type*} [Fintype Ω] (p q : Law Ω)
     (hp : ProbabilityLaw p) (hq : ProbabilityLaw q) :
-    affinity p q ≤ Real.exp (-tv p q ^ 2 / 2) := by
+    affinity p q ≤ 1 + (-tv p q ^ 2 / 2) := by
   let a := fun x => Real.sqrt (p x)
   let b := fun x => Real.sqrt (q x)
   let s := affinity p q
@@ -92,6 +92,13 @@ theorem affinity_upper_bound {Ω : Type*} [Fintype Ω] (p q : Law Ω)
   calc
     affinity p q = s := rfl
     _ ≤ 1 + (-tv p q ^ 2 / 2) := by nlinarith [sq_nonneg (1 - s)]
+
+/-- The exponential affinity bound for independent repetitions. -/
+theorem affinity_upper_bound {Ω : Type*} [Fintype Ω] (p q : Law Ω)
+    (hp : ProbabilityLaw p) (hq : ProbabilityLaw q) :
+    affinity p q ≤ Real.exp (-tv p q ^ 2 / 2) := by
+  calc
+    _ ≤ 1 + (-tv p q ^ 2 / 2) := affinity_deficit p q hp hq
     _ ≤ Real.exp (-tv p q ^ 2 / 2) := by simpa only [add_comm] using Real.add_one_le_exp (-tv p q ^ 2 / 2)
 
 end ContinuousLikelihood
