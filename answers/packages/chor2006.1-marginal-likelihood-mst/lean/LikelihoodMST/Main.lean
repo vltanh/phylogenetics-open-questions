@@ -1,5 +1,8 @@
 module
 
+public import LikelihoodMST.Geometry
+public import LikelihoodMST.Path
+public import LikelihoodMST.Fitting
 public import LikelihoodMST.Spanning
 public import LikelihoodMST.Grid
 public import LikelihoodMST.Steiner
@@ -60,5 +63,28 @@ theorem marginal_transfer {I E A J G V B F : Type} [Fintype I] [Fintype E] [Fint
       _ ≤ (β + ε) * L := by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hscale hL
   rw [mul_add]
   exact add_le_add total (le_mul_of_one_le_left hroot hrootScale)
+
+theorem symmetric_spanning {I E F A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
+    [DecidableEq I] [DecidableEq E] [DecidableEq A]
+    (hm : 2 ≤ Fintype.card I) (hr : 2 ≤ Fintype.card A) (hk : 0 < Fintype.card J)
+    (θ : E → ℝ) (hθ : ∀ e, 0 ≤ θ e ∧ θ e ≤ 1) (X : J → I → A) (i : I) (u : Tree I E)
+    (ho : observations (.join (.here i) u) = (Finset.univ : Finset I).val)
+    (he : (branches u).Nodup)
+    (h : ∀ j, 0 < mass (fun e => symmetric (θ e)) (X j) Finset.univ (.join (.here i) u))
+    (W : I × I → ℝ)
+    (hw : ∀ g, W g = weight (Fintype.card A) (Fintype.card J) (mismatches X g))
+    (D : Finset (I × I)) (hlinks : Links id id D (Finset.univ : Finset I))
+    (hmin : ∀ H : Finset (I × I), Links id id H (Finset.univ : Finset I) →
+        (∑ g ∈ D, W g) ≤ ∑ g ∈ H, W g)
+    (t' : Tree I F) (K' : F → A → A → ℝ)
+    (hobs : observations t' = (Finset.univ : Finset I).val) (hbal : Balanced K')
+    (hlift : ∀ j, mass K' (X j) Finset.univ t' =
+        ∏ g ∈ D, fittedEntry (Fintype.card A) (Fintype.card J) X g j)
+    (root : ℝ) (hroot : 0 ≤ root) :
+    Links id id D (Finset.univ : Finset I) ∧
+    (∀ j, 0 < mass K' (X j) Finset.univ t') ∧
+    loss K' X Finset.univ t' + root ≤ factor (Fintype.card I) *
+      (loss (fun e => symmetric (θ e)) X Finset.univ (.join (.here i) u) + root) := by
+  sorry
 
 end LikelihoodMST

@@ -3,10 +3,13 @@ module
 public meta import Lean.Elab.Command
 import all LikelihoodMST.Allocation
 import all LikelihoodMST.Defs
+import all LikelihoodMST.Fitting
+import all LikelihoodMST.Geometry
 import all LikelihoodMST.Grid
 import all LikelihoodMST.Main
 import all LikelihoodMST.Mixture
 import all LikelihoodMST.Pair
+import all LikelihoodMST.Path
 import all LikelihoodMST.Solution
 import all LikelihoodMST.Spanning
 import all LikelihoodMST.Steiner
@@ -49,9 +52,14 @@ end Audit
 #print axioms LikelihoodMSTChallenge.decode_parts
 #print axioms LikelihoodMSTChallenge.budget_feasible
 #print axioms LikelihoodMSTChallenge.marginal_transfer
+#print axioms LikelihoodMSTChallenge.symmetric_spanning
 #print axioms LikelihoodMSTChallenge.clipped_minimum
 #print axioms LikelihoodMSTChallenge.key_order
 #print axioms LikelihoodMSTChallenge.singleton_limit
 #print axioms LikelihoodMSTChallenge.tour_bound
 #print axioms LikelihoodMSTChallenge.broken_tour
 #print axioms LikelihoodMSTChallenge.spanning_bound
+#print axioms LikelihoodMSTChallenge.tour_exists
+#print axioms LikelihoodMSTChallenge.symmetric_pair
+#print axioms LikelihoodMSTChallenge.fill_deficits
+#print axioms LikelihoodMSTChallenge.fit_component

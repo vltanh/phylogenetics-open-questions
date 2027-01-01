@@ -108,4 +108,15 @@ def fittedEntry {I A J : Type} [Fintype J] [DecidableEq A]
   let p := fit r k (mismatches X g)
   if X j g.1 = X j g.2 then 1-p else p / ((r-1 : ℕ) : ℝ)
 
+def branches {I E : Type} : Tree I E → Multiset E
+  | .here _ => 0
+  | .join t u => branches t + branches u
+  | .step e t => {e} + branches t
+
+def symmetric {A : Type} [Fintype A] [DecidableEq A] (θ : ℝ) (a b : A) : ℝ :=
+  (if a = b then θ else 0) + (1 - θ) / Fintype.card A
+
+def completeRows {A : Type} [Fintype A] (L : A → A → ℝ) (a b : A) : ℝ :=
+  L a b + ((1 - ∑ j, L a j) * (1 - ∑ i, L i b)) / (∑ i, (1 - ∑ j, L i j))
+
 end LikelihoodMST

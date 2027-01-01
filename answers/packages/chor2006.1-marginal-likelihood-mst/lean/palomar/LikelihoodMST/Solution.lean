@@ -117,6 +117,29 @@ theorem marginal_transfer {I E A J G V B F : Type} [Fintype I] [Fintype E] [Fint
       (β + ε) * (loss K X Finset.univ (.join (.here i) u) + root) := by
   exact @LikelihoodMST.marginal_transfer I E A J G V B F _ _ _ _ _ _ _ _ _ K hK X i u h q ξ β ε hξ hx hβ he hres hgap endpts label price hprice hblocks out hlinks hgraph part split hd P hpos hpaid t' K' _hobs _hbal hdecode root hroot
 
+theorem symmetric_spanning {I E F A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
+    [DecidableEq I] [DecidableEq E] [DecidableEq A]
+    (hm : 2 ≤ Fintype.card I) (hr : 2 ≤ Fintype.card A) (hk : 0 < Fintype.card J)
+    (θ : E → ℝ) (hθ : ∀ e, 0 ≤ θ e ∧ θ e ≤ 1) (X : J → I → A) (i : I) (u : Tree I E)
+    (ho : observations (.join (.here i) u) = (Finset.univ : Finset I).val)
+    (he : (branches u).Nodup)
+    (h : ∀ j, 0 < mass (fun e => symmetric (θ e)) (X j) Finset.univ (.join (.here i) u))
+    (W : I × I → ℝ)
+    (hw : ∀ g, W g = weight (Fintype.card A) (Fintype.card J) (mismatches X g))
+    (D : Finset (I × I)) (hlinks : Links id id D (Finset.univ : Finset I))
+    (hmin : ∀ H : Finset (I × I), Links id id H (Finset.univ : Finset I) →
+        (∑ g ∈ D, W g) ≤ ∑ g ∈ H, W g)
+    (t' : Tree I F) (K' : F → A → A → ℝ)
+    (hobs : observations t' = (Finset.univ : Finset I).val) (hbal : Balanced K')
+    (hlift : ∀ j, mass K' (X j) Finset.univ t' =
+        ∏ g ∈ D, fittedEntry (Fintype.card A) (Fintype.card J) X g j)
+    (root : ℝ) (hroot : 0 ≤ root) :
+    Links id id D (Finset.univ : Finset I) ∧
+    (∀ j, 0 < mass K' (X j) Finset.univ t') ∧
+    loss K' X Finset.univ t' + root ≤ factor (Fintype.card I) *
+      (loss (fun e => symmetric (θ e)) X Finset.univ (.join (.here i) u) + root) := by
+  exact @LikelihoodMST.symmetric_spanning I E F A J _ _ _ _ _ _ _ hm hr hk θ hθ X i u ho he h W hw D hlinks hmin t' K' hobs hbal hlift root hroot
+
 theorem clipped_minimum (r k d : ℕ) (hr : 2 ≤ r) (hk : 0 < k) (hd : d ≤ k)
     (p : ℝ) (hp : 0 ≤ p) (hu : p ≤ cutoff r) (hdp : d ≠ 0 → 0 < p) :
     weight r k d ≤ pairCost r k d p := by
@@ -175,5 +198,47 @@ theorem spanning_bound {I E F A J : Type} [Fintype I] [Fintype E] [Fintype A] [F
     loss K' X Finset.univ t' + root ≤
       factor m * (loss K X Finset.univ (.join (.here i) u) + root) := by
   exact @LikelihoodMST.spanning_bound I E F A J _ _ _ _ _ _ _ K hK X i u h m r k hm hr hk _hrA hkJ order hload hpair W hw D hlinks hmin t' K' _hobs _hbal hlift root hroot
+
+theorem tour_exists {I E : Type} [Fintype I] [DecidableEq I] [DecidableEq E]
+    (t : Tree I E) (ho : observations t = (Finset.univ : Finset I).val)
+    (he : (branches t).Nodup) :
+    ∃ order : Fin (Fintype.card I) ≃ I, ∀ e : E, (Finset.univ.filter fun z =>
+      e ∈ spanEdges {(around order z).1, (around order z).2} t).card ≤ 2 := by
+  exact @LikelihoodMST.tour_exists I E _ _ _ t ho he
+
+theorem symmetric_pair {I E A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
+    [DecidableEq I] [DecidableEq E] [DecidableEq A] (hr : 2 ≤ Fintype.card A)
+    (θ : E → ℝ) (hθ : ∀ e, 0 ≤ θ e ∧ θ e ≤ 1) (X : J → I → A) (i : I) (u : Tree I E)
+    (ho : observations (.join (.here i) u) = (Finset.univ : Finset I).val)
+    (h : ∀ j, 0 < mass (fun e => symmetric (θ e)) (X j) Finset.univ (.join (.here i) u)) :
+    Balanced (fun e => symmetric (A := A) (θ e)) ∧
+    ∀ g : I × I, ∃ p, 0 ≤ p ∧ p ≤ cutoff (Fintype.card A) ∧
+      (mismatches X g ≠ 0 → 0 < p) ∧
+      loss (fun e => symmetric (θ e)) X {g.1, g.2} (.join (.here i) u) =
+        pairCost (Fintype.card A) (Fintype.card J) (mismatches X g) p := by
+  exact @LikelihoodMST.symmetric_pair I E A J _ _ _ _ _ _ _ hr θ hθ X i u ho h
+
+theorem fill_deficits {A : Type} [Fintype A] (L : A → A → ℝ)
+    (hn : ∀ a b, 0 ≤ L a b) (hr : ∀ a, ∑ b, L a b ≤ 1) (hc : ∀ b, ∑ a, L a b ≤ 1) :
+    (∀ a b, L a b ≤ completeRows L a b) ∧
+    (∀ a, Law (completeRows L a)) ∧ (∀ b, ∑ a, completeRows L a b = 1) := by
+  exact @LikelihoodMST.fill_deficits A _ L hn hr hc
+
+theorem fit_component {E U J : Type} [Fintype E] [Fintype U] [Fintype J] [DecidableEq E]
+    (a s b : J → U → E → ℝ) (δ η ξ m : ℝ)
+    (hδ : 0 ≤ δ) (hδ' : δ ≤ 1/2) (hη : 0 ≤ η) (hη' : η ≤ 1)
+    (hξ : 0 ≤ ξ) (hξ' : ξ ≤ 1) (hm : 0 < m)
+    (hD : 16 * η * Fintype.card E ≤ ξ)
+    (hK : 16 * δ * Fintype.card J * Fintype.card E ≤ ξ/m)
+    (ha : ∀ j u e, 0 ≤ a j u e)
+    (hφ : ∀ j, 0 < (∑ u, ∏ e, a j u e) ∧ (∑ u, ∏ e, a j u e) ≤ 1)
+    (hs : ∀ j u e, (1-δ) * a j u e ≤ s j u e ∧ s j u e ≤ 1)
+    (h1 : ∀ j, (∑ u, ∏ e, s j u e) ≤ 1)
+    (hb : ∀ j u e, ∃ z, 0 ≤ z ∧ z ≤ s j u e ∧ s j u e - z ≤ η / 2 * min z (1-z) ∧ z ≤ b j u e)
+    (hcut : ∀ j e, (∑ u, ∏ i ∈ Finset.univ.erase e, s j u i) ≤ 1) :
+    (∀ j, 0 < (∑ u, ∏ e, b j u e)) ∧
+    (∑ j, -Real.log (∑ u, ∏ e, b j u e)) ≤
+      (1+ξ) * (∑ j, -Real.log (∑ u, ∏ e, a j u e)) + ξ/(4*m) := by
+  exact @LikelihoodMST.fit_component E U J _ _ _ _ a s b δ η ξ m hδ hδ' hη hη' hξ hξ' hm hD hK ha hφ hs h1 hb hcut
 
 end LikelihoodMSTChallenge
