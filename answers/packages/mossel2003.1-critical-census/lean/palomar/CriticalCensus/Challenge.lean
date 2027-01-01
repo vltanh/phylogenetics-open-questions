@@ -123,16 +123,6 @@ def Decodes {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
   ∀ n ≥ H, ∀ i f, box f → law b M n i f =
     forest b M n [i] (fun ys => f (decode n (centered b π n ys)))
 
-def GaussianRules {d : ℕ} (B W : Channel d) (H : ℕ) (C : ℝ) : Prop :=
-  (∀ r, H ≤ r → ∀ f, box f → Measurable f → box (transition B W r f)) ∧
-  (∀ h ≥ H, ∀ r ≥ H, ∀ f, box f → Measurable f →
-    transition B W h (transition B W r f) = transition B W (h+r) f) ∧
-  (∀ K : ℝ, 0 < K → leverage B W H K → ∀ r ≥ H, ∀ f, box f → Measurable f →
-    quadraticError (C * K / ((r:ℝ)+1)) (transition B W r f)) ∧
-  (∀ K : ℝ, 0 < K → leverage B W H K → ∀ r ≥ H, ∀ f, box f → Measurable f → ∀ x y,
-    |transition B W r f x - transition B W r f y| ≤
-       C * Real.sqrt K * ‖x - y‖ / Real.sqrt ((r:ℝ)+1))
-
 def PairProfile {d : ℕ} (B W : Channel d) (r : ℕ) (x y : Vec d) : ℝ :=
   let t := Real.sqrt (form (gramian B W r)⁻¹ ((B ^ r).transpose.mulVec (x-y))) / 2
   2 * (∫ z : ℝ in Set.Iic t, Real.exp (-(z^2)/2) / Real.sqrt (2 * Real.pi)) - 1
@@ -231,7 +221,7 @@ theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    (hπ : Stationary M π) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i f, box f →
       |law b M n i f - transition (dual b M) (innovation M π) n (f ∘ decode n)
         (centered b π 0 [i])| ≤ D / ((n:ℝ)+1) := by
@@ -243,7 +233,7 @@ theorem census_rate {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    (hπ : Stationary M π) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
       distance b M n i j ≤ D / Real.sqrt ((n:ℝ)+1) := by
   sorry
@@ -254,7 +244,7 @@ theorem census_forgets {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    (hπ : Stationary M π) :
     Forgets b M Set.univ := by
   sorry
 
@@ -264,7 +254,7 @@ theorem census_profile {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C)
+    (hπ : Stationary M π)
     (hR : RoundedProfile b H (dual b M) (innovation M π) π C decode) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
       |distance b M n i j - PairProfile (dual b M) (innovation M π) n
@@ -283,7 +273,7 @@ theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C)
+    (hπ : Stationary M π)
     (hR : RoundedProfile b H (dual b M) (innovation M π) π C decode)
     (hcrit : AtBoundary b M) :
     ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,

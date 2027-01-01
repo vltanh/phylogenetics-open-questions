@@ -123,16 +123,6 @@ def Decodes {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
   ∀ n ≥ H, ∀ i f, box f → law b M n i f =
     forest b M n [i] (fun ys => f (decode n (centered b π n ys)))
 
-def GaussianRules {d : ℕ} (B W : Channel d) (H : ℕ) (C : ℝ) : Prop :=
-  (∀ r, H ≤ r → ∀ f, box f → Measurable f → box (transition B W r f)) ∧
-  (∀ h ≥ H, ∀ r ≥ H, ∀ f, box f → Measurable f →
-    transition B W h (transition B W r f) = transition B W (h+r) f) ∧
-  (∀ K : ℝ, 0 < K → leverage B W H K → ∀ r ≥ H, ∀ f, box f → Measurable f →
-    quadraticError (C * K / ((r:ℝ)+1)) (transition B W r f)) ∧
-  (∀ K : ℝ, 0 < K → leverage B W H K → ∀ r ≥ H, ∀ f, box f → Measurable f → ∀ x y,
-    |transition B W r f x - transition B W r f y| ≤
-       C * Real.sqrt K * ‖x - y‖ / Real.sqrt ((r:ℝ)+1))
-
 def PairProfile {d : ℕ} (B W : Channel d) (r : ℕ) (x y : Vec d) : ℝ :=
   let t := Real.sqrt (form (gramian B W r)⁻¹ ((B ^ r).transpose.mulVec (x-y))) / 2
   2 * (∫ z : ℝ in Set.Iic t, Real.exp (-(z^2)/2) / Real.sqrt (2 * Real.pi)) - 1

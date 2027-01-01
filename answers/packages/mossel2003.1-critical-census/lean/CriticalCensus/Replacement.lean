@@ -1,6 +1,7 @@
 module
 
 public import CriticalCensus.Centering
+public import CriticalCensus.Smoothing
 public import CriticalCensus.Visibility
 public import CriticalCensus.Spectrum
 
@@ -79,17 +80,18 @@ theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    (hπ : Stationary M π) :
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i f, box f →
       |law b M n i f - transition (dual b M) (innovation M π) n (f ∘ decode n)
         (centered b π 0 [i])| ≤ D / ((n:ℝ)+1) := by
   have hp : Primitive M := ⟨H, hH, hpow⟩
   have hs := (reduced_spectrum hb hM hp hπ).1 hbound
   have ho := visible hd hb hM hπ hpow
+  obtain ⟨J, hJ, hG⟩ := gaussian_rules hd hH (covariance_symm M π) ho
   obtain ⟨K, hk, hK⟩ := control_energy hd _ _ hH hs ho
   let B := dual b M
   let W := innovation M π
-  let T := 1 + C * K
+  let T := 1 + J * K
   obtain ⟨C₀, h₀, hC⟩ := centered_defects hb hM hp hπ ht ht'
   let A := C * T * C₀
   have hc' : 0 < C := by linarith
@@ -113,9 +115,9 @@ theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
       transition B W h t = transition B W (h+r) g := by
     rcases hr with rfl | hr
     · have hh : j+h = n := by omega
-      exact ⟨1, zero_le_one, by simp [T, mul_nonneg hc'.le hk.le], hg,
+      exact ⟨1, zero_le_one, by simp [T, mul_nonneg hJ.le hk.le], hg,
         Or.inr ⟨rfl, f, hf, by rw [hh]; rfl⟩, rfl⟩
-    · exact ⟨C * K / ((r:ℝ)+1), by positivity, by unfold T; gcongr; linarith,
+    · exact ⟨J * K / ((r:ℝ)+1), by positivity, by unfold T; gcongr; linarith,
         hG.1 r hr g hg hm, Or.inl (hG.2.2.1 K hk hK r hr g hg hm),
         hG.2.1 h h₁ r hr g hg hm⟩
   have step := forest_error (b := b) hM j i

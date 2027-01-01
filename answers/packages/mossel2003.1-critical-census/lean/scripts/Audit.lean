@@ -4,6 +4,7 @@ public meta import Lean.Elab.Command
 import all CriticalCensus.Boundary
 import all CriticalCensus.Centering
 import all CriticalCensus.Coercive
+import all CriticalCensus.Composition
 import all CriticalCensus.Decay
 import all CriticalCensus.Defs
 import all CriticalCensus.Density
@@ -25,8 +26,10 @@ import all CriticalCensus.Profile
 import all CriticalCensus.Reach
 import all CriticalCensus.Replacement
 import all CriticalCensus.Rotation
+import all CriticalCensus.Score
 import all CriticalCensus.Sharp
 import all CriticalCensus.Shift
+import all CriticalCensus.Smoothing
 import all CriticalCensus.Solution
 import all CriticalCensus.Span
 import all CriticalCensus.Spectrum
@@ -35,6 +38,7 @@ import all CriticalCensus.Stride
 import all CriticalCensus.Survival
 import all CriticalCensus.Transfer
 import all CriticalCensus.Transient
+import all CriticalCensus.Translate
 import all CriticalCensus.Visibility
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/

@@ -54,23 +54,13 @@ private theorem signal_large {A D : ℝ} (ha : 0 < A) (hd : 0 < D) :
   refine (mul_le_mul_of_nonneg_right hu (Real.sqrt_nonneg _)).trans ?_
   rw [mul_comm _ (A/2), mul_assoc, ← sq, Real.sq_sqrt (by positivity)]
 
-private theorem covariance_symm {d : ℕ} (M : Channel (d+1)) (π : Vec (d+1)) :
-    (innovation M π).transpose = innovation M π := by
-  ext i j
-  simp only [Matrix.transpose_apply, innovation]
-  apply Finset.sum_congr rfl
-  intro a _
-  by_cases h : i = j
-  · subst i; rfl
-  · simp [h, Ne.symm h, mul_comm]
-
 theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
     (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
     (hbound : Below b M) (hpow : ∀ i j, 0 < (M ^ H) i j)
     (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
     (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
-    (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C)
+    (hπ : Stationary M π)
     (hR : RoundedProfile b H (dual b M) (innovation M π) π C decode)
     (hcrit : AtBoundary b M) :
     ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,
@@ -86,7 +76,7 @@ theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
   let L := min (Real.sqrt (c / (1+w))) 1
   have hl : 0 < L := by unfold L; positivity
   obtain ⟨g, hg, hgauss⟩ := normal_lower
-  obtain ⟨D,hD',hprofile⟩ := census_profile hd hb hH hM hbound hpow ht ht' hc hD hL hπ hG hR
+  obtain ⟨D,hD',hprofile⟩ := census_profile hd hb hH hM hbound hpow ht ht' hc hD hL hπ hR
   obtain ⟨N, hN⟩ := signal_large (mul_pos hg hl) hD'
   refine ⟨a.castSucc, Fin.last d, g*L/2, by positivity, max N H, ?_⟩
   intro n hn
