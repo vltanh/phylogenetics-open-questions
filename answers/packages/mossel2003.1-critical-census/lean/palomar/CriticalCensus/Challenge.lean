@@ -1,52 +1,273 @@
-import CriticalCensus.Core
+module
+
+public import Mathlib
+
+@[expose] public noncomputable section
 
 namespace CriticalCensus
 
-noncomputable section
+abbrev Channel (q : ℕ) := Matrix (Fin q) (Fin q) ℝ
+abbrev Level (q : ℕ) := List (Fin q)
+abbrev Counts (q : ℕ) := Fin q → ℕ
+abbrev Vec (q : ℕ) := Fin q → ℝ
 
-open scoped BigOperators Topology
+def Stochastic {q : ℕ} (M : Channel q) : Prop :=
+  (∀ i j, 0 ≤ M i j) ∧ ∀ i, ∑ j, M i j = 1
 
-theorem censusMass_nonneg {q : ℕ} (b : ℕ) (M : Channel q)
-    (hM : rowStochastic M) (n : ℕ) (i : Fin q) (c : Counts q) :
-    0 ≤ censusMass b M n i c := by
-  sorry
+def box {α : Type} (f : α → ℝ) : Prop := ∀ x, 0 ≤ f x ∧ f x ≤ 1
 
-theorem censusMass_sum {q : ℕ} (b : ℕ) (M : Channel q)
-    (hM : rowStochastic M) (n : ℕ) (i : Fin q) :
-    (∑ c ∈ countGrid q (b ^ n), censusMass b M n i c) = 1 := by
-  sorry
+def counts {q : ℕ} (x : Level q) : Counts q := fun i => x.count i
 
-theorem erasure_extinction_masses (b n : ℕ) (p : ℝ) :
-    (censusMass b (erasure p) n 0 (absorbingCounts (b ^ n)) = extinctionIterate b p n) ∧
-    (censusMass b (erasure p) n 1 (absorbingCounts (b ^ n)) = 1) := by
-  sorry
+def draw {q : ℕ} (M : Channel q) : Level q → (Level q → ℝ) → ℝ
+  | [], f => f []
+  | i :: xs, f => ∑ j, M i j * draw M xs (fun t => f (j :: t))
 
-theorem erasure_tv (b n : ℕ) (p : ℝ) (_hb : 2 ≤ b) (hp : 0 ≤ p) (hp₁ : p ≤ 1) :
-    censusTV b (erasure p) n 0 1 = 1 - extinctionIterate b p n := by
-  sorry
+def offspring {q : ℕ} (b : ℕ) (xs : Level q) : Level q :=
+  xs.flatMap (List.replicate b)
 
-theorem erasure_survives (b : ℕ) (p : ℝ) (hb : 2 ≤ b) (hp : 0 < p) (hp₁ : p < 1)
-    (hSuper : 1 < (b : ℝ) * p) :
-    ∃ c : ℝ, 0 < c ∧ ∀ n, c ≤ censusTV b (erasure p) n 0 1 := by
-  sorry
+def forest {q : ℕ} (b : ℕ) (M : Channel q) :
+    ℕ → Level q → (Level q → ℝ) → ℝ
+  | 0, xs, f => f xs
+  | n+1, xs, f => draw M (offspring b xs) (fun t => forest b M n t f)
 
-theorem critical_extinction_bound (n : ℕ) : extinctionIterate 4 (1 / 2) n ≤ 1 / 4 := by
-  sorry
+def law {q : ℕ} (b : ℕ) (M : Channel q) (n : ℕ) (i : Fin q)
+    (f : Counts q → ℝ) : ℝ :=
+  forest b M n [i] (fun xs => f (counts xs))
 
-theorem critical_erasure_tv_bound (n : ℕ) :
-    (3 / 4 : ℝ) ≤ censusTV 4 (erasure (1 / 2)) n 0 1 := by
-  sorry
+def distance {q : ℕ} (b : ℕ) (M : Channel q) (n : ℕ) (i j : Fin q) : ℝ :=
+  sSup {z : ℝ | ∃ f, box f ∧ z = |law b M n i f - law b M n j f|}
 
-theorem critical_erasure_survives (b : ℕ) (hb : 2 ≤ b) :
-    let p := (Real.sqrt (b : ℝ))⁻¹
-    (b : ℝ) * p ^ 2 = 1 ∧ ∃ c : ℝ, 0 < c ∧ ∀ n, c ≤ censusTV b (erasure p) n 0 1 := by
-  sorry
+def Forgets {q : ℕ} (b : ℕ) (M : Channel q) (R : Set (Fin q)) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ i ∈ R, ∀ j ∈ R, distance b M n i j ≤ ε
 
-theorem erasure_tv_positive_limit (b : ℕ) (p : ℝ) (hb : 2 ≤ b)
-    (hp : 0 < p) (hp₁ : p < 1) (hSuper : 1 < (b : ℝ) * p) :
-    ∃ d : ℝ, 0 < d ∧ Filter.Tendsto (fun n => censusTV b (erasure p) n 0 1)
-      Filter.atTop (𝓝 d) := by
-  sorry
+def Closed {q : ℕ} (M : Channel q) (R : Set (Fin q)) : Prop :=
+  ∀ i ∈ R, ∀ j, j ∉ R → M i j = 0
 
-end
+def live {q : ℕ} (R : Set (Fin q)) (x : Counts q) : ℝ := by
+  classical
+  exact if ∃ i, i ∉ R ∧ 0 < x i then 1 else 0
+
+def survival {q : ℕ} (b : ℕ) (M : Channel q) (R : Set (Fin q))
+    (n : ℕ) (i : Fin q) : ℝ := law b M n i (live R)
+
+def Extinct {q : ℕ} (b : ℕ) (M : Channel q) (R : Set (Fin q)) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ n : ℕ, ∀ i, survival b M R n i ≤ ε
+
+def Expanding {q : ℕ} (b : ℕ) (M : Channel q) (R : Set (Fin q)) : Prop :=
+  ∃ u : Vec q, (∀ i, 0 ≤ u i) ∧ (∃ i, 0 < u i) ∧ (∀ i ∈ R, u i = 0) ∧
+    ∀ i, 0 < u i → u i < b * (∑ j, M i j * u j)
+
+def centered {d : ℕ} (b : ℕ) (π : Vec (d+1)) (j : ℕ) (x : Level (d+1)) : Vec d :=
+  fun i => ((counts x i.castSucc : ℝ) - (b : ℝ)^j * π i.castSucc) / (Real.sqrt b)^j
+
+def dual {d : ℕ} (b : ℕ) (M : Channel (d+1)) : Channel d :=
+  fun i j => Real.sqrt b * (M i.castSucc j.castSucc - M (Fin.last d) j.castSucc)
+
+def innovation {d : ℕ} (M : Channel (d+1)) (π : Vec (d+1)) : Channel d :=
+  fun i j => ∑ a, π a * ((if i = j then M a i.castSucc else 0) -
+    M a i.castSucc * M a j.castSucc)
+
+def form {d : ℕ} (W : Channel d) (v : Vec d) : ℝ :=
+  dotProduct v (W.mulVec v)
+
+def gramian {d : ℕ} (B W : Channel d) (r : ℕ) : Channel d :=
+  ∑ j ∈ Finset.range r, (B ^ j).transpose * W * B ^ j
+
+def energy {d : ℕ} (B W : Channel d) (r : ℕ) (v : Vec d) : ℝ :=
+  ∑ j ∈ Finset.range r, form W ((B ^ j).mulVec v)
+
+def spectralBound {d : ℕ} (B : Channel d) : Prop :=
+  ∀ z ∈ spectrum ℂ (B.map Complex.ofReal), ‖z‖ ≤ 1
+
+def observed {d : ℕ} (B W : Channel d) (H : ℕ) : Prop :=
+  (∀ v, 0 ≤ form W v) ∧ ∃ K : ℝ, 0 < K ∧ ∀ v, ‖v‖ ^ 2 ≤ K * energy B W H v
+
+def leverage {d : ℕ} (B W : Channel d) (H : ℕ) (K : ℝ) : Prop :=
+  ∀ r ≥ H, ∀ v, ((r : ℝ) + 1) * ‖(B ^ r).mulVec v‖ ^ 2 ≤ K * energy B W r v
+
+def transition {d : ℕ} (B W : Channel d) (r : ℕ) (f : Vec d → ℝ) (x : Vec d) : ℝ :=
+  if r = 0 then f x else
+  let V := gramian B W r
+  let m := (B ^ r).transpose.mulVec x
+  ∫ z : Vec d, f z * (Real.exp (-form V⁻¹ (z - m) / 2) /
+    Real.sqrt ((2 * Real.pi) ^ d * V.det))
+
+def quadraticError {d : ℕ} (L : ℝ) (f : Vec d → ℝ) : Prop :=
+  ∀ x, ∃ u : Vec d, ∀ w, |f (x+w) - f x - dotProduct u w| ≤ L * ‖w‖^2
+
+def residual {d : ℕ} (b : ℕ) (π : Vec (d+1)) (θ : ℝ) (j : ℕ) (xs : Level (d+1)) : ℝ :=
+  θ ^ j + ∑ i, |(counts xs i : ℝ) / (b : ℝ)^j - π i|
+
+def BlockEstimate {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
+    (θ C : ℝ) (decode : ℕ → Vec d → Counts (d+1)) : Prop :=
+  ∀ (j h : ℕ), H ≤ h → h ≤ 2*H → ∀ xs : Level (d+1), xs.length = b^j →
+  ∀ g : Vec d → ℝ, box g → ∀ L : ℝ, 0 ≤ L →
+  (quadraticError L g ∨
+    (L = 1 ∧ ∃ f, box f ∧ g = fun z => f (decode (j+h) z))) →
+  |forest b M h xs (fun ys => g (centered b π (j+h) ys)) -
+    transition (dual b M) (innovation M π) h g (centered b π j xs)| ≤
+    C * L * residual b π θ j xs
+
+def Centering {d : ℕ} (b : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
+    (θ C : ℝ) : Prop :=
+  ∀ j i, forest b M j [i] (residual b π θ j) ≤ C / ((j:ℝ)+1)^3
+
+def Decodes {d : ℕ} (b H : ℕ) (M : Channel (d+1)) (π : Vec (d+1))
+    (decode : ℕ → Vec d → Counts (d+1)) : Prop :=
+  (∀ n f, box f → Measurable (f ∘ decode n)) ∧
+  ∀ n ≥ H, ∀ i f, box f → law b M n i f =
+    forest b M n [i] (fun ys => f (decode n (centered b π n ys)))
+
+def GaussianRules {d : ℕ} (B W : Channel d) (H : ℕ) (C : ℝ) : Prop :=
+  (∀ r, H ≤ r → ∀ f, box f → Measurable f → box (transition B W r f)) ∧
+  (∀ h ≥ H, ∀ r ≥ H, ∀ f, box f → Measurable f →
+    transition B W h (transition B W r f) = transition B W (h+r) f) ∧
+  (∀ K : ℝ, 0 < K → leverage B W H K → ∀ r ≥ H, ∀ f, box f → Measurable f →
+    quadraticError (C * K / ((r:ℝ)+1)) (transition B W r f)) ∧
+  (∀ K : ℝ, 0 < K → leverage B W H K → ∀ r ≥ H, ∀ f, box f → Measurable f → ∀ x y,
+    |transition B W r f x - transition B W r f y| ≤
+       C * Real.sqrt K * ‖x - y‖ / Real.sqrt ((r:ℝ)+1))
+
+def PairProfile {d : ℕ} (B W : Channel d) (r : ℕ) (x y : Vec d) : ℝ :=
+  let t := Real.sqrt (form (gramian B W r)⁻¹ ((B ^ r).transpose.mulVec (x-y))) / 2
+  2 * (∫ z : ℝ in Set.Iic t, Real.exp (-(z^2)/2) / Real.sqrt (2 * Real.pi)) - 1
+
+def RoundedProfile {d : ℕ} (b H : ℕ) (B W : Channel d) (π : Vec (d+1))
+    (C : ℝ) (decode : ℕ → Vec d → Counts (d+1)) : Prop :=
+  ∀ n ≥ H, ∀ i j : Fin (d+1),
+  let x := centered b π 0 [i]
+  let y := centered b π 0 [j]
+  let discrepancy := fun f : Counts (d+1) → ℝ =>
+    |transition B W n (f ∘ decode n) x - transition B W n (f ∘ decode n) y|
+  (∀ f, box f → discrepancy f ≤ PairProfile B W n x y) ∧
+  ∃ f, box f ∧ PairProfile B W n x y ≤ discrepancy f + C / ((n:ℝ)+1)
+
+def erasure (p : ℝ) : Channel 2 :=
+  fun i j => if i = 0 then (if j = 0 then p else 1 - p) else (if j = 0 then 0 else 1)
+
 end CriticalCensus
+
+open CriticalCensus
+
+namespace CriticalCensusChallenge
+
+open scoped Classical
+
+theorem forest_const {q : ℕ} {M : Channel q} (hM : Stochastic M) (b n : ℕ) (xs : Level q) (c : ℝ) :
+    forest b M n xs (fun _ => c) = c := by
+  sorry
+
+theorem forest_split {q : ℕ} (b : ℕ) (M : Channel q) (n k : ℕ) (xs : Level q) (f : Level q → ℝ) :
+    forest b M (n+k) xs f = forest b M n xs (fun t => forest b M k t f) := by
+  sorry
+
+theorem forest_append {q : ℕ} {M : Channel q} (hM : Stochastic M) (b n : ℕ) (xs ys : Level q)
+    (f : Level q → ℝ) :
+    forest b M n (xs ++ ys) f =
+      forest b M n xs (fun u => forest b M n ys (fun v => f (u ++ v))) := by
+  sorry
+
+theorem law_box {q : ℕ} {M : Channel q} (hM : Stochastic M) (b n : ℕ) (i : Fin q) {f : Counts q → ℝ}
+    (hf : box f) : 0 ≤ law b M n i f ∧ law b M n i f ≤ 1 := by
+  sorry
+
+theorem survival_zero {q : ℕ} (b : ℕ) (M : Channel q) (R : Set (Fin q)) (i : Fin q) :
+    survival b M R 0 i = if i ∈ R then 0 else 1 := by
+  sorry
+
+theorem survival_step {q : ℕ} {b : ℕ} {M : Channel q} (hM : Stochastic M)
+    (R : Set (Fin q)) (n : ℕ) (i : Fin q) :
+    survival b M R (n+1) i =
+      1 - (1 - ∑ j, M i j * survival b M R n j)^b := by
+  sorry
+
+theorem survival_closed {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
+    (hM : Stochastic M) (hR : Closed M R) (n : ℕ) {i : Fin q} (hi : i ∈ R) :
+    survival b M R n i = 0 := by
+  sorry
+
+theorem extinction_criterion {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
+    (hb : 2 ≤ b) (hM : Stochastic M) (hR : Closed M R) :
+    Extinct b M R ↔ ¬ Expanding b M R := by
+  sorry
+
+theorem census_reduction {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
+    (hM : Stochastic M) (hne : R.Nonempty) (hR : Closed M R)
+    (hF : Forgets b M R) :
+    Forgets b M Set.univ ↔ Extinct b M R := by
+  sorry
+
+theorem census_criterion {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
+    (hb : 2 ≤ b) (hM : Stochastic M) (hne : R.Nonempty) (hR : Closed M R)
+    (hF : Forgets b M R) :
+    Forgets b M Set.univ ↔ ¬ Expanding b M R := by
+  sorry
+
+theorem critical_erasure {b : ℕ} (hb : 2 ≤ b) :
+    (b : ℝ) * ((1 / Real.sqrt b)^2) = 1 ∧
+    Stochastic (erasure (1 / Real.sqrt b)) ∧
+    ¬ Forgets b (erasure (1 / Real.sqrt b)) Set.univ := by
+  sorry
+
+theorem stride_control {d : ℕ} (hd : 0 < d) (B : Channel d) (hs : spectralBound B) :
+    ∃ D : ℝ, 0 < D ∧ ∀ s n : ℕ, d * s ≤ n → ∀ v : Vec d,
+      ‖(B ^ n).mulVec v‖ ^ 2 ≤
+        D * ∑ p ∈ Finset.range d, ‖(B ^ (n - (p+1)*s)).mulVec v‖ ^ 2 := by
+  sorry
+
+theorem energy_identity {d : ℕ} (B W : Channel d) (r : ℕ) (v : Vec d) :
+    energy B W r v = form (gramian B W r) v := by
+  sorry
+
+theorem control_energy {d : ℕ} (hd : 0 < d) (B W : Channel d) {H : ℕ}
+    (hH : 0 < H) (hs : spectralBound B) (ho : observed B W H) :
+    ∃ K : ℝ, 0 < K ∧ leverage B W H K := by
+  sorry
+
+theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
+    (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
+    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
+    (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
+    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i f, box f →
+      |law b M n i f - transition (dual b M) (innovation M π) n (f ∘ decode n)
+        (centered b π 0 [i])| ≤ D / ((n:ℝ)+1) := by
+  sorry
+
+theorem census_forgets {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
+    (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
+    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
+    (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
+    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    Forgets b M Set.univ := by
+  sorry
+
+theorem census_rate {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
+    (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
+    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
+    (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
+    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C) :
+    ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
+      distance b M n i j ≤ D / Real.sqrt ((n:ℝ)+1) := by
+  sorry
+
+theorem census_profile {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
+    (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
+    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
+    (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
+    (hC : Centering b M π θ C) (hG : GaussianRules (dual b M) (innovation M π) H C)
+    (hR : RoundedProfile b H (dual b M) (innovation M π) π C decode) :
+    ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
+      |distance b M n i j - PairProfile (dual b M) (innovation M π) n
+        (centered b π 0 [i]) (centered b π 0 [j])| ≤ D / ((n:ℝ)+1) := by
+  sorry
+
+end CriticalCensusChallenge
