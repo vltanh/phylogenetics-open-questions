@@ -45,6 +45,10 @@ public import EditRadius.Saving
 public import EditRadius.Outside
 public import EditRadius.OutsideCuts
 public import EditRadius.Erase
+public import EditRadius.Translated
+public import EditRadius.PeriodSpan
+public import EditRadius.Relocate
+public import EditRadius.Box
 
 @[expose] public noncomputable section
 

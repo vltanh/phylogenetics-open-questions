@@ -8,6 +8,7 @@ import all EditRadius.Arrangement
 import all EditRadius.Bisect
 import all EditRadius.Bookends
 import all EditRadius.Boundary
+import all EditRadius.Box
 import all EditRadius.Center
 import all EditRadius.Clean
 import all EditRadius.Clear
@@ -34,8 +35,10 @@ import all EditRadius.Model
 import all EditRadius.NodeWeights
 import all EditRadius.Outside
 import all EditRadius.OutsideCuts
+import all EditRadius.PeriodSpan
 import all EditRadius.Powers
 import all EditRadius.Quiet
+import all EditRadius.Relocate
 import all EditRadius.Repeat
 import all EditRadius.Reward
 import all EditRadius.Run
@@ -54,6 +57,7 @@ import all EditRadius.Span
 import all EditRadius.Strings
 import all EditRadius.Subscript
 import all EditRadius.Ties
+import all EditRadius.Translated
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/
 
