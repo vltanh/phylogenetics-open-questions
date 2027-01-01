@@ -158,4 +158,7 @@ def moment {q : ℕ} (b : ℕ) (M : Channel q) (a : Fin q) (z : ℝ)
     (n : ℕ) (i : Fin q) : ℝ :=
   forest b M n [i] (fun xs => (share b n a xs - z)^2)
 
+def Critical {d : ℕ} (B : Channel d) : Prop :=
+  ∃ z ∈ spectrum ℂ (B.map Complex.ofReal), ‖z‖ = 1
+
 end CriticalCensus

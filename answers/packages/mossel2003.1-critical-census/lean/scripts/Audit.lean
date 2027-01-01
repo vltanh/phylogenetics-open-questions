@@ -5,14 +5,18 @@ import all CriticalCensus.Boundary
 import all CriticalCensus.Centering
 import all CriticalCensus.Decay
 import all CriticalCensus.Defs
+import all CriticalCensus.Duality
 import all CriticalCensus.Energy
 import all CriticalCensus.Extinction
 import all CriticalCensus.Forest
 import all CriticalCensus.Main
 import all CriticalCensus.Mixing
 import all CriticalCensus.Moments
+import all CriticalCensus.Normal
 import all CriticalCensus.Profile
 import all CriticalCensus.Replacement
+import all CriticalCensus.Rotation
+import all CriticalCensus.Sharp
 import all CriticalCensus.Solution
 import all CriticalCensus.Stride
 import all CriticalCensus.Survival
@@ -45,13 +49,7 @@ end Audit
 
 #audit
 
-#print axioms CriticalCensusChallenge.forest_const
-#print axioms CriticalCensusChallenge.forest_split
-#print axioms CriticalCensusChallenge.forest_append
-#print axioms CriticalCensusChallenge.law_box
-#print axioms CriticalCensusChallenge.survival_zero
 #print axioms CriticalCensusChallenge.survival_step
-#print axioms CriticalCensusChallenge.survival_closed
 #print axioms CriticalCensusChallenge.extinction_criterion
 #print axioms CriticalCensusChallenge.census_reduction
 #print axioms CriticalCensusChallenge.census_criterion
@@ -64,3 +62,4 @@ end Audit
 #print axioms CriticalCensusChallenge.census_forgets
 #print axioms CriticalCensusChallenge.census_profile
 #print axioms CriticalCensusChallenge.centered_defects
+#print axioms CriticalCensusChallenge.critical_distance

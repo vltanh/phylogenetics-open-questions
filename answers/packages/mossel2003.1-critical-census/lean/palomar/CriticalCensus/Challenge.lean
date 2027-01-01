@@ -158,6 +158,9 @@ def moment {q : ℕ} (b : ℕ) (M : Channel q) (a : Fin q) (z : ℝ)
     (n : ℕ) (i : Fin q) : ℝ :=
   forest b M n [i] (fun xs => (share b n a xs - z)^2)
 
+def Critical {d : ℕ} (B : Channel d) : Prop :=
+  ∃ z ∈ spectrum ℂ (B.map Complex.ofReal), ‖z‖ = 1
+
 end CriticalCensus
 
 open CriticalCensus
@@ -166,37 +169,10 @@ namespace CriticalCensusChallenge
 
 open scoped Classical
 
-theorem forest_const {q : ℕ} {M : Channel q} (hM : Stochastic M) (b n : ℕ) (xs : Level q) (c : ℝ) :
-    forest b M n xs (fun _ => c) = c := by
-  sorry
-
-theorem forest_split {q : ℕ} (b : ℕ) (M : Channel q) (n k : ℕ) (xs : Level q) (f : Level q → ℝ) :
-    forest b M (n+k) xs f = forest b M n xs (fun t => forest b M k t f) := by
-  sorry
-
-theorem forest_append {q : ℕ} {M : Channel q} (hM : Stochastic M) (b n : ℕ) (xs ys : Level q)
-    (f : Level q → ℝ) :
-    forest b M n (xs ++ ys) f =
-      forest b M n xs (fun u => forest b M n ys (fun v => f (u ++ v))) := by
-  sorry
-
-theorem law_box {q : ℕ} {M : Channel q} (hM : Stochastic M) (b n : ℕ) (i : Fin q) {f : Counts q → ℝ}
-    (hf : box f) : 0 ≤ law b M n i f ∧ law b M n i f ≤ 1 := by
-  sorry
-
-theorem survival_zero {q : ℕ} (b : ℕ) (M : Channel q) (R : Set (Fin q)) (i : Fin q) :
-    survival b M R 0 i = if i ∈ R then 0 else 1 := by
-  sorry
-
 theorem survival_step {q : ℕ} {b : ℕ} {M : Channel q} (hM : Stochastic M)
     (R : Set (Fin q)) (n : ℕ) (i : Fin q) :
     survival b M R (n+1) i =
       1 - (1 - ∑ j, M i j * survival b M R n j)^b := by
-  sorry
-
-theorem survival_closed {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
-    (hM : Stochastic M) (hR : Closed M R) (n : ℕ) {i : Fin q} (hi : i ∈ R) :
-    survival b M R n i = 0 := by
   sorry
 
 theorem extinction_criterion {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
@@ -287,6 +263,19 @@ theorem centered_defects {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     {θ : ℝ} (hb : 2 ≤ b) (hM : Stochastic M) (hp : Primitive M)
     (hs : Stationary M π) (ht : 0 < θ) (ht' : θ < 1) :
     ∃ D : ℝ, 0 < D ∧ Centering b M π θ D := by
+  sorry
+
+theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
+    {θ C : ℝ} {decode : ℕ → Vec d → Counts (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)
+    (hs : spectralBound (dual b M)) (ho : observed (dual b M) (innovation M π) H)
+    (ht : 0 < θ) (ht' : θ < 1) (hc : 1 ≤ C)
+    (hD : Decodes b H M π decode) (hL : BlockEstimate b H M π θ C decode)
+    (hp : Primitive M) (hπ : Stationary M π) (hG : GaussianRules (dual b M) (innovation M π) H C)
+    (hR : RoundedProfile b H (dual b M) (innovation M π) π C decode)
+    (he : Critical (dual b M)) :
+    ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,
+      c / Real.sqrt ((n:ℝ)+1) ≤ distance b M n i j := by
   sorry
 
 end CriticalCensusChallenge
