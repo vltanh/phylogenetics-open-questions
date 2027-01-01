@@ -21,38 +21,45 @@ theorem reads_word {E I : Type} [Fintype E] {s : E → I → Bool}
     rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
   exact add_right_cancel ((hsplit t).symm.trans ((congrFun h i).trans (hsplit u)))
 
-private theorem swap_weight {E : Type} [Fintype E] (a : E → ℝ)
+private theorem swap_edge_weight {E : Type} [Fintype E] (a : E → ℝ) (p : ℝ)
     (z : E → Letter) (i : E) (t : Letter) :
-    massAt a z * change (a i) t =
-      massAt a (Function.update z i t) * change (a i) (z i) := by
+    massAt a z * change p t =
+      massAt (Function.update a i p) (Function.update z i t) * change (a i) (z i) := by
   have hrest :
-      (∏ j ∈ Finset.univ.erase i, change (a j) (Function.update z i t j)) =
+      (∏ j ∈ Finset.univ.erase i,
+        change (Function.update a i p j) (Function.update z i t j)) =
         ∏ j ∈ Finset.univ.erase i, change (a j) (z j) := by
     refine Finset.prod_congr rfl fun j hj ↦ ?_
-    rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
+    simp only [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
   unfold massAt
   rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ i),
     ← Finset.prod_erase_mul _ _ (Finset.mem_univ i), hrest, Function.update_self,
-    mul_right_comm]
+    Function.update_self, mul_right_comm]
+
+theorem change_edge {E : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
+    (i : E) (p : ℝ) (h : (E → Letter) → ℝ) :
+    (∑ z, massAt a z * ∑ t, change p t * h (Function.update z i t)) =
+      ∑ z, massAt (Function.update a i p) z * h z := by
+  let swap (u : (E → Letter) × Letter) :=
+    (Function.update u.1 i u.2, u.1 i)
+  have hinv : Function.Involutive swap := by
+    rintro ⟨z, t⟩
+    simp [swap]
+  calc
+    _ = ∑ z, ∑ t, massAt (Function.update a i p) z * change (a i) t * h z := by
+      simp only [Finset.mul_sum, ← mul_assoc]
+      rw [← Fintype.sum_prod_type', ← Fintype.sum_prod_type']
+      refine Fintype.sum_equiv (hinv.toPerm swap) _ _ ?_
+      rintro ⟨z, t⟩
+      exact congrArg (· * h (Function.update z i t)) (swap_edge_weight a p z i t)
+    _ = _ := by
+      simp only [← Finset.sum_mul, ← Finset.mul_sum, (change_valid (ha i)).1.2, mul_one]
 
 theorem resample {E : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     (i : E) (g : (E → Letter) → ℝ) :
     (∑ z, massAt a z * ∑ t, change (a i) t * g (Function.update z i t)) =
       ∑ z, massAt a z * g z := by
-  let swap (p : (E → Letter) × Letter) :=
-    (Function.update p.1 i p.2, p.1 i)
-  have hinv : Function.Involutive swap := by
-    rintro ⟨z, t⟩
-    simp [swap]
-  calc
-    _ = ∑ z, ∑ t, massAt a z * change (a i) t * g z := by
-      simp only [Finset.mul_sum, ← mul_assoc]
-      rw [← Fintype.sum_prod_type', ← Fintype.sum_prod_type']
-      refine Fintype.sum_equiv (hinv.toPerm swap) _ _ ?_
-      rintro ⟨z, t⟩
-      exact congrArg (· * g (Function.update z i t)) (swap_weight a z i t)
-    _ = _ := by
-      simp only [← Finset.sum_mul, ← Finset.mul_sum, (change_valid (ha i)).1.2, mul_one]
+  simpa using change_edge ha i (a i) g
 
 theorem edge_bound {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     {f : Report E X} (hf : reads f) (x : X) (i : E) :

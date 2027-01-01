@@ -10,7 +10,7 @@ TARGET = ROOT / "palomar/NNISPRGap/Challenge.lean"
 
 def definitions():
     source = (LIB / "Model.lean").read_text()
-    for module in ('Site', 'Fit', 'Sampling', 'Scale', 'Prune'):
+    for module in ('Site', 'Fit', 'Sampling', 'Scale', 'Prune', 'Observations'):
         text = (LIB / (module + ".lean")).read_text()
         source += "\n" + text.split("@[expose] public noncomputable section\n\n", 1)[1]
     return source + "\n"

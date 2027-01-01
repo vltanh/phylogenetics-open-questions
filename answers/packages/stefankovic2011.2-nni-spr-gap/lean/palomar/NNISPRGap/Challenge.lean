@@ -239,6 +239,38 @@ def projection {E X : Type} (f g : Report E X) (s : ℝ) (a b : E → ℝ) (x : 
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+open scoped Classical
+
+structure Classes (X R : Type) where
+  o : X
+  A : R → X → Prop
+  w : R → ℝ
+  range : ∀ i, w i ∈ Set.Icc (0:ℝ) (3/2)
+  excl : ∀ i, ¬ A i o
+  disj : ∀ x i j, A i x → A j x → i = j
+
+def other {X R : Type} (D : Classes X R) (x : X) : Prop :=
+  x ≠ D.o ∧ ∀ i, ¬ D.A i x
+
+def good {X R : Type} {n N : ℕ} (D : Classes X R) (q : Scale n) (d : Fin N → X) : Prop :=
+  (∀ i, |tally (D.A i) d - N*q.s*D.w i| ≤ N*q.s/10000) ∧
+    tally (other D) d ≤ N*q.s/(10000*n)
+
+def regular {E X R : Type} [Fintype E] (n : ℕ) (D : Classes X R) (f : Report E X) : Prop :=
+  reads f ∧ reachable n f ∧ isolated f D.o 0
+
+def gap {n : ℕ} (q : Scale n) (N : ℕ) : ℝ := N*q.s*q.L/8
+
+def shortFit {n : ℕ} {E : Type} [Fintype E] (q : Scale n) (a : E → ℝ) : Prop :=
+  legal a ∧ (∀ i, q.δ ≤ a i) ∧ total a ≤ q.H
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
@@ -429,6 +461,31 @@ theorem projection_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
     (hm : Fintype.card E ≤ 2*n) {f g : Report E X} {x : X} {a b : E → ℝ}
     (ha : legal a) (hb : legal b) (hB : total b ≤ q.H) (h : projection f g q.s a b x) :
     Real.exp (-1/(n:ℝ)) * site f a x ≤ site g b x := by
+  sorry
+
+theorem varied_count {X R : Type} [Fintype R] {n N : ℕ} {D : Classes X R}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) {d : Fin N → X} (hd : good D q d) :
+    tally (fun x => x ≠ D.o) d ≤ 4*(n:ℝ)*N*q.s := by
+  sorry
+
+theorem trial_peak {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Classes X R}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hm : Fintype.card E ≤ 2*n)
+    {d : Fin N → X} (hd : good D q d) {f : Report E X} (hf : regular n D f) :
+    Real.exp (-128 * (n:ℝ)^2 * gap q N) ≤ peak f d := by
+  sorry
+
+theorem optimizer_bound {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Classes X R}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hm : Fintype.card E ≤ 2*n) (hN : 0 < N)
+    {d : Fin N → X} (hd : good D q d) {f : Report E X} (hf : regular n D f)
+    {a : E → ℝ} (ha : legal a) (h : likelihood f d a = peak f d) (i : E) :
+    a i ≤ q.T := by
+  sorry
+
+theorem floored_peak {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Classes X R}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hm : Fintype.card E ≤ 2*n) (hN : 0 < N)
+    {d : Fin N → X} (hd : good D q d) {f : Report E X} (hf : regular n D f) :
+    ∃ a : E → ℝ, shortFit q a ∧ (∀ i, a i ≤ q.T) ∧
+      Real.exp (-4*(N:ℝ)*q.s) * peak f d ≤ likelihood f d a := by
   sorry
 
 end NNISPRGapChallenge

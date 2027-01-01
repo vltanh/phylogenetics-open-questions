@@ -196,4 +196,29 @@ theorem projection_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
     Real.exp (-1/(n:ℝ)) * site f a x ≤ site g b x := by
   exact @NNISPRGap.projection_site E X _ n q hm f g x a b ha hb hB h
 
+theorem varied_count {X R : Type} [Fintype R] {n N : ℕ} {D : Classes X R}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) {d : Fin N → X} (hd : good D q d) :
+    tally (fun x => x ≠ D.o) d ≤ 4*(n:ℝ)*N*q.s := by
+  exact @NNISPRGap.varied_count X R _ n N D q hr d hd
+
+theorem trial_peak {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Classes X R}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hm : Fintype.card E ≤ 2*n)
+    {d : Fin N → X} (hd : good D q d) {f : Report E X} (hf : regular n D f) :
+    Real.exp (-128 * (n:ℝ)^2 * gap q N) ≤ peak f d := by
+  exact @NNISPRGap.trial_peak E X R _ _ n N D q hr hm d hd f hf
+
+theorem optimizer_bound {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Classes X R}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hm : Fintype.card E ≤ 2*n) (hN : 0 < N)
+    {d : Fin N → X} (hd : good D q d) {f : Report E X} (hf : regular n D f)
+    {a : E → ℝ} (ha : legal a) (h : likelihood f d a = peak f d) (i : E) :
+    a i ≤ q.T := by
+  exact @NNISPRGap.optimizer_bound E X R _ _ n N D q hr hm hN d hd f hf a ha h i
+
+theorem floored_peak {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Classes X R}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hm : Fintype.card E ≤ 2*n) (hN : 0 < N)
+    {d : Fin N → X} (hd : good D q d) {f : Report E X} (hf : regular n D f) :
+    ∃ a : E → ℝ, shortFit q a ∧ (∀ i, a i ≤ q.T) ∧
+      Real.exp (-4*(N:ℝ)*q.s) * peak f d ≤ likelihood f d a := by
+  exact @NNISPRGap.floored_peak E X R _ _ n N D q hr hm hN d hd f hf
+
 end NNISPRGapChallenge

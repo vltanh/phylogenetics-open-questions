@@ -11,3 +11,4 @@ public import NNISPRGap.Parameters
 public import NNISPRGap.Stable
 public import NNISPRGap.Scored
 public import NNISPRGap.Regraft
+public import NNISPRGap.Optimizer

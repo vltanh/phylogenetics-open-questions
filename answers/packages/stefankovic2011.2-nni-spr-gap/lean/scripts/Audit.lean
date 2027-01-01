@@ -12,8 +12,11 @@ import all NNISPRGap.Drift
 import all NNISPRGap.Factors
 import all NNISPRGap.Fast
 import all NNISPRGap.Fit
+import all NNISPRGap.Frequencies
 import all NNISPRGap.Main
 import all NNISPRGap.Model
+import all NNISPRGap.Observations
+import all NNISPRGap.Optimizer
 import all NNISPRGap.Parameters
 import all NNISPRGap.Product
 import all NNISPRGap.Profile
@@ -31,6 +34,7 @@ import all NNISPRGap.Stable
 import all NNISPRGap.Support
 import all NNISPRGap.Suppress
 import all NNISPRGap.Trap
+import all NNISPRGap.Trial
 import all NNISPRGap.Volume
 import all NNISPRGap.Zero
 
@@ -91,3 +95,7 @@ end Audit
 #print axioms NNISPRGapChallenge.sum_increments
 #print axioms NNISPRGapChallenge.collapse_site
 #print axioms NNISPRGapChallenge.projection_site
+#print axioms NNISPRGapChallenge.varied_count
+#print axioms NNISPRGapChallenge.trial_peak
+#print axioms NNISPRGapChallenge.optimizer_bound
+#print axioms NNISPRGapChallenge.floored_peak
