@@ -10,7 +10,7 @@ For single columns a hidden multiplier with unknown probabilities can make diffe
 
 ## Formal statements
 
-[Definitions](lean/CasterGTR/Defs.lean) · [Species trees](lean/CasterGTR/Global.lean) · [Caterpillar sampler](lean/CasterGTR/SamplerBridge.lean) · [Single-site laws](lean/CasterGTR/Concrete.lean) · [Challenge](lean/palomar/CasterGTR/Challenge.lean) · [Solution](lean/palomar/CasterGTR/Solution.lean) · [Comparator](lean/palomar/CasterGTR/comparator.json) · [Metadata](lean/palomar/CasterGTR/formalization.yaml)
+[Definitions](lean/CasterGTR/Defs.lean) · [Species trees](lean/CasterGTR/Global.lean) · [Caterpillar sampler](lean/CasterGTR/SamplerBridge.lean) · [Single-site laws](lean/CasterGTR/Concrete.lean) · [Challenge](lean/palomar/CasterGTR/Challenge.lean) · [Solution](lean/palomar/CasterGTR/Solution.lean) · [Comparator](lean/palomar/CasterGTR/comparator.json) · [Metadata](lean/palomar/CasterGTR/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/29b786226e463350f5bdd1ec8aa5d6cc90795995)
 
 The [formal audit](docs/REPORT.md) explains the model and the scope of the proofs. The [proof guide](CLAIM_MAP.md) maps the claims to comparison targets and library lemmas. The [Lake manifest](lean/lake-manifest.json) pins the coalescent and phylogenetic libraries used in the proofs.
 
