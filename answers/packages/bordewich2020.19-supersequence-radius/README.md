@@ -1,23 +1,61 @@
-# Supersequences, centers and medians at bounded edit distance
+# Finding centers and medians of strings at small edit distance
 
-The [Dagstuhl working group](https://doi.org/10.4230/DagRep.9.10.134) asks about the maximum number of edits to any input. See the [catalogue question](../../../questions/bordewich2020.19.json), [paper](docs/paper.pdf), [TeX](docs/paper.tex) and [proof guide](docs/REPORT.md).
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
-* **Shortest Common Supersequence.** For input lengths from m to M and a target cap L at least M, the [search](checks/solver.py) branches at most L − m + 1 ways to depth L − M. The first insertion needed by a violated input suffices.
-* **Center String.** For unit-cost edits the [algorithm](checks/center.py) groups strings by local edit data relative to an anchor. A bounded sample preserves all radius-r centers. The remaining search interleaves alignments to a common word. The bound is fixed-parameter in r and can be large in practice.
-* **Median String.** A [reduction](checks/median.py) from Clique gives W[1]-hardness for the maximum distance of an optimum to an input. Every optimum in the construction has radius k + 1. Private filler letters make the inputs distinct. This uses a growing alphabet.
+Could each input string have come from a single word by at most $r$ insertions, deletions or substitutions? The deterministic center search takes $(r+2)^{O(r)}N^{O(1)}$ time for encoded input size $N$, even if the alphabet is part of the input. One may prescribe the answer length.
 
-## Checks
+If a trial shares the profile of a shortest script to a solution, a failed comparison reveals a short list of positions, segments or letters containing a correct choice. Within a periodic segment, a whole group of edits can move without increasing the cost on a row whose own edits are far from that group's original position.
 
-Run from the package directory with Python 3 and the pinned Lean toolchain.
+A length constraint gives the common supersequence and subsequence tests. A small sublist preserves the number of failed tests up to a cutoff for every proposed center. Minimizing the sum of distances gives a different alphabet dependence. With the maximum distance at an optimum as parameter, Median String is fixed-parameter tractable on fixed alphabets and W[1]-hard on growing alphabets.
+
+## Formal statements
+
+[Definitions](lean/EditRadius/Model.lean) · [Center](lean/EditRadius/Main.lean) · [Median](lean/EditRadius/Median.lean) · [Clique reduction](lean/EditRadius/Hardness.lean) · [Challenge](lean/palomar/EditRadius/Challenge.lean) · [Solution](lean/palomar/EditRadius/Solution.lean) · [Comparator](lean/palomar/EditRadius/comparator.json) · [Metadata](lean/palomar/EditRadius/formalization.yaml)
+
+Lean proves correctness and explicit bounds on the searches, including the comparison of moving groups, the sublist theorem and the median rounding argument. The [formal audit](docs/REPORT.md) distinguishes finite state bounds from the implementation and time analysis in the article.
+
+The [Lean archive](submission.zip) contains a standalone Lake project. The [source archive](palomar-source.zip) includes the article and checks. Both are deterministic.
+
+## Reproduction
+
+Use Python 3.11 or later. The checks use the standard library. The [center search](checks/center.py) and [insertion search](checks/solver.py) are tested against exhaustive oracles. The checks include long periodic and nonperiodic examples, [integer rounding and strict rows](checks/exact.py), [sublists and binary obstructions](checks/sample.py) and the [Clique encoding](checks/median.py). The rounding tests examine parts of the median algorithm on finite instances.
 
 ```sh
 python3 -B checks/verify.py
-python3 -B checks/full_edits.py
-cd lean
-lake build
-lake env lean scripts/Audit.lean
+python3 -B checks/exact.py
+python3 -B checks/sample.py
+python3 -B checks/insertions.py
+python3 -B checks/package.py --check
+sha256sum -c MANIFEST.sha256
 ```
 
-Lean proves the insertion search, the representative lemma, local cut calculations, alignment transport from cut certificates, bounded center search and the clique reduction including the exact optimum radius. The center sampling theorem assumes the availability of the cut certificates. Section 3 derives them and bounds the profile data on paper. The time bounds and the parameterized hardness of Clique are external to Lean.
+For an isolated comparison, run from this directory on Linux with elan and bubblewrap installed. The project pins the Lean toolchain and Mathlib. Limiting the thread count reduces memory use during kernel replay.
 
-The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness. The [comparison configuration](lean/palomar/InsertionRadius/comparator.json) and [statement map](lean/palomar/InsertionRadius/formalization.yaml) specify the targets.
+```sh
+sha256sum -c submission.zip.sha256
+mkdir -p "$HOME/.local/state/agent-scratch"
+work=$(mktemp -d -p "$HOME/.local/state/agent-scratch" EditRadius.XXXXXXXX)
+unzip -q submission.zip -d "$work"
+(
+  cd "$work"
+  export LEAN_NUM_THREADS=4
+  lake exe cache get
+  lake build
+  lake env lean scripts/Audit.lean
+  LEAN_NUM_THREADS=2 lake env lake comparator --config=palomar/EditRadius/comparator.json
+  LEAN_NUM_THREADS=1 lake env leanchecker --verbose EditRadius
+)
+LEAN_NUM_THREADS=2 python3 -B checks/replay.py "$work"
+```
+
+The replay script verifies the digest of Con-Ron. Supply `--con-ron PATH` if needed. It exports the Challenge and Solution separately and compares them with Lean, Nanoda and verified Con-Ron. The Challenge contains statement templates. The library and Solution do not import it.
+
+The PDF uses pdfTeX from TeX Live 2026. For a reproducible build in that environment, run the following commands.
+
+```sh
+cd docs
+export TZ=UTC SOURCE_DATE_EPOCH=1798817982 FORCE_SOURCE_DATE=1
+pdflatex -halt-on-error -no-shell-escape paper.tex
+pdflatex -halt-on-error -no-shell-escape paper.tex
+pdflatex -halt-on-error -no-shell-escape paper.tex
+```
