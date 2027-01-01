@@ -36,8 +36,7 @@ theorem census_rate {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     ∃ D : ℝ, 0 < D ∧ ∀ n ≥ H, ∀ i j,
       distance b M n i j ≤ D / Real.sqrt ((n:ℝ)+1) := by
   obtain ⟨D, hD₀, herr⟩ := census_gaussian hd hb hH hM hbound hpow ht ht' hc hD hL hπ
-  have hp : Primitive M := ⟨H, hH, hpow⟩
-  have hs := (reduced_spectrum hb hM hp hπ).1 hbound
+  have hs := (reduced_spectrum hb hM (fun i j => ⟨H, hpow i j⟩) hπ).1 hbound
   have ho := visible hd hb hM hπ hpow
   obtain ⟨J, hJ, hG⟩ := gaussian_rules hd hH (covariance_symm M π) ho
   obtain ⟨K, hK, hlev⟩ := control_energy hd _ _ hH hs ho

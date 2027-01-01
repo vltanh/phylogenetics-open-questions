@@ -6,7 +6,7 @@ public import CriticalCensus.Forest
 
 namespace CriticalCensus
 
-private theorem stationary_pow {q : ℕ} {M : Channel q} {π : Vec q} (hs : Stationary M π)
+theorem stationary_pow {q : ℕ} {M : Channel q} {π : Vec q} (hs : Stationary M π)
     (n : ℕ) (a : Fin q) : ∑ i, π i * (M ^ n) i a = π a := by
   have h : Matrix.vecMul π M = π := funext hs.2.2
   suffices Matrix.vecMul π (M ^ n) = π from congrFun this a

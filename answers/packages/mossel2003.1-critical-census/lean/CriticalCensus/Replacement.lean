@@ -86,7 +86,7 @@ theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
       |law b M n i (blur J₀ n f) - transition (dual b M) (innovation M π) n f
         (centered b π 0 [i])| ≤ D / ((n:ℝ)+1) := by
   have hp : Primitive M := ⟨H, hH, hpow⟩
-  have hs := (reduced_spectrum hb hM hp hπ).1 hbound
+  have hs := (reduced_spectrum hb hM (fun i j => ⟨H, hpow i j⟩) hπ).1 hbound
   have ho := visible hd hb hM hπ hpow
   obtain ⟨J, hJ, hG⟩ := gaussian_rules hd hH (covariance_symm M π) ho
   obtain ⟨K, hk, hK⟩ := control_energy hd _ _ hH hs ho

@@ -64,8 +64,7 @@ theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hcrit : AtBoundary b M) :
     ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,
       c / Real.sqrt ((n:ℝ)+1) ≤ distance b M n i j := by
-  have hp : Primitive M := ⟨H, hH, hpow⟩
-  have he := (reduced_spectrum hb hM hp hπ).2 hcrit
+  have he := (reduced_spectrum hb hM (fun i j => ⟨H, hpow i j⟩) hπ).2 hcrit
   have ho := visible hd hb hM hπ hpow
   let B := dual b M
   let W := innovation M π

@@ -6,6 +6,7 @@ import all CriticalCensus.Boundary
 import all CriticalCensus.Cancellation
 import all CriticalCensus.Centering
 import all CriticalCensus.Coercive
+import all CriticalCensus.Columns
 import all CriticalCensus.Composition
 import all CriticalCensus.Crossing
 import all CriticalCensus.Decay
@@ -17,6 +18,7 @@ import all CriticalCensus.Energy
 import all CriticalCensus.Expansion
 import all CriticalCensus.Extinction
 import all CriticalCensus.Forest
+import all CriticalCensus.Harmonic
 import all CriticalCensus.Homogeneous
 import all CriticalCensus.Lattice
 import all CriticalCensus.Main
@@ -28,6 +30,7 @@ import all CriticalCensus.Moments
 import all CriticalCensus.Noise
 import all CriticalCensus.Normal
 import all CriticalCensus.PairLaw
+import all CriticalCensus.Primitive
 import all CriticalCensus.Profile
 import all CriticalCensus.Projection
 import all CriticalCensus.Reach
@@ -42,6 +45,7 @@ import all CriticalCensus.Solution
 import all CriticalCensus.Span
 import all CriticalCensus.Spectrum
 import all CriticalCensus.Squares
+import all CriticalCensus.Stationary
 import all CriticalCensus.Stride
 import all CriticalCensus.Survival
 import all CriticalCensus.Tilt

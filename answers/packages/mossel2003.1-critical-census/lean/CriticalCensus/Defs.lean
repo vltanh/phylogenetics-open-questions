@@ -155,6 +155,9 @@ def PairProfile {d : ℕ} (B W : Channel d) (r : ℕ) (x y : Vec d) : ℝ :=
 def erasure (p : ℝ) : Channel 2 :=
   fun i j => if i = 0 then (if j = 0 then p else 1 - p) else (if j = 0 then 0 else 1)
 
+def IrreducibleChannel {q : ℕ} (M : Channel q) : Prop :=
+  ∀ i j, ∃ n : ℕ, 0 < (M^n) i j
+
 def Primitive {q : ℕ} (M : Channel q) : Prop :=
   ∃ L : ℕ, 0 < L ∧ ∀ i j, 0 < (M ^ L) i j
 

@@ -1,6 +1,6 @@
 module
 
-public import CriticalCensus.Mixing
+public import CriticalCensus.Harmonic
 
 @[expose] public noncomputable section
 
@@ -100,36 +100,10 @@ private theorem eq_of_project_mean {M : Channel (d+1)} {π : Vec (d+1)}
   exact sub_eq_zero.mp (hc.trans (funext fun _ => h))
 
 open Filter Topology in
-private theorem fixed_constant {M : Channel q} {π : Vec q}
-    (hM : Stochastic M) (hp : Primitive M) (hπ : Stationary M π)
-    {x : Fin q → ℂ} (hx : (M.map Complex.ofReal).mulVec x = x) :
-    x = fun _ => dotProduct (fun i => (π i : ℂ)) x := by
-  obtain ⟨A, α, _, hα, hα', hmix⟩ := mixing hM hp hπ
-  have hlimit (i j : Fin q) : Tendsto (fun n : ℕ => (M ^ n) i j) atTop (𝓝 (π j)) := by
-    apply tendsto_iff_norm_sub_tendsto_zero.mpr
-    simp only [Real.norm_eq_abs]
-    refine squeeze_zero (fun _ => abs_nonneg _) (fun n => hmix n i j) ?_
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hα.le hα').const_mul A
-  have hpowers (n : ℕ) : ((M ^ n).map Complex.ofReal).mulVec x = x := by
-    change ((M ^ n).map Complex.ofRealHom).mulVec x = x
-    rw [Matrix.map_pow]
-    induction n with
-    | zero => rw [pow_zero, Matrix.one_mulVec]
-    | succ n ih =>
-      rw [pow_succ', ← Matrix.mulVec_mulVec, ih]
-      exact hx
-  funext i
-  have ht : Tendsto (fun n : ℕ => ((M ^ n).map Complex.ofReal).mulVec x i)
-      atTop (𝓝 (dotProduct (fun j => (π j : ℂ)) x)) := by
-    simp only [Matrix.mulVec, Matrix.map_apply, dotProduct]
-    exact tendsto_finsetSum _ fun j _ => (hlimit i j).ofReal.mul_const (x j)
-  simp only [hpowers] at ht
-  exact tendsto_nhds_unique tendsto_const_nhds ht
-
 /-- A zero-mean lift of a reduced eigenvector is a nonconstant eigenvector
 of the original channel. -/
 private theorem lift_eigenvalue {b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    (hb : 0 < b) (hM : Stochastic M) (hp : Primitive M) (hπ : Stationary M π)
+    (hb : 0 < b) (hM : Stochastic M) (hp : IrreducibleChannel M) (hπ : Stationary M π)
     {w : ℂ} (hw : w ∈ spectrum ℂ ((dual b M).map Complex.ofReal)) :
     ∃ z ∈ spectrum ℂ (M.map Complex.ofReal), z ≠ 1 ∧ (Real.sqrt b : ℂ) * z = w := by
   obtain ⟨v, hv, hv0⟩ := (spectrum_iff_vector _ _).mp hw
@@ -172,7 +146,7 @@ private theorem norm_scale_sq (b : ℕ) (z : ℂ) :
     Real.sq_sqrt (Nat.cast_nonneg _)]
 
 theorem reduced_spectrum {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
-    (hb : 2 ≤ b) (hM : Stochastic M) (hp : Primitive M) (hπ : Stationary M π) :
+    (hb : 2 ≤ b) (hM : Stochastic M) (hp : IrreducibleChannel M) (hπ : Stationary M π) :
     (Below b M → spectralBound (dual b M)) ∧
     (AtBoundary b M → Critical (dual b M)) := by
   constructor
