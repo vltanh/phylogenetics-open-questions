@@ -13,6 +13,10 @@ public import EditRadius.Simple
 public import EditRadius.Independent
 public import EditRadius.Ties
 public import EditRadius.Signal
+public import EditRadius.Scripts
+public import EditRadius.Layer
+public import EditRadius.Sizes
+public import EditRadius.Length
 
 @[expose] public noncomputable section
 
@@ -178,5 +182,56 @@ theorem no_signal {A I : Type} [Fintype A] [Nonempty A] [Fintype I]
     (px : ∀ c, lev X (Z c) ≤ g c) (py : ∀ c, lev Y (Z c) ≤ g c) :
     ∀ i, lev (T i) X = lev (T i) Y := by
   exact @EditRadius.no_signal A I _ _ _ Z d g w law near T he X Y px py
+
+theorem legal_sound (W : Word) (i : ℕ) (A : Finset ℕ) (s : List Event)
+    (h : legal (i+W.length) A i s) :
+    Path s.length W (write i W s) ∧
+    (inside A W → inside A (write i W s)) := by
+  exact @EditRadius.legal_sound W i A s h
+
+theorem legal_complete (W X : Word) (i : ℕ) (A : Finset ℕ) (ha : inside A X) :
+    ∃ s, legal (i+W.length) A i s ∧ write i W s = X ∧ s.length = lev W X := by
+  exact @EditRadius.legal_complete W X i A ha
+
+theorem census_length (W : Word) (i : ℕ) (A : Finset ℕ) (s : List Event)
+    (h : legal (i+W.length) A i s) :
+    (write i W s).length + (s.filter Event.read).length =
+      W.length + (s.filter fun a => a.emit.isSome).length := by
+  exact @EditRadius.census_length W i A s h
+
+theorem layer_spec (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ)
+    (K : Finset Key) (xs : List (Shape r)) :
+    layer P r W A K 0 none xs ↔
+      ∃ s, legal W.length A 0 s ∧ profile P r W none s = xs ∧
+        K ⊆ traceKeys P 0 s := by
+  exact @EditRadius.layer_spec P r W A K xs
+
+theorem equal_output_length (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ)
+    (s t : List Event) (hs : legal W.length A 0 s) (ht : legal W.length A 0 t)
+    (hp : profile P r W none s = profile P r W none t) :
+    (write 0 W s).length = (write 0 W t).length := by
+  exact @EditRadius.equal_output_length P r W A s t hs ht hp
+
+theorem profile_count (r : ℕ) :
+    Fintype.card (Shape r) = 4*(radix r)^7 := by
+  exact @EditRadius.profile_count r
+
+theorem key_count (P : Grid) (j : ℕ) (s : List Event) :
+    (traceKeys P j s).card ≤ 3*s.length := by
+  exact @EditRadius.key_count P j s
+
+theorem query_count (P : Grid) (r : ℕ) (s : List Event) (hs : s.length ≤ 2*r) :
+    (query P r s).card ≤ querySize r := by
+  exact @EditRadius.query_count P r s hs
+
+theorem scs_cap (F : List Word) (L : ℕ) (h : ∀ v ∈ F, v.length ≤ L) :
+    (∃ y : Word, y.length ≤ L ∧ ∀ v ∈ F, v.Sublist y) ↔
+      ∃ y : Word, y.length = L ∧ ∀ v ∈ F, lev v y ≤ L-v.length := by
+  exact @EditRadius.scs_cap F L h
+
+theorem lcs_cap (F : List Word) (L : ℕ) (h : ∀ v ∈ F, L ≤ v.length) :
+    (∃ y : Word, L ≤ y.length ∧ ∀ v ∈ F, y.Sublist v) ↔
+      ∃ y : Word, y.length = L ∧ ∀ v ∈ F, lev v y ≤ v.length-L := by
+  exact @EditRadius.lcs_cap F L h
 
 end EditRadiusChallenge

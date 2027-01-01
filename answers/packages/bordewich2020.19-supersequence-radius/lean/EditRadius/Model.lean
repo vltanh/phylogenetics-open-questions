@@ -180,4 +180,97 @@ def activeRows {A I : Type} [Fintype A] [Fintype I] (Z : A → Word)
     (g w : A → ℕ) (T : I → Word) :=
   univ.filter fun i => bill w (fun e => lev (T i) (Z e)) < mass w * upperCost Z g (T i)
 
+/-! ### Scripts relative to a word -/
+
+structure Event where
+  pos : ℕ
+  read : Bool
+  emit : Option ℕ
+deriving DecidableEq
+
+def advance (a : Event) := a.pos + a.read.toNat
+
+def eventOK (L : ℕ) (A : Finset ℕ) (i : ℕ) (a : Event) :=
+  i ≤ a.pos ∧ advance a ≤ L ∧ (a.read = true ∨ a.emit ≠ none) ∧
+    ∀ c ∈ a.emit, c ∈ A
+
+def legal (L : ℕ) (A : Finset ℕ) : ℕ → List Event → Prop
+  | _, [] => True
+  | i, a::s => eventOK L A i a ∧ legal L A (advance a) s
+
+def write : ℕ → Word → List Event → Word
+  | _, w, [] => w
+  | i, w, a::s => w.take (a.pos-i) ++ a.emit.toList ++
+      write (advance a) (w.drop (advance a-i)) s
+
+def inside (A : Finset ℕ) (w : Word) := ∀ c ∈ w, c ∈ A
+
+def steps (L : ℕ) (A : Finset ℕ) : Finset Event :=
+  ((range (L+1) ×ˢ (univ ×ˢ (insert none (A.image some)) : Finset (Bool × Option ℕ)))).image
+    fun x => ⟨x.1,x.2.1,x.2.2⟩
+
+def D (r : ℕ) := 4*r+1
+def G (r : ℕ) := 20*D r
+def H (r : ℕ) := 100*(D r)^2
+
+structure Grid where
+  segment : ℕ → ℕ
+  first : ℕ → ℕ
+  last : ℕ → ℕ
+  period : ℕ → ℕ
+
+abbrev Key := ℕ × ℕ × ℕ
+
+def labelKeys (P : Grid) (j : ℕ) (a : Event) : Finset Key :=
+  insert (j,0,P.segment a.pos) (insert (j,1,a.pos)
+    (a.emit.toFinset.image fun c => (j,2,c)))
+
+def traceKeys (P : Grid) : ℕ → List Event → Finset Key
+  | _, [] => ∅
+  | j, a::s => labelKeys P j a ∪ traceKeys P (j+1) s
+
+def around (v d : ℕ) := (range (2*d+1)).image fun t => v+t-d
+
+def localView (P : Grid) (r : ℕ) (a : Event) : Finset Key :=
+  (range r).biUnion fun j =>
+    ((around (P.segment a.pos) (2*G r)).image fun i => (j,0,i)) ∪
+    ((around a.pos (4*H r)).image fun i => (j,1,i)) ∪
+    (a.emit.toFinset.image fun c => (j,2,c))
+
+def query (P : Grid) (r : ℕ) (t : List Event) :=
+  t.toFinset.biUnion (localView P r)
+
+def querySize (r : ℕ) := 2*r*r*(4*G r + 8*H r + 3)
+
+def radix (r : ℕ) := 6*H r + 4*G r + 2*D r + 3
+
+def cap (r n : ℕ) := (⟨min n (radix r - 1),by unfold radix; omega⟩ : Fin (radix r))
+
+def nearLetter (r : ℕ) (W : Word) (a : Event) :=
+  ((List.range (2*D r+1)).find? fun t =>
+    decide (D r ≤ a.pos+t ∧ W[a.pos+t-D r]? = a.emit ∧ a.emit ≠ none)).getD (2*D r+1)
+
+abbrev Shape (r : ℕ) := Bool × Bool × (Fin 7 → Fin (radix r))
+
+def shape (P : Grid) (r : ℕ) (W : Word) (prev : Option Event) (a : Event) : Shape r :=
+  let l := a.pos - P.first a.pos
+  let p := P.period a.pos
+  let field : Fin 7 → ℕ := ![l, P.last a.pos - a.pos, p, l%p, nearLetter r W a,
+    prev.elim 0 (fun b => P.segment a.pos - P.segment b.pos),
+    prev.elim 0 (fun b => a.pos - b.pos)]
+  (a.read,a.emit.isSome,fun i => cap r (field i))
+
+def profile (P : Grid) (r : ℕ) (W : Word) :
+    Option Event → List Event → List (Shape r)
+  | _, [] => []
+  | prev, a::s => shape P r W prev a :: profile P r W (some a) s
+
+def layer (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (K : Finset Key) :
+    ℕ → Option Event → List (Shape r) → Prop
+  | j, _, [] => ∀ z ∈ K, z.1 < j
+  | j, prev, x::xs => ∃ a ∈ steps W.length A,
+      eventOK W.length A (prev.elim 0 advance) a ∧ shape P r W prev a = x ∧
+      (∀ z ∈ K, z.1 = j → z ∈ labelKeys P j a) ∧
+      layer P r W A K (j+1) (some a) xs
+
 end EditRadius
