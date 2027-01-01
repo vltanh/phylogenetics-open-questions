@@ -113,6 +113,10 @@ public import EditRadius.Corpus
 public import EditRadius.HardRadius
 public import EditRadius.Hardness
 public import EditRadius.Caps
+public import EditRadius.Packing
+public import EditRadius.Prune
+public import EditRadius.Represent
+public import EditRadius.Types
 
 @[expose] public noncomputable section
 
@@ -523,5 +527,11 @@ theorem subsequence_search {I : Type} [Fintype I] (T : I → Word) (A : Finset �
     searches T (fun i => (T i).length - L) 0 r A (fun n => n = L) {i₀} ↔
       ∃ X : Word, inside A X ∧ L ≤ X.length ∧ ∀ i, X.Sublist (T i) := by
   exact @EditRadius.subsequence_search I _ T A i₀ L r ha ht lo hi
+
+theorem disjoint_reps {I K : Type} [DecidableEq K] (F : Finset I) (L : I → Finset K)
+    (b d : ℕ) (size : ∀ i ∈ F, (L i).card ≤ b) :
+    ∃ S ⊆ F, S.card ≤ (1+b*d)^b ∧ ∀ Q : Finset K, Q.card ≤ d →
+      (∃ i ∈ F, Disjoint (L i) Q) → ∃ j ∈ S, Disjoint (L j) Q := by
+  exact @EditRadius.disjoint_reps I K _ F L b d size
 
 end EditRadiusChallenge

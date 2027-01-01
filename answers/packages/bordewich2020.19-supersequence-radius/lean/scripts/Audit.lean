@@ -81,6 +81,7 @@ import all EditRadius.Order
 import all EditRadius.Origin
 import all EditRadius.Outside
 import all EditRadius.OutsideCuts
+import all EditRadius.Packing
 import all EditRadius.Paint
 import all EditRadius.PeriodSpan
 import all EditRadius.Piece
@@ -88,11 +89,13 @@ import all EditRadius.Pinning
 import all EditRadius.Placement
 import all EditRadius.Powers
 import all EditRadius.PrivateBlock
+import all EditRadius.Prune
 import all EditRadius.Quiet
 import all EditRadius.Realize
 import all EditRadius.Reduce
 import all EditRadius.Relocate
 import all EditRadius.Repeat
+import all EditRadius.Represent
 import all EditRadius.Reward
 import all EditRadius.Rolling
 import all EditRadius.RoundBox
@@ -120,6 +123,7 @@ import all EditRadius.Ties
 import all EditRadius.Tiling
 import all EditRadius.Transfer
 import all EditRadius.Translated
+import all EditRadius.Types
 import all EditRadius.Visibility
 import all EditRadius.WindowSymbol
 
@@ -220,3 +224,4 @@ end Audit
 #print axioms EditRadiusChallenge.clique_outliers
 #print axioms EditRadiusChallenge.supersequence_search
 #print axioms EditRadiusChallenge.subsequence_search
+#print axioms EditRadiusChallenge.disjoint_reps

@@ -974,4 +974,10 @@ theorem subsequence_search {I : Type} [Fintype I] (T : I → Word) (A : Finset �
       ∃ X : Word, inside A X ∧ L ≤ X.length ∧ ∀ i, X.Sublist (T i) := by
   sorry
 
+theorem disjoint_reps {I K : Type} [DecidableEq K] (F : Finset I) (L : I → Finset K)
+    (b d : ℕ) (size : ∀ i ∈ F, (L i).card ≤ b) :
+    ∃ S ⊆ F, S.card ≤ (1+b*d)^b ∧ ∀ Q : Finset K, Q.card ≤ d →
+      (∃ i ∈ F, Disjoint (L i) Q) → ∃ j ∈ S, Disjoint (L j) Q := by
+  sorry
+
 end EditRadiusChallenge
