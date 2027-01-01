@@ -3,6 +3,7 @@
 from collections import defaultdict
 from fractions import Fraction
 from itertools import product
+from math import lcm
 
 
 def row_basis(matrix):
@@ -75,12 +76,25 @@ def decode(counts, sites, letters):
     inverse_columns = tuple(zip(*(row[dimension:] for row in inverse_rows), strict=True))
     transfer = [[dot([row[j] for j in basis], column) for column in inverse_columns]
                 for row in gram]
+    # Clear denominators once per row. A single offending entry rejects a candidate.
+    integers = []
+    for row in transfer:
+        scale = lcm(*(x.denominator for x in row))
+        integers.append((scale, tuple(int(scale * x) for x in row)))
     bounds = (-1, letters - 1)
     candidates = []
     for values in product(bounds, repeat=dimension):
-        column = tuple(dot(row, values) for row in transfer)
-        if all(entry in bounds for entry in column):
-            candidates.append(column)
+        column = []
+        for scale, row in integers:
+            entry = dot(row, values)
+            if entry == -scale:
+                column.append(-1)
+            elif entry == scale * (letters - 1):
+                column.append(letters - 1)
+            else:
+                break
+        else:
+            candidates.append(tuple(column))
     if len(candidates) != sites * letters:
         raise ValueError("Unexpected number of centered indicator columns")
 
