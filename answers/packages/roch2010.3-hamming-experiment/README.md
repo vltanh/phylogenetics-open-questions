@@ -8,7 +8,7 @@ Pairwise counts determine a Gram matrix. With high probability the binary vector
 
 ## Formal statements
 
-[Model](lean/HammingPartitions/Model.lean) · [Trees](lean/HammingPartitions/TreeModel.lean) · [Challenge](lean/palomar/HammingPartitions/Challenge.lean) · [Solution](lean/palomar/HammingPartitions/Solution.lean) · [Comparator](lean/palomar/HammingPartitions/comparator.json) · [Metadata](lean/palomar/HammingPartitions/formalization.yaml)
+[Model](lean/HammingPartitions/Model.lean) · [Trees](lean/HammingPartitions/TreeModel.lean) · [Challenge](lean/palomar/HammingPartitions/Challenge.lean) · [Solution](lean/palomar/HammingPartitions/Solution.lean) · [Comparator](lean/palomar/HammingPartitions/comparator.json) · [Metadata](lean/palomar/HammingPartitions/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/0997ea2e4d7dfab20e28e192a4349fa6f078b17c)
 
 The principal comparison targets are `HammingPartitionsChallenge.tree_experiment` and `HammingPartitionsChallenge.internal_experiment`. They prove finite identification and risk bounds for edge paths. The proof follows the mathematical argument. For prescribed confidence the asymptotic game theorem uses the simulation of the larger tree as a hypothesis. Its graph construction and topology restriction, the decoder runtime, the star example and the use of the risk bound for optimal coefficients are paper arguments. The [formal audit](docs/REPORT.md) gives the detailed correspondence.
 
