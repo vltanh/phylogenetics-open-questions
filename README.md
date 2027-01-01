@@ -1,6 +1,6 @@
 # Absolute fast convergence of continuous phylogenetic likelihood
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00345v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00345v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Tandy Warnow asked whether maximum likelihood is absolute fast converging. On binary Jukes–Cantor trees, a polynomial number of sites suffices even though the search ranges over all positive real lengths. The polynomial can depend on the true branch bounds. The estimator needs neither bound.
 
