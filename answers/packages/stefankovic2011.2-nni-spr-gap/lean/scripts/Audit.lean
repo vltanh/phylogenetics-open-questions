@@ -1,13 +1,47 @@
-import NNISPRGap.Solution
+module
 
-open Lean Elab Command in
-run_cmd do
+public meta import Lean.Elab.Command
+import all NNISPRGap.Average
+import all NNISPRGap.Bath
+import all NNISPRGap.Core
+import all NNISPRGap.Drift
+import all NNISPRGap.Fast
+import all NNISPRGap.Main
+import all NNISPRGap.Model
+import all NNISPRGap.Solution
+import all NNISPRGap.Trap
+
+/-! Inspect every local declaration, including auxiliary and private declarations. -/
+
+open Lean Elab Command
+
+namespace Audit
+
+meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+meta def isLibraryModule (m : Name) : Bool :=
+  (`NNISPRGap).isPrefixOf m
+
+elab "#audit" : command => do
   let env ← getEnv
-  let prefixes := [`NNISPRGap, `NNISPRGapChallenge]
-  let permitted := [`Classical.choice, `propext, `Quot.sound]
-  for (name, _) in env.constants.toList do
-    if prefixes.any (·.isPrefixOf name) then
-      let axioms ← liftCoreM <| collectAxioms name
-      for axiomName in axioms do
-        unless permitted.contains axiomName do
-          throwError "{name} depends on {axiomName}"
+  let mut bad : Array Name := #[]
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if isLibraryModule m then
+      for c in d.constNames do
+        let axs ← liftCoreM <| collectAxioms c
+        if axs.any (!standardAxioms.contains ·) then bad := bad.push c
+  unless bad.isEmpty do
+    throwError m!"nonstandard axioms used by {bad}"
+  logInfo "Library and solution use only the standard axioms."
+
+end Audit
+
+#audit
+
+#print axioms NNISPRGapChallenge.five_leaf_trap
+#print axioms NNISPRGapChallenge.five_leaf_two_step_descent
+#print axioms NNISPRGapChallenge.slow
+#print axioms NNISPRGapChallenge.average_mixes
+#print axioms NNISPRGapChallenge.heat_chain
+#print axioms NNISPRGapChallenge.log_drift
+#print axioms NNISPRGapChallenge.fast

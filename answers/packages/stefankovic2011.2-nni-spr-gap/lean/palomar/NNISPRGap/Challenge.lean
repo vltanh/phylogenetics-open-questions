@@ -1,10 +1,91 @@
-import NNISPRGap.Defs
+module
 
-open scoped BigOperators
+public import Mathlib
 
-open Finset NNISPRGap
+@[expose] public noncomputable section
 
-noncomputable section
+namespace NNISPRGap
+
+open scoped Classical
+
+abbrev Leaf := Fin 5
+abbrev Cherry := Finset Leaf
+abbrev Core := Finset Cherry
+
+def validCore (T : Core) : Prop :=
+  T.card = 2 ∧ (∀ c ∈ T, c.card = 2) ∧
+    ∀ a ∈ T, ∀ b ∈ T, a ≠ b → Disjoint a b
+
+def trap : Core := {{0, 4}, {1, 2}}
+def mode : Core := {{0, 3}, {1, 4}}
+def bridge : Core := {{0, 2}, {1, 4}}
+
+def cherryWeight (c : Cherry) : ℕ :=
+  if c = {1, 2} then 1 else if c = {0, 4} then 2 else
+    if c = {1, 4} then 3 else if c = {0, 3} then 1 else 0
+
+def coreScore (T : Core) : ℕ := 14 - ∑ c ∈ T, cherryWeight c
+
+def coreNNI (T U : Core) : Prop := T ≠ U ∧ (T ∩ U).Nonempty
+
+def quartetSplit (T : Core) (i : Leaf) : Finset (Finset Cherry) :=
+  (T.filter fun c => i ∉ c).image
+    fun c => {c, (Finset.univ.erase i) \ c}
+
+def leafSPR (T U : Core) : Prop :=
+  T ≠ U ∧ ∃ i : Leaf, quartetSplit T i = quartetSplit U i
+
+abbrev Distribution (Ω : Type) := Ω → ℝ
+abbrev Kernel (Ω : Type) := Ω → Ω → ℝ
+
+def pmf {Ω : Type} [Fintype Ω] (w : Distribution Ω) : Prop :=
+  (∀ x, 0 ≤ w x) ∧ ∑ x, w x = 1
+
+def stochastic {Ω : Type} [Fintype Ω] (P : Kernel Ω) : Prop :=
+  ∀ x, pmf (P x)
+
+def stationary {Ω : Type} [Fintype Ω] (P : Kernel Ω) (π : Distribution Ω) : Prop :=
+  ∀ y, ∑ x, π x * P x y = π y
+
+def tv {Ω : Type} [Fintype Ω] (p q : Distribution Ω) : ℝ :=
+  (∑ x, |p x - q x|) / 2
+
+def advance {Ω : Type} [Fintype Ω] (P : Kernel Ω) (p : Distribution Ω) :
+    Distribution Ω :=
+  fun y => ∑ x, p x * P x y
+
+def run {Ω : Type} [Fintype Ω] [DecidableEq Ω] (P : Kernel Ω) (x : Ω) :
+    ℕ → Distribution Ω
+  | 0 => fun y => if x = y then 1 else 0
+  | t + 1 => advance P (run P x t)
+
+def normalized {Ω : Type} [Fintype Ω] (w : Distribution Ω) : Distribution Ω :=
+  fun x => w x / ∑ y, w y
+
+def potential {Ω : Type} (w : Distribution Ω) (z x : Ω) : ℝ :=
+  Real.log (w z) - Real.log (w x)
+
+def mass {Ω : Type} (w : Distribution Ω) (B : Finset Ω) (x : Ω) : ℝ := by
+  classical
+  exact if x ∈ B then w x / ∑ y ∈ B, w y else 0
+
+def blocks {Ω : Type} [Fintype Ω] (n : ℕ) (k : Finset Ω → ℝ) : Prop :=
+  (∀ B, 0 ≤ k B) ∧ (∀ x : Ω, ∑ B : Finset Ω, (if x ∈ B then k B else 0) = 1) ∧
+    ∀ B, 0 < k B → 1 / (4 * (n:ℝ)) ≤ k B ∧ B.card ≤ 2*n
+
+def heat {Ω : Type} [Fintype Ω] (w : Distribution Ω) (k : Finset Ω → ℝ) : Kernel Ω :=
+  fun x y => ∑ B : Finset Ω, if x ∈ B then k B * mass w B y else 0
+
+def improves {Ω : Type} (w : Distribution Ω) (z : Ω) (k : Finset Ω → ℝ) (g : ℝ) : Prop :=
+  ∀ x, x ≠ z → ∃ B, x ∈ B ∧ 0 < k B ∧ ∃ y ∈ B, Real.log (w x) + g ≤ Real.log (w y)
+
+def drift {Ω : Type} [Fintype Ω] [DecidableEq Ω] (P : Kernel Ω) (V : Ω → ℝ)
+    (z : Ω) (a h : ℝ) : Prop :=
+  ∀ x, ∑ y, P x y * V y ≤ V x + a - (if x = z then 0 else h)
+
+end NNISPRGap
+
+open NNISPRGap
 
 namespace NNISPRGapChallenge
 
@@ -21,81 +102,45 @@ theorem five_leaf_two_step_descent (T : Core) (h : validCore T) (hT : T ≠ mode
         coreScore mode < coreScore bridge ∧ coreScore bridge < coreScore T) := by
   sorry
 
-theorem strictly_repaired_split {T S : Type} [Fintype S]
-    (w : S → ℕ) (cut : T → S → ℕ) (x y : T) (s : S)
-    (hw : 0 < w s) (hmono : ∀ j, cut y j ≤ cut x j) (hstrict : cut y s < cut x s) :
-    weightedScore w cut y < weightedScore w cut x := by
+theorem slow {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ} {w : Distribution Ω}
+    {P : Kernel Ω} {u z : Ω} {B : Finset Ω} {g : ℝ}
+    (hw : ∀ x, 0 < w x) (hP : stochastic P) (hs : stationary P (normalized w))
+    (hu : u ∉ B) (hb : B.card ≤ 2*n)
+    (hl : ∀ y, y ≠ u → y ∉ B → P u y = 0)
+    (hn : ∀ y ∈ B, Real.log (w y) + g ≤ Real.log (w u))
+    (hz : Real.log (w u) + g ≤ Real.log (w z)) (t : ℕ) :
+    1 - (2 * (n:ℝ) * t + 1) * Real.exp (-g) ≤ tv (run P u t) (normalized w) := by
   sorry
 
-theorem expanded_scores_order {Ω : Type} (A : Ω → ℕ) (L : Ω → ℝ)
-    (base scale error : ℝ) (hscale : 0 < scale) (herror : 2 * error < scale)
-    (hL : ∀ x, |L x - (base - scale * (A x : ℝ))| ≤ error)
-    (x y : Ω) (hxy : A y < A x) :
-    L x < L y := by
+theorem average_mixes {Ω : Type} [Fintype Ω] [DecidableEq Ω]
+    {P : Kernel Ω} {π : Distribution Ω} {V : Ω → ℝ} {z : Ω} {a h L : ℝ}
+    (hP : stochastic P) (hπ : pmf π) (hs : stationary P π)
+    (hv : ∀ x, 0 ≤ V x ∧ V x ≤ L) (hh : 0 < h) (hd : drift P V z a h)
+    (t : ℕ) (ht : 0 < t) (hc : L + 2*a*t ≤ (t:ℝ)*h/8) (x : Ω) :
+    tv (run P x t) π ≤ 1/8 := by
   sorry
 
-theorem log_weight_order {Ω : Type} (L W : Ω → ℝ) (N ε γ : ℝ)
-    (hN : 0 < N) (hw : ∀ x, 0 < W x)
-    (ha : ∀ x, |Real.log (W x) / N - L x| ≤ ε)
-    (x y : Ω) (hgap : 2 * ε + γ ≤ L y - L x) :
-    W x / W y ≤ Real.exp (-(γ * N)) := by
+theorem heat_chain {Ω : Type} [Fintype Ω] {n : ℕ}
+    {w : Distribution Ω} {k : Finset Ω → ℝ}
+    (hw : ∀ x, 0 < w x) (hk : blocks n k) :
+    stochastic (heat w k) ∧ stationary (heat w k) (normalized w) := by
   sorry
 
-theorem stationary_local_escape_bound {Ω : Type} [Fintype Ω]
-    (P : Kernel Ω) (π : Distribution Ω) (hP : stochastic P)
-    (hπ : pmf π) (hs : stationary P π)
-    (x : Ω) (hx : 0 < π x) (B : Finset Ω) (hxB : x ∉ B) (ξ : ℝ)
-    (hlocal : ∀ y, y ≠ x → y ∉ B → P x y = 0)
-    (hsmall : ∀ y ∈ B, π y ≤ ξ * π x) :
-    1 - P x x ≤ (B.card : ℝ) * ξ := by
+theorem log_drift {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ}
+    {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
+    (hn : 0 < n) (hw : ∀ x, 0 < w x) (hk : blocks n k) (hg : 0 < g)
+    (hi : improves w z k g) :
+    (∀ x, 0 ≤ potential w z x) ∧
+      drift (heat w k) (potential w z) z (2*n) (g / (4*n)) := by
   sorry
 
-theorem singleton_trap_distance {Ω : Type} [Fintype Ω] [DecidableEq Ω]
-    (P : Kernel Ω) (π : Distribution Ω) (hP : stochastic P) (hπ : pmf π)
-    (x : Ω) (ε : ℝ) (hε : 1 - ε ≤ P x x)
-    (t : ℕ) :
-    1 - (t : ℝ) * ε - π x ≤ tv (run P x t) π := by
-  sorry
-
-theorem improving_block_draw {Ω : Type}
-    (w : Distribution Ω) (hw : ∀ x, 0 < w x) (C : Ω → ℕ)
-    (B : Finset Ω) (x y : Ω) (hy : y ∈ B) (_hbetter : C y < C x)
-    (ξ : ℝ) (hξpos : 0 ≤ ξ) (hξ : ∀ z ∈ B, C x ≤ C z → w z ≤ ξ * w y) :
-    (∑ z ∈ B, if C z < C x then blockMass w B z else 0) ≥
-      1 - (B.card : ℝ) * ξ := by
-  sorry
-
-theorem increasing_block_draw {Ω : Type}
-    (w : Distribution Ω) (hw : ∀ x, 0 < w x) (C : Ω → ℕ)
-    (B : Finset Ω) (x : Ω) (hx : x ∈ B)
-    (ξ : ℝ) (hξpos : 0 ≤ ξ) (hξ : ∀ z ∈ B, C x < C z → w z ≤ ξ * w x) :
-    (∑ z ∈ B, if C x < C z then blockMass w B z else 0) ≤
-      (B.card : ℝ) * ξ := by
-  sorry
-
-theorem one_step_integer_drift {Ω : Type} [Fintype Ω]
-    (P : Kernel Ω) (hP : stochastic P) (rank : Ω → ℕ)
-    (x : Ω) (L : ℕ) (hL : ∀ y, rank y ≤ L)
-    (p q : ℝ)
-    (hdown : p ≤ probabilitySet (P x) (fun y => rank y < rank x))
-    (hup : probabilitySet (P x) (fun y => rank x < rank y) ≤ q) :
-    (∑ y, P x y * (rank y : ℝ)) - rank x ≤ -p + q * (L : ℝ) := by
-  sorry
-
-theorem stopped_drift_tail {Ω : Type} [Fintype Ω] [DecidableEq Ω]
-    (P : Kernel Ω) (hP : stochastic P) (rank : Ω → ℕ)
-    (target x : Ω) (htarget : rank target = 0) (δ : ℝ) (hδ : 0 < δ)
-    (hdown : ∀ u, u ≠ target →
-      (∑ y, P u y * (rank y : ℝ)) ≤ (rank u : ℝ) - δ)
-    (t : ℕ) (ht : 0 < t) :
-    survive P target x t ≤ (rank x : ℝ) / ((t : ℝ) * δ) := by
-  sorry
-
-theorem hit_and_stay_total_variation {Ω : Type} [Fintype Ω] [DecidableEq Ω]
-    (P : Kernel Ω) (π : Distribution Ω) (hP : stochastic P) (hπ : pmf π)
-    (target start : Ω) (ε : ℝ) (hε : 1 - ε ≤ P target target) (t : ℕ) :
-    tv (run P start t) π ≤
-      survive P target start t + (t : ℝ) * ε + (1 - π target) := by
+theorem fast {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n D : ℕ}
+    {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
+    (hn : 0 < n) (hD : 0 < D) (hw : ∀ x, 0 < w x)
+    (hk : blocks n k) (hg : 256 * (n:ℝ)^2 ≤ g)
+    (hi : improves w z k g) (hr : ∀ x, potential w z x ≤ D * (n:ℝ)^2 * g) :
+    stochastic (heat w k) ∧ stationary (heat w k) (normalized w) ∧
+    ∀ x, tv (run (heat w k) x (64*D*n^3)) (normalized w) ≤ 1/8 := by
   sorry
 
 end NNISPRGapChallenge

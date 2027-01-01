@@ -1,0 +1,86 @@
+module
+
+public import Mathlib
+
+@[expose] public noncomputable section
+
+namespace NNISPRGap
+
+open scoped Classical
+
+abbrev Leaf := Fin 5
+abbrev Cherry := Finset Leaf
+abbrev Core := Finset Cherry
+
+def validCore (T : Core) : Prop :=
+  T.card = 2 ∧ (∀ c ∈ T, c.card = 2) ∧
+    ∀ a ∈ T, ∀ b ∈ T, a ≠ b → Disjoint a b
+
+def trap : Core := {{0, 4}, {1, 2}}
+def mode : Core := {{0, 3}, {1, 4}}
+def bridge : Core := {{0, 2}, {1, 4}}
+
+def cherryWeight (c : Cherry) : ℕ :=
+  if c = {1, 2} then 1 else if c = {0, 4} then 2 else
+    if c = {1, 4} then 3 else if c = {0, 3} then 1 else 0
+
+def coreScore (T : Core) : ℕ := 14 - ∑ c ∈ T, cherryWeight c
+
+def coreNNI (T U : Core) : Prop := T ≠ U ∧ (T ∩ U).Nonempty
+
+def quartetSplit (T : Core) (i : Leaf) : Finset (Finset Cherry) :=
+  (T.filter fun c => i ∉ c).image
+    fun c => {c, (Finset.univ.erase i) \ c}
+
+def leafSPR (T U : Core) : Prop :=
+  T ≠ U ∧ ∃ i : Leaf, quartetSplit T i = quartetSplit U i
+
+abbrev Distribution (Ω : Type) := Ω → ℝ
+abbrev Kernel (Ω : Type) := Ω → Ω → ℝ
+
+def pmf {Ω : Type} [Fintype Ω] (w : Distribution Ω) : Prop :=
+  (∀ x, 0 ≤ w x) ∧ ∑ x, w x = 1
+
+def stochastic {Ω : Type} [Fintype Ω] (P : Kernel Ω) : Prop :=
+  ∀ x, pmf (P x)
+
+def stationary {Ω : Type} [Fintype Ω] (P : Kernel Ω) (π : Distribution Ω) : Prop :=
+  ∀ y, ∑ x, π x * P x y = π y
+
+def tv {Ω : Type} [Fintype Ω] (p q : Distribution Ω) : ℝ :=
+  (∑ x, |p x - q x|) / 2
+
+def advance {Ω : Type} [Fintype Ω] (P : Kernel Ω) (p : Distribution Ω) :
+    Distribution Ω :=
+  fun y => ∑ x, p x * P x y
+
+def run {Ω : Type} [Fintype Ω] [DecidableEq Ω] (P : Kernel Ω) (x : Ω) :
+    ℕ → Distribution Ω
+  | 0 => fun y => if x = y then 1 else 0
+  | t + 1 => advance P (run P x t)
+
+def normalized {Ω : Type} [Fintype Ω] (w : Distribution Ω) : Distribution Ω :=
+  fun x => w x / ∑ y, w y
+
+def potential {Ω : Type} (w : Distribution Ω) (z x : Ω) : ℝ :=
+  Real.log (w z) - Real.log (w x)
+
+def mass {Ω : Type} (w : Distribution Ω) (B : Finset Ω) (x : Ω) : ℝ := by
+  classical
+  exact if x ∈ B then w x / ∑ y ∈ B, w y else 0
+
+def blocks {Ω : Type} [Fintype Ω] (n : ℕ) (k : Finset Ω → ℝ) : Prop :=
+  (∀ B, 0 ≤ k B) ∧ (∀ x : Ω, ∑ B : Finset Ω, (if x ∈ B then k B else 0) = 1) ∧
+    ∀ B, 0 < k B → 1 / (4 * (n:ℝ)) ≤ k B ∧ B.card ≤ 2*n
+
+def heat {Ω : Type} [Fintype Ω] (w : Distribution Ω) (k : Finset Ω → ℝ) : Kernel Ω :=
+  fun x y => ∑ B : Finset Ω, if x ∈ B then k B * mass w B y else 0
+
+def improves {Ω : Type} (w : Distribution Ω) (z : Ω) (k : Finset Ω → ℝ) (g : ℝ) : Prop :=
+  ∀ x, x ≠ z → ∃ B, x ∈ B ∧ 0 < k B ∧ ∃ y ∈ B, Real.log (w x) + g ≤ Real.log (w y)
+
+def drift {Ω : Type} [Fintype Ω] [DecidableEq Ω] (P : Kernel Ω) (V : Ω → ℝ)
+    (z : Ω) (a h : ℝ) : Prop :=
+  ∀ x, ∑ y, P x y * V y ≤ V x + a - (if x = z then 0 else h)
+
+end NNISPRGap
