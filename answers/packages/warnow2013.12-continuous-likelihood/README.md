@@ -8,7 +8,7 @@ Connecting the leaves on each side by short paths lets the proof protect individ
 
 ## Formal statements
 
-[Model](lean/ContinuousLikelihood/Model.lean) · [Rooted sides](lean/ContinuousLikelihood/Branches.lean) · [Challenge](lean/palomar/ContinuousLikelihood/Challenge.lean) · [Solution](lean/palomar/ContinuousLikelihood/Solution.lean) · [Comparator](lean/palomar/ContinuousLikelihood/comparator.json) · [Metadata](lean/palomar/ContinuousLikelihood/formalization.yaml)
+[Model](lean/ContinuousLikelihood/Model.lean) · [Rooted sides](lean/ContinuousLikelihood/Branches.lean) · [Challenge](lean/palomar/ContinuousLikelihood/Challenge.lean) · [Solution](lean/palomar/ContinuousLikelihood/Solution.lean) · [Comparator](lean/palomar/ContinuousLikelihood/comparator.json) · [Metadata](lean/palomar/ContinuousLikelihood/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/5a7903db8e1f9cd72af3bd45d2cdfe3f446d975f)
 
 The comparison targets include `ContinuousLikelihoodChallenge.continuous_recovery`, `protected_edges`, `fixed_size_fit` and `mixture_obstruction`. The library proves the split test, quartet separation, the rounding and likelihood estimates, and finite bounds for consensus and local alternatives. It takes the independent draw representation and pair factorizations of the tree laws as explicit input. The passage from Markov trees to these conditions, the specialization to branch bounds and the fixed-size limit argument are in the article.
 
