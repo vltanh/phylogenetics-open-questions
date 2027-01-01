@@ -16,7 +16,12 @@ theorem joint_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
     (hN : 100000000000*(n:ℝ)^2 ≤ (N:ℝ)*Real.exp (-L)) :
     failure G L (fun _ => uniformJC E) N ≤
       Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*n)) := by
-  sorry
+  obtain ⟨q,hq,hqL,ht⟩ := tiny_noise hn hL hs
+  subst L
+  have hab : abundant q N := by unfold abundant; rwa [hq]
+  have hcov (x : Ω) (d : Fin N → X) := uniform_covered q hq G.edges hab (G.F x) d
+  have hb := both_weights G q hq ht hab (μ := fun _ => uniformJC E) hcov
+  rwa [failureBound, hq] at hb
 
 
 end NNISPRGap

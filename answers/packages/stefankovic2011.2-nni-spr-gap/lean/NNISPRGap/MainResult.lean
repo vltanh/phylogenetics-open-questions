@@ -17,7 +17,13 @@ theorem fixed_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
     {μ : Ω → Measure (E → ℝ)} (hμ : ∀ x, prior (μ x)) :
     ∀ᶠ N : ℕ in Filter.atTop, failure G L μ N ≤
       Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*n)) := by
-  sorry
-
+  obtain ⟨q, hq, hqL, ht⟩ := tiny_noise hn hL hs
+  subst L
+  have hcov : ∀ᶠ N : ℕ in Filter.atTop, ∀ x (d : Fin N → X),
+      covered q (G.F x) d (integrated (G.F x) d (μ x)) :=
+    Filter.eventually_all.mpr fun x =>
+      (eventual_integral (X := X) q G.edges (hμ x)).mono fun _ h => h (G.F x)
+  filter_upwards [eventual_abundance q, hcov] with N hab hcovered
+  simpa only [failureBound, hq] using both_weights G q hq ht hab hcovered
 
 end NNISPRGap
