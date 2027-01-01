@@ -24,7 +24,14 @@ def envelope {d : ℕ} (c : ℝ) (t : Vec d) : ℝ :=
 
 theorem domain_bound {d : ℕ} {a : ℝ} (ha : 0 < a) {w : Vec d} (hw : inDomain a w) :
     ‖w‖ ≤ a := by
-  sorry
+  have hle : ‖a⁻¹ • w‖ ≤ 1 := by
+    apply (pi_norm_le_iff_of_nonneg zero_le_one).mpr
+    intro i
+    rw [Real.norm_eq_abs]
+    exact abs_le.mpr ⟨le_trans (by norm_num) (hw i).1,
+      le_trans (hw i).2.le (by norm_num)⟩
+  rw [norm_smul,Real.norm_of_nonneg (inv_nonneg.mpr ha.le), inv_mul_le_iff₀ ha, mul_one] at hle
+  exact hle
 
 theorem norm_rescale {d : ℕ} {s : ℝ} (hs : 0 < s) (t : Vec d) :
     ‖s⁻¹ • t‖ = ‖t‖ / s := by
