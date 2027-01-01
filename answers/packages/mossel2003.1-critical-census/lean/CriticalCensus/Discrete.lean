@@ -21,6 +21,17 @@ theorem inverse_discrete {d b H h j : ℕ} {F : Family d} {π : Vec (d+1)}
       let D := window d (scale b (j+h))
       Integrable (D.indicator w) ∧ (∫ t, D.indicator w t) =
         ((volume.real (shape L) * blend F (spread L b π) j h xs z : ℝ) : ℂ) := by
-  sorry
+  obtain ⟨P,hP⟩ := finite_representation hp hh xs
+  obtain ⟨u,hu,hz⟩ := nearby L hb π (j+h) z
+  have hmodes := support_grid hp hh hg hP
+  obtain ⟨hint,hprob⟩ := extract_probability (scale_pos hb (j+h)) hu hmodes
+  refine ⟨site b π (j+h) u,hz,?_⟩
+  intro w D
+  have he : w = fun t => P.cavg (fun y =>
+      mode L (scale b (j+h)) u (realPoint (projected y)) t) :=
+    funext (mode_product hp hm hh hh' hx hP hQ L u)
+  rw [he, integral_indicator (window_measurable _ _),
+    cell_probability hb hP hmodes hu hz]
+  exact ⟨hint.integrable_indicator (window_measurable _ _),hprob⟩
 
 end CriticalCensus
