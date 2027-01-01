@@ -27,10 +27,13 @@ import all EditRadius.Densities
 import all EditRadius.Discard
 import all EditRadius.Distance
 import all EditRadius.Echo
+import all EditRadius.Eligible
+import all EditRadius.EligibleCount
 import all EditRadius.Emission
 import all EditRadius.Erase
 import all EditRadius.Explore
 import all EditRadius.Extreme
+import all EditRadius.Far
 import all EditRadius.Feasible
 import all EditRadius.Float
 import all EditRadius.Floor
@@ -44,6 +47,7 @@ import all EditRadius.Main
 import all EditRadius.Matching
 import all EditRadius.MedianSearch
 import all EditRadius.Metric
+import all EditRadius.Minimum
 import all EditRadius.Model
 import all EditRadius.Motion
 import all EditRadius.MovingStage
@@ -165,3 +169,6 @@ end Audit
 #print axioms EditRadiusChallenge.center_nodes
 #print axioms EditRadiusChallenge.center_iff
 #print axioms EditRadiusChallenge.center_alphabet
+#print axioms EditRadiusChallenge.minimum_exists
+#print axioms EditRadiusChallenge.eligible_count
+#print axioms EditRadiusChallenge.median_segments

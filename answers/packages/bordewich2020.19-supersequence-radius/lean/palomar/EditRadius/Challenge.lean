@@ -400,6 +400,25 @@ def centerWork {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : �
   ∑ i ∈ C, ∑ xs ∈ codes (Shape r) r,
     (visits (advice T b t (partitionGrid (T i) r) r (T i) A xs) (3*r) ∅).card
 
+/-! ### Eligible segments for the minimum sum problem -/
+
+def minimumSum {I : Type} [Fintype I] (T : I → Word) (X : Word) :=
+  ∀ Y, ∑ i, lev (T i) X ≤ ∑ i, lev (T i) Y
+
+open scoped Classical in
+def shortTrace (W : Word) (A : Finset ℕ) (X : Word) :=
+  if h : ∃ s, optimumScript W X A s then h.choose else []
+
+def segmentReach (r : ℕ) := 4*G r*r+2*G r
+
+def bySegment (W : Word) (r : ℕ) (s : List Event) :=
+  s.toFinset.biUnion fun e => around (seg W r e.pos) (segmentReach r)
+
+def eligibleSegments {I : Type} [Fintype I] (W : Word) (r : ℕ) (z : I → List Event) :=
+  candidates univ (fun i => bySegment W r (z i)) 2
+
+def segmentBound (r : ℕ) := 2*(r*(2*segmentReach r+1))
+
 end EditRadius
 
 open EditRadius
@@ -714,6 +733,24 @@ theorem center_alphabet {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) 
     (alphabet : ∀ i, inside A (T i)) (ha : A.Nonempty) (C : Finset I) (hc : t < C.card) :
     searches T b t r A lengthOK C ↔
       ∃ X, inside A X ∧ lengthOK X.length ∧ (failed T b X).card ≤ t := by
+  sorry
+
+theorem minimum_exists {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ)
+    (ha : A.Nonempty) (insideT : ∀ i, inside A (T i)) :
+    ∃ X, inside A X ∧ minimumSum T X := by
+  sorry
+
+theorem eligible_count {I : Type} [Fintype I] [Nonempty I] (W : Word) (r : ℕ)
+    (z : I → List Event) (sz : ∀ i, (z i).length ≤ r) :
+    (eligibleSegments W r z).card ≤ segmentBound r := by
+  sorry
+
+theorem median_segments {I : Type} [Fintype I] [Nonempty I] {W X : Word} {T : I → Word}
+    {A : Finset ℕ} {r : ℕ} {s : List Event} {z : I → List Event}
+    (opt : minimumSum T X) (dist : ∀ i, lev (T i) X ≤ r)
+    (hs : optimumScript W X A s) (size : s.length ≤ r)
+    (hz : ∀ i, optimumScript W (T i) A (z i)) (sz : ∀ i, (z i).length ≤ 2*r) :
+    ∀ e ∈ s, seg W r e.pos ∈ eligibleSegments W r z := by
   sorry
 
 end EditRadiusChallenge

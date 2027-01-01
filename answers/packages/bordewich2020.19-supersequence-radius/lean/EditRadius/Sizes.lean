@@ -37,7 +37,7 @@ theorem key_count (P : Grid) (j : ℕ) (s : List Event) :
     rw [traceKeys, List.length_cons, Nat.mul_succ, Nat.add_comm _ 3]
     exact (card_union_le ..).trans (Nat.add_le_add (label_count ..) (ih _))
 
-private theorem around_count (v d : ℕ) : (around v d).card ≤ 2*d+1 := by
+theorem around_count (v d : ℕ) : (around v d).card ≤ 2*d+1 := by
   unfold around
   exact card_image_le.trans_eq (card_range _)
 

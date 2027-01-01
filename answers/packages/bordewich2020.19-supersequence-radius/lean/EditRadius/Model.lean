@@ -400,4 +400,23 @@ def centerWork {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : �
   ∑ i ∈ C, ∑ xs ∈ codes (Shape r) r,
     (visits (advice T b t (partitionGrid (T i) r) r (T i) A xs) (3*r) ∅).card
 
+/-! ### Eligible segments for the minimum sum problem -/
+
+def minimumSum {I : Type} [Fintype I] (T : I → Word) (X : Word) :=
+  ∀ Y, ∑ i, lev (T i) X ≤ ∑ i, lev (T i) Y
+
+open scoped Classical in
+def shortTrace (W : Word) (A : Finset ℕ) (X : Word) :=
+  if h : ∃ s, optimumScript W X A s then h.choose else []
+
+def segmentReach (r : ℕ) := 4*G r*r+2*G r
+
+def bySegment (W : Word) (r : ℕ) (s : List Event) :=
+  s.toFinset.biUnion fun e => around (seg W r e.pos) (segmentReach r)
+
+def eligibleSegments {I : Type} [Fintype I] (W : Word) (r : ℕ) (z : I → List Event) :=
+  candidates univ (fun i => bySegment W r (z i)) 2
+
+def segmentBound (r : ℕ) := 2*(r*(2*segmentReach r+1))
+
 end EditRadius

@@ -23,7 +23,7 @@ structure Visible (W : Word) (r : ℕ) (z : List Event) (d : Duo) : Prop where
 def sameMark (W : Word) (r : ℕ) (d : Duo) :=
   ∃ x y, shape (partitionGrid W r) r W x d.1 = shape (partitionGrid W r) r W y d.2
 
-private theorem near_mem {x v d : ℕ} (lo : x ≤ v+d) (hi : v ≤ x+d) : x ∈ around v d := by
+theorem near_mem {x v d : ℕ} (lo : x ≤ v+d) (hi : v ≤ x+d) : x ∈ around v d := by
   exact mem_image.mpr ⟨x+d-v, mem_range.mpr (by omega), by omega⟩
 
 /-- In `lem:visible`, the event tag selects the corresponding segment, coordinate,

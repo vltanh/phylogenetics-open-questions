@@ -76,6 +76,10 @@ public import EditRadius.Rolling
 public import EditRadius.Transfer
 public import EditRadius.CenterCost
 public import EditRadius.Main
+public import EditRadius.Minimum
+public import EditRadius.EligibleCount
+public import EditRadius.Far
+public import EditRadius.Eligible
 
 @[expose] public noncomputable section
 
@@ -392,5 +396,23 @@ theorem center_alphabet {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) 
     searches T b t r A lengthOK C ↔
       ∃ X, inside A X ∧ lengthOK X.length ∧ (failed T b X).card ≤ t := by
   exact @EditRadius.center_alphabet I _ T b t r A lengthOK bounds alphabet ha C hc
+
+theorem minimum_exists {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ)
+    (ha : A.Nonempty) (insideT : ∀ i, inside A (T i)) :
+    ∃ X, inside A X ∧ minimumSum T X := by
+  exact @EditRadius.minimum_exists I _ T A ha insideT
+
+theorem eligible_count {I : Type} [Fintype I] [Nonempty I] (W : Word) (r : ℕ)
+    (z : I → List Event) (sz : ∀ i, (z i).length ≤ r) :
+    (eligibleSegments W r z).card ≤ segmentBound r := by
+  exact @EditRadius.eligible_count I _ _ W r z sz
+
+theorem median_segments {I : Type} [Fintype I] [Nonempty I] {W X : Word} {T : I → Word}
+    {A : Finset ℕ} {r : ℕ} {s : List Event} {z : I → List Event}
+    (opt : minimumSum T X) (dist : ∀ i, lev (T i) X ≤ r)
+    (hs : optimumScript W X A s) (size : s.length ≤ r)
+    (hz : ∀ i, optimumScript W (T i) A (z i)) (sz : ∀ i, (z i).length ≤ 2*r) :
+    ∀ e ∈ s, seg W r e.pos ∈ eligibleSegments W r z := by
+  exact @EditRadius.median_segments I _ _ W X T A r s z opt dist hs size hz sz
 
 end EditRadiusChallenge
