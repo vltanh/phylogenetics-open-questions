@@ -117,6 +117,25 @@ def freshPaths (path : Paths n e) (u : Fin e → ℝ)
 
 end HammingPartitions
 
+namespace HammingPartitions
+
+open Classical
+
+variable {Θ X A : Type} [Fintype X] [Fintype A] {n k r : ℕ}
+
+def guarantee (G : Θ → X → A → ℝ) (s : ℝ) : Prop :=
+  ∃ d : (X → A) → ℝ, law d ∧
+    ∀ θ, s ≤ ∑ g, d g * ∑ x, G θ x (g x)
+
+def parallelGame (M : ℕ) (G : Θ → X → A → ℝ)
+    (θ : Fin M → Θ) (x : Fin M → X) (a : Fin M → A) : ℝ :=
+  ∏ i, G (θ i) (x i) (a i)
+
+def anchorChange (i : Fin n) (z : Word k r) (x : Alignment n k r) : Alignment n k r :=
+  fun j t => Equiv.swap (x i t) (z t) (x j t)
+
+end HammingPartitions
+
 open HammingPartitions
 
 namespace HammingPartitionsChallenge
@@ -203,6 +222,24 @@ theorem tree_experiment (n k r : ℕ) (hk : 1 ≤ k) (hr : 2 ≤ r) :
       law p ∧ mass p (fun x => ¬ identified x) ≤ errorBound m k r ((τ / r) ^ 2) ∧
       ∀ loss : Alignment n k r → ℝ, (∀ x, loss x ∈ Set.Icc (0 : ℝ) 1) →
         riskGap p K loss ≤ errorBound m k r ((τ / r) ^ 2) := by
+  sorry
+
+theorem hard_prior {Θ X A : Type} [Fintype X] [Fintype A] [Nonempty A]
+    (G : Θ → X → A → ℝ) (s : ℝ) (h : ¬ guarantee G s) :
+    ∃ S : Finset Θ, ∃ π : S → ℝ, law π ∧
+      ∀ g : X → A, (∑ θ : S, π θ * ∑ x, G θ x (g x)) < s := by
+  sorry
+
+theorem amplify {Θ X A : Type} [Fintype X] [Fintype A] [Nonempty A]
+    (G : Θ → X → A → ℝ) (hG : ∀ θ x a, 0 ≤ G θ x a)
+    (M : ℕ) (s b : ℝ) (hs : 0 ≤ s) (hb : s ^ M < b)
+    (hj : guarantee (parallelGame M G) b) : guarantee G s := by
+  sorry
+
+theorem anchor_simulation {n k r : ℕ} (p : Alignment n k r → ℝ)
+    (hp : orbitInvariant p) (i : Fin n) (z : Word k r) (y : Alignment n k r) :
+    mass p (fun x => anchorChange i z x = y) =
+      if y i = z then (r : ℝ) ^ k * p y else 0 := by
   sorry
 
 end HammingPartitionsChallenge

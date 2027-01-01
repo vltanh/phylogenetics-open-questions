@@ -1,6 +1,8 @@
 module
 
 public import HammingPartitions.Tree
+public import HammingPartitions.Product
+public import HammingPartitions.Anchor
 
 @[expose] public noncomputable section
 
@@ -91,5 +93,23 @@ theorem tree_experiment (n k r : ℕ) (hk : 1 ≤ k) (hr : 2 ≤ r) :
       ∀ loss : Alignment n k r → ℝ, (∀ x, loss x ∈ Set.Icc (0 : ℝ) 1) →
         riskGap p K loss ≤ errorBound m k r ((τ / r) ^ 2) := by
   exact HammingPartitions.tree_experiment n k r hk hr
+
+theorem hard_prior {Θ X A : Type} [Fintype X] [Fintype A] [Nonempty A]
+    (G : Θ → X → A → ℝ) (s : ℝ) (h : ¬ guarantee G s) :
+    ∃ S : Finset Θ, ∃ π : S → ℝ, law π ∧
+      ∀ g : X → A, (∑ θ : S, π θ * ∑ x, G θ x (g x)) < s := by
+  exact HammingPartitions.hard_prior G s h
+
+theorem amplify {Θ X A : Type} [Fintype X] [Fintype A] [Nonempty A]
+    (G : Θ → X → A → ℝ) (hG : ∀ θ x a, 0 ≤ G θ x a)
+    (M : ℕ) (s b : ℝ) (hs : 0 ≤ s) (hb : s ^ M < b)
+    (hj : guarantee (parallelGame M G) b) : guarantee G s := by
+  exact HammingPartitions.amplify G hG M s b hs hb hj
+
+theorem anchor_simulation {n k r : ℕ} (p : Alignment n k r → ℝ)
+    (hp : orbitInvariant p) (i : Fin n) (z : Word k r) (y : Alignment n k r) :
+    mass p (fun x => anchorChange i z x = y) =
+      if y i = z then (r : ℝ) ^ k * p y else 0 := by
+  exact HammingPartitions.anchor_simulation p hp i z y
 
 end HammingPartitionsChallenge
