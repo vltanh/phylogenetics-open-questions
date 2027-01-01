@@ -1,6 +1,6 @@
 # Four taxa identify the GTR model with gamma rates and invariant sites
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00464v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00464v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 A full quartet identifies the unrooted tree, branch lengths, stationary composition, normalized reversible generator, continuous gamma shape and invariant fraction. The result holds for every alphabet with at least three states. It allows repeated eigenvalues, stars and zero pendants when distances between distinct leaves are positive. The two site classes share a composition. In the equal-input subfamily the invariant class may have a different composition.
 
@@ -8,7 +8,7 @@ The key observations are moments at sums of path lengths. The required addition 
 
 ## Formal statements
 
-[Definitions](lean/ReversibleGamma/Defs.lean) · [Integrated moments](lean/ReversibleGamma/Moment.lean) · [Pair recovery](lean/ReversibleGamma/Pairs.lean) · [Challenge](lean/palomar/ReversibleGamma/Challenge.lean) · [Solution](lean/palomar/ReversibleGamma/Solution.lean) · [Comparator](lean/palomar/ReversibleGamma/comparator.json) · [Metadata](lean/palomar/ReversibleGamma/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/1a5f8b502f63f1e00d194a3913f371432c18455b)
+[Definitions](lean/ReversibleGamma/Defs.lean) · [Integrated moments](lean/ReversibleGamma/Moment.lean) · [Pair recovery](lean/ReversibleGamma/Pairs.lean) · [Challenge](lean/palomar/ReversibleGamma/Challenge.lean) · [Solution](lean/palomar/ReversibleGamma/Solution.lean) · [Comparator](lean/palomar/ReversibleGamma/comparator.json) · [Metadata](lean/palomar/ReversibleGamma/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/03c67d5464ebd964e8bde8102462066216a98e24)
 
 The equal-input proof starts at the site-pattern law. The general reversible proof is modular. The library proves spectral, geometric and analytic steps. The choice of an eigenbasis for a generator, projection of exceptional moments, assembly of cases and reconstruction of a tree from its distances are on paper. The [proof guide](CLAIM_MAP.md) identifies the exact inputs and conclusions.
 
