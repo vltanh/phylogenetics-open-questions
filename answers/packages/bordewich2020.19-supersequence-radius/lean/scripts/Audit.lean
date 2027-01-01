@@ -16,6 +16,7 @@ import all EditRadius.Clean
 import all EditRadius.Clear
 import all EditRadius.Clique
 import all EditRadius.Common
+import all EditRadius.Coupled
 import all EditRadius.Cuts
 import all EditRadius.Densities
 import all EditRadius.Discard
@@ -28,6 +29,7 @@ import all EditRadius.Extreme
 import all EditRadius.Feasible
 import all EditRadius.Float
 import all EditRadius.Floor
+import all EditRadius.Gaps
 import all EditRadius.Grant
 import all EditRadius.Independent
 import all EditRadius.Layer
@@ -42,6 +44,7 @@ import all EditRadius.Outside
 import all EditRadius.OutsideCuts
 import all EditRadius.Paint
 import all EditRadius.PeriodSpan
+import all EditRadius.Pinning
 import all EditRadius.Powers
 import all EditRadius.Quiet
 import all EditRadius.Relocate
@@ -65,6 +68,7 @@ import all EditRadius.Strings
 import all EditRadius.Subscript
 import all EditRadius.Ties
 import all EditRadius.Translated
+import all EditRadius.Visibility
 import all EditRadius.WindowSymbol
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/

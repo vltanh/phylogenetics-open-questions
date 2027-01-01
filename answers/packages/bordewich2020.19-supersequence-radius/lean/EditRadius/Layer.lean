@@ -21,12 +21,12 @@ private theorem event_mem_steps {L i : ℕ} {A : Finset ℕ} {a : Event}
     | none => exact mem_insert_self ..
     | some c => exact mem_insert_of_mem (mem_image.mpr ⟨c,h.2.2.2 _ (by simp [he]),rfl⟩)
 
-private theorem label_tag {P : Grid} {j : ℕ} {a : Event} {z : Key}
+theorem label_tag {P : Grid} {j : ℕ} {a : Event} {z : Key}
     (h : z ∈ labelKeys P j a) : z.1 = j := by
   rw [labelKeys,mem_insert,mem_insert,mem_image] at h
   rcases h with rfl|rfl|⟨_,_,rfl⟩ <;> rfl
 
-private theorem trace_tag {P : Grid} {j : ℕ} {s : List Event} {z : Key}
+theorem trace_tag {P : Grid} {j : ℕ} {s : List Event} {z : Key}
     (h : z ∈ traceKeys P j s) : j ≤ z.1 := by
   induction s generalizing j with
   | nil => simp [traceKeys] at h
@@ -35,7 +35,7 @@ private theorem trace_tag {P : Grid} {j : ℕ} {s : List Event} {z : Key}
     · exact (label_tag first).ge
     exact Nat.le_of_succ_le (ih tail)
 
-private theorem split_keys (P : Grid) (K : Finset Key) (j : ℕ) (a : Event) (s : List Event) :
+theorem split_keys (P : Grid) (K : Finset Key) (j : ℕ) (a : Event) (s : List Event) :
     (∀ z ∈ K, j ≤ z.1 → z ∈ traceKeys P j (a::s)) ↔
       (∀ z ∈ K, z.1 = j → z ∈ labelKeys P j a) ∧
       (∀ z ∈ K, j+1 ≤ z.1 → z ∈ traceKeys P (j+1) s) := by

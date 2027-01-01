@@ -57,6 +57,10 @@ public import EditRadius.Origin
 public import EditRadius.WindowSymbol
 public import EditRadius.Emission
 public import EditRadius.Paint
+public import EditRadius.Visibility
+public import EditRadius.Gaps
+public import EditRadius.Coupled
+public import EditRadius.Pinning
 
 @[expose] public noncomputable section
 
