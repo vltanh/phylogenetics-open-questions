@@ -1,6 +1,7 @@
 module
 
 public meta import Lean.Elab.Command
+import all NNISPRGap.Agreement
 import all NNISPRGap.Average
 import all NNISPRGap.Balance
 import all NNISPRGap.BasicEstimates
@@ -15,12 +16,14 @@ import all NNISPRGap.Factors
 import all NNISPRGap.Fast
 import all NNISPRGap.Fit
 import all NNISPRGap.Frequencies
+import all NNISPRGap.Generator
 import all NNISPRGap.LocalGain
 import all NNISPRGap.Main
 import all NNISPRGap.Model
 import all NNISPRGap.Observations
 import all NNISPRGap.Optimizer
 import all NNISPRGap.Parameters
+import all NNISPRGap.Population
 import all NNISPRGap.Product
 import all NNISPRGap.Profile
 import all NNISPRGap.Prune
@@ -30,9 +33,11 @@ import all NNISPRGap.Resample
 import all NNISPRGap.Sampling
 import all NNISPRGap.Scale
 import all NNISPRGap.Scored
+import all NNISPRGap.Signals
 import all NNISPRGap.Site
 import all NNISPRGap.Small
 import all NNISPRGap.Solution
+import all NNISPRGap.Source
 import all NNISPRGap.Stable
 import all NNISPRGap.Support
 import all NNISPRGap.Suppress
@@ -106,3 +111,8 @@ end Audit
 #print axioms NNISPRGapChallenge.charge_sum
 #print axioms NNISPRGapChallenge.charge_site
 #print axioms NNISPRGapChallenge.edit_profile
+#print axioms NNISPRGapChallenge.jump_error
+#print axioms NNISPRGapChallenge.tiny_noise
+#print axioms NNISPRGapChallenge.probability_error
+#print axioms NNISPRGapChallenge.component_signals
+#print axioms NNISPRGapChallenge.mixture_centered

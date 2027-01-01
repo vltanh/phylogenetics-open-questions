@@ -241,4 +241,31 @@ theorem edit_profile {E X R : Type} [Fintype E] [Fintype X] [Fintype R] {D : Cla
     Real.exp (2*gap q N) * peak f d ≤ peak g d := by
   exact @NNISPRGap.edit_profile E X R _ _ _ D n N q hm hr hN d hd f g hf hg he
 
+theorem jump_error {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) (3/4)) :
+    jump t ∈ Set.Icc (0:ℝ) (3/4) ∧ jump t ≤ t ∧ |jump t - t| ≤ 2*t^2 := by
+  exact @NNISPRGap.jump_error t ht
+
+theorem tiny_noise {n : ℕ} (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L)
+    (h : (n:ℝ) ≤ Real.exp (L/100000)) :
+    ∃ q : Scale n, q.s = Real.exp (-L) ∧ q.L = L ∧ 100000 * (n:ℝ) * q.H^2 ≤ q.s := by
+  exact @NNISPRGap.tiny_noise n hn L hL h
+
+theorem probability_error {E X : Type} [Fintype E] [Fintype X] {a : E → ℝ} (ha : legal a)
+    (f : Report E X) (A : X → Prop) (B : (E → Letter) → Prop)
+    (h : ∀ z, (flips z).card < 2 → (A (f z) ↔ B z)) :
+    |chance (site f a) A - chance (massAt a) B| ≤ total a ^ 2 := by
+  exact @NNISPRGap.probability_error E X _ _ a ha f A B h
+
+theorem component_signals {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R}
+    {n : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n) (S : Component E D) :
+    (∀ i, |chance (site S.f (edgeLaw S q.s)) (D.A i) - q.s * intensity S i| ≤ 3*q.H^2) ∧
+    chance (site S.f (edgeLaw S q.s)) (other D) ≤ q.H^2 := by
+  exact @NNISPRGap.component_signals E X R _ _ D n q hm S
+
+theorem mixture_centered {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R}
+    {n : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n) (ht : 100000*(n:ℝ)*q.H^2 ≤ q.s)
+    (S U : Component E D) (hw : ∀ i, D.w i = (intensity S i + intensity U i)/2) :
+    centered D q (mixture S U q.s) := by
+  exact @NNISPRGap.mixture_centered E X R _ _ D n q hm ht S U hw
+
 end NNISPRGapChallenge

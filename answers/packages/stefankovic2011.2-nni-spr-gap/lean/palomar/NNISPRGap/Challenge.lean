@@ -308,6 +308,42 @@ def edit {E X R : Type} [Fintype E] {n : ℕ} (D : Classes X R) (q : Scale n)
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+open scoped Classical
+
+def jump (t : ℝ) : ℝ := 3 * (1 - Real.exp (-4*t/3))/4
+
+structure Component (E : Type) [Fintype E] {X R : Type} (D : Classes X R) where
+  f : Report E X
+  coeff : E → ℝ
+  label : E → R
+  range : ∀ e, coeff e ∈ Set.Icc (1:ℝ) 3
+  distinct : Function.Injective label
+  constant : f 0 = D.o
+  single : ∀ z e, flips z = {e} → D.A (label e) (f z)
+
+def intensity {E X R : Type} [Fintype E] {D : Classes X R} (S : Component E D)
+    (i : R) : ℝ :=
+  if h : ∃ e, S.label e = i then S.coeff h.choose else 0
+
+def edgeLaw {E X R : Type} [Fintype E] {D : Classes X R} (S : Component E D)
+    (s : ℝ) (e : E) : ℝ := jump (s*S.coeff e)
+
+def mixture {E X R : Type} [Fintype E] {D : Classes X R} (S U : Component E D)
+    (s : ℝ) : Distribution X :=
+  fun x => (site S.f (edgeLaw S s) x + site U.f (edgeLaw U s) x)/2
+
+def centered {X R : Type} [Fintype X] {n : ℕ} (D : Classes X R) (q : Scale n)
+    (p : Distribution X) : Prop :=
+  pmf p ∧ (∀ i, |chance p (D.A i) - q.s*D.w i| ≤ q.s/20000) ∧
+    chance p (other D) ≤ q.s/(20000*n)
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
@@ -543,6 +579,33 @@ theorem edit_profile {E X R : Type} [Fintype E] [Fintype X] [Fintype R] {D : Cla
     (hN : 0 < N) {d : Fin N → X} (hd : good D q d)
     {f g : Report E X} (hf : regular n D f) (hg : regular n D g) (he : edit D q f g) :
     Real.exp (2*gap q N) * peak f d ≤ peak g d := by
+  sorry
+
+theorem jump_error {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) (3/4)) :
+    jump t ∈ Set.Icc (0:ℝ) (3/4) ∧ jump t ≤ t ∧ |jump t - t| ≤ 2*t^2 := by
+  sorry
+
+theorem tiny_noise {n : ℕ} (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L)
+    (h : (n:ℝ) ≤ Real.exp (L/100000)) :
+    ∃ q : Scale n, q.s = Real.exp (-L) ∧ q.L = L ∧ 100000 * (n:ℝ) * q.H^2 ≤ q.s := by
+  sorry
+
+theorem probability_error {E X : Type} [Fintype E] [Fintype X] {a : E → ℝ} (ha : legal a)
+    (f : Report E X) (A : X → Prop) (B : (E → Letter) → Prop)
+    (h : ∀ z, (flips z).card < 2 → (A (f z) ↔ B z)) :
+    |chance (site f a) A - chance (massAt a) B| ≤ total a ^ 2 := by
+  sorry
+
+theorem component_signals {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R}
+    {n : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n) (S : Component E D) :
+    (∀ i, |chance (site S.f (edgeLaw S q.s)) (D.A i) - q.s * intensity S i| ≤ 3*q.H^2) ∧
+    chance (site S.f (edgeLaw S q.s)) (other D) ≤ q.H^2 := by
+  sorry
+
+theorem mixture_centered {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R}
+    {n : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n) (ht : 100000*(n:ℝ)*q.H^2 ≤ q.s)
+    (S U : Component E D) (hw : ∀ i, D.w i = (intensity S i + intensity U i)/2) :
+    centered D q (mixture S U q.s) := by
   sorry
 
 end NNISPRGapChallenge

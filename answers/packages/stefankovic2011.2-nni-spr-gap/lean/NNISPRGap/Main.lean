@@ -7,5 +7,5 @@ public import NNISPRGap.Fast
 public import NNISPRGap.Volume
 public import NNISPRGap.Support
 public import NNISPRGap.Chernoff
-public import NNISPRGap.Parameters
 public import NNISPRGap.LocalGain
+public import NNISPRGap.Population
