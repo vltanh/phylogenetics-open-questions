@@ -121,6 +121,10 @@ public import EditRadius.Universal
 public import EditRadius.Family
 public import EditRadius.Rounds
 public import EditRadius.Subfamily
+public import EditRadius.Binary
+public import EditRadius.BitCost
+public import EditRadius.BitWindow
+public import EditRadius.Oppose
 
 @[expose] public noncomputable section
 

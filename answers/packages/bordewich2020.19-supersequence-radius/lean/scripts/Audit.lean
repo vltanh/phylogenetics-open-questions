@@ -10,7 +10,10 @@ import all EditRadius.Assemble
 import all EditRadius.Atoms
 import all EditRadius.Away
 import all EditRadius.Backward
+import all EditRadius.Binary
 import all EditRadius.Bisect
+import all EditRadius.BitCost
+import all EditRadius.BitWindow
 import all EditRadius.Blocks
 import all EditRadius.Bookends
 import all EditRadius.Boundary
@@ -78,6 +81,7 @@ import all EditRadius.Motion
 import all EditRadius.MovingStage
 import all EditRadius.NodeWeights
 import all EditRadius.Occurrence
+import all EditRadius.Oppose
 import all EditRadius.Order
 import all EditRadius.Origin
 import all EditRadius.Outside
