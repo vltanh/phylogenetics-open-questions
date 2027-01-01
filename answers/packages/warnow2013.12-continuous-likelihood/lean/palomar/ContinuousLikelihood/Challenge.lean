@@ -255,4 +255,23 @@ theorem edge_links {n r : ℕ} (p : Law (Pattern n r)) (v l u : ℝ)
     shortPairs p (v * l ^ (d + 1)) u A := by
   sorry
 
+theorem protected_edges {ι : Type} [Fintype ι] {n j r k : ℕ}
+    (p : Law (Pattern n r)) (d : ι → Draws j r → Pattern n r)
+    (T : ι → Sides n) (L : ι → Set (Law (Pattern n r))) (t₀ : ι)
+    (R : Sides n) (v l u U : ℝ) (h : ℕ) (hn : n < 2 ^ (h + 1))
+    (hp : ProbabilityLaw p) (hv : 0 < v) (hl : 0 < l) (hl1 : l ≤ 1)
+    (hu : 0 ≤ u) (hu1 : u < 1)
+    (hR : ∀ A ∈ R, internal A ∧ ∃ w z, Clade p v l A w ∧ Clade p v l Aᶜ z ∧
+      ∀ a ∈ A, ∀ b ∈ Aᶜ, mag p a b ≤ u * (w a * z b))
+    (hT : ∀ t, compatible (T t))
+    (hQ : ∀ t x, stochastic x → quartetLaw (T t) (output (d t) x))
+    (hfit : ∀ t, ∀ q ∈ L t, ∃ x, stochastic x ∧ q = output (d t) x)
+    (htrue : p ∈ L t₀) (hk : 0 < k)
+    (h1 : 1 ≤ U) (haU : Real.log (Fintype.card ι) ≤ U) (hd : (j : ℝ) * r ≤ U)
+    (hδ : 1 ≤ U * gap (v * l ^ (h + 1)) u ^ 2) (hkU : (32 * U ^ 2) ^ 2 ≤ k) :
+    let N := (budget (Fintype.card ι) j r k : ℝ)
+    let W := (j : ℝ) * r + Real.log (k * N)
+    independentMass p (failure L T t₀ R W k) ≤ 2 / k := by
+  sorry
+
 end ContinuousLikelihoodChallenge

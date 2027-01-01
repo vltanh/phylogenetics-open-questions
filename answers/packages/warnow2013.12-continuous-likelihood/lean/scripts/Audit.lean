@@ -16,6 +16,7 @@ import all ContinuousLikelihood.Likelihood
 import all ContinuousLikelihood.Main
 import all ContinuousLikelihood.Model
 import all ContinuousLikelihood.Polynomial
+import all ContinuousLikelihood.Protected
 import all ContinuousLikelihood.Quartet
 import all ContinuousLikelihood.Ratio
 import all ContinuousLikelihood.Recovery
@@ -61,3 +62,4 @@ end Audit
 #print axioms ContinuousLikelihoodChallenge.representative
 #print axioms ContinuousLikelihoodChallenge.clade_links
 #print axioms ContinuousLikelihoodChallenge.edge_links
+#print axioms ContinuousLikelihoodChallenge.protected_edges
