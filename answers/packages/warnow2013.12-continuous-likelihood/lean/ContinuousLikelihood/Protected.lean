@@ -7,7 +7,7 @@ public import ContinuousLikelihood.Polynomial
 
 namespace ContinuousLikelihood
 
-/-- The true subtree weights and the competitor factorizations suffice for split recovery. -/
+/-- The true subtree weights and the competitor factorizations suffice for split recovery.  Paper `ext:consensus`. -/
 theorem protected_edges {ι : Type} [Fintype ι] {n j r k : ℕ}
     (p : Law (Pattern n r)) (d : ι → Draws j r → Pattern n r)
     (T : ι → Sides n) (L : ι → Set (Law (Pattern n r))) (t₀ : ι)
@@ -25,6 +25,11 @@ theorem protected_edges {ι : Type} [Fintype ι] {n j r k : ℕ}
     let N := (budget (Fintype.card ι) j r k : ℝ)
     let W := (j : ℝ) * r + Real.log (k * N)
     independentMass p (failure L T t₀ R W k) ≤ 2 / k := by
-  sorry
+  have armsAtEdge : ∀ A ∈ R, internal A ∧ shortPairs p (v * l ^ (h + 1)) u A := by
+    intro A a
+    obtain ⟨hi, w, z, hleft, hright, across⟩ := hR A a
+    exact ⟨hi, edge_links p v l u A w z hleft hright hv hl hl1 hu h hn across⟩
+  exact polynomial_consensus p d T L t₀ R _ u U hp (by positivity) hu hu1
+    armsAtEdge hT hQ hfit htrue hk h1 haU hd hδ hkU
 
 end ContinuousLikelihood

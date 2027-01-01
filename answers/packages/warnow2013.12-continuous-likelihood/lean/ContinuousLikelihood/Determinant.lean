@@ -75,7 +75,7 @@ private theorem one_column_step {r : ℕ} (A B : Matrix (Fin r) (Fin r) ℝ)
     exact prod_le_one₀ (fun c _ => sum_nonneg fun i _ => abs_nonneg _) others
   simpa using mul_le_mul_of_nonneg_left prodBound (sum_nonneg fun i (_ : i ∈ univ) => abs_nonneg (A i j - B i j))
 
-/-- Telescoping column changes bounds determinant error by entrywise absolute error. -/
+/-- Telescoping column changes bounds determinant error by entrywise absolute error.  Paper `eq:perturb`. -/
 theorem probability_determinant_lipschitz (r : ℕ) (A B : Matrix (Fin r) (Fin r) ℝ)
     (hA : ProbabilityMatrix A) (hB : ProbabilityMatrix B) :
     |A.det - B.det| ≤ ∑ i, ∑ j, |A i j - B i j| := by

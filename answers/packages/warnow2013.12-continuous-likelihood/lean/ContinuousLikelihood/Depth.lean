@@ -12,7 +12,7 @@ private theorem clade_nonempty {n r : ℕ} {p : Law (Pattern n r)} {v l : ℝ}
   | leaf i _ _ => exact ⟨i, rfl⟩
   | join _ _ _ _ _ _ ih _ => exact ih.mono Set.subset_union_left
 
-/-- Choosing a smaller child at a fork gives a short path to a leaf. -/
+/-- Choosing a smaller child at a fork gives a short path to a leaf.  Paper `lem:arms`. -/
 theorem representative {n r : ℕ} (p : Law (Pattern n r)) (v l : ℝ)
     (A : Side n) (w : Fin n → ℝ) (hc : Clade p v l A w)
     (hv : 0 < v) (hl : 0 < l) (h1 : l ≤ 1) (d : ℕ) (hd : A.ncard < 2 ^ (d + 1)) :

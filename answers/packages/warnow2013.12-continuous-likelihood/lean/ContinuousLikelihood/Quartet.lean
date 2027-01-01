@@ -25,7 +25,7 @@ private theorem joint_probability {n r : ℕ} (p : Law (Pattern n r)) (hp : Prob
   · exact hp.1 x
   · exact le_rfl
 
-/-- Summing out the other leaves does not increase the entrywise error. -/
+/-- Summing out the other leaves does not increase the entrywise error.  Paper `eq:perturb`. -/
 theorem pair_perturbation {n r : ℕ} (p q : Law (Pattern n r))
     (hp : ProbabilityLaw p) (hq : ProbabilityLaw q) (a b : Fin n) :
     |mag p a b - mag q a b| ≤ 2 * tv p q := by
@@ -40,7 +40,7 @@ theorem pair_perturbation {n r : ℕ} (p q : Law (Pattern n r))
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun x _ => ?_)
   by_cases hx : x a = i ∧ x b = j <;> simp [hx]
 
-/-- A cross factorization gives equality of the determinant products even at singular matrices. -/
+/-- A cross factorization gives equality of the determinant products even at singular matrices.  Paper `eq:cross`. -/
 theorem cross_identity {n r : ℕ} (q : Law (Pattern n r)) (a b c d : Fin n)
     (hc : crosses q a b c d) :
     mag q a b * mag q c d = mag q a d * mag q c b := by
@@ -56,7 +56,7 @@ private theorem mag_comm {n r : ℕ} (p : Law (Pattern n r)) (a b : Fin n) :
   unfold mag
   rw [h, Matrix.det_transpose]
 
-/-- Dividing by the true arm factors separates the two products on a wrong quartet. -/
+/-- Dividing by the true arm factors separates the two products on a wrong quartet.  Paper `lem:gap`. -/
 theorem quartet_separation {n r : ℕ} (p q : Law (Pattern n r)) (s u : ℝ)
     (hp : ProbabilityLaw p) (hq : ProbabilityLaw q) (hs : 0 < s) (hu : 0 ≤ u) (hu1 : u < 1)
     (a b c d : Fin n) (ht : arms p s u a b c d)

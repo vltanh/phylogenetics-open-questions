@@ -9,7 +9,7 @@ open Finset
 
 namespace ContinuousLikelihood
 
-/-- Normalizing upward-rounded entries preserves a stochastic row and provides a common envelope. -/
+/-- Normalizing upward-rounded entries preserves a stochastic row and provides a common envelope.  Paper `lem:grid`. -/
 theorem rounded_row_dominates (r m : ℕ) (hm : 0 < m) (p : Law (Fin r))
     (hp : ProbabilityLaw p) :
     ProbabilityLaw (roundRow m p) ∧
@@ -43,7 +43,7 @@ theorem rounded_row_dominates (r m : ℕ) (hm : 0 < m) (p : Law (Fin r))
         have le := mul_le_mul_of_nonneg_left ratio (un i)
         convert le using 1 <;> ring
 
-/-- A factorwise envelope remains valid after summing over hidden assignments. -/
+/-- A factorwise envelope remains valid after summing over hidden assignments.  Paper `lem:grid`. -/
 theorem likelihood_factors_dominate {H : Type*} [Fintype H] {k : ℕ}
     (f g : H → Fin k → ℝ) (c : ℝ) (positive : ∀ h i, 0 ≤ f h i)
     (dom : ∀ h i, f h i ≤ c * g h i) :
@@ -60,7 +60,7 @@ private theorem affinity_as_inner {Ω : Type*} [Fintype Ω] (p q : Law Ω)
   unfold affinity
   exact sum_congr rfl fun x _ => Real.sqrt_mul (hp.1 x) _
 
-/-- Total variation controls the finite Bhattacharyya affinity. -/
+/-- Total variation controls the finite Bhattacharyya affinity.  Paper `prop:tail`. -/
 theorem affinity_deficit {Ω : Type*} [Fintype Ω] (p q : Law Ω)
     (hp : ProbabilityLaw p) (hq : ProbabilityLaw q) :
     affinity p q ≤ 1 + (-tv p q ^ 2 / 2) := by
@@ -93,7 +93,7 @@ theorem affinity_deficit {Ω : Type*} [Fintype Ω] (p q : Law Ω)
     affinity p q = s := rfl
     _ ≤ 1 + (-tv p q ^ 2 / 2) := by nlinarith [sq_nonneg (1 - s)]
 
-/-- The exponential affinity bound for independent repetitions. -/
+/-- The exponential affinity bound for independent repetitions.  Paper `prop:tail`. -/
 theorem affinity_upper_bound {Ω : Type*} [Fintype Ω] (p q : Law Ω)
     (hp : ProbabilityLaw p) (hq : ProbabilityLaw q) :
     affinity p q ≤ Real.exp (-tv p q ^ 2 / 2) := by

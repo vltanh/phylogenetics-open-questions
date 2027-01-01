@@ -8,7 +8,7 @@ public import ContinuousLikelihood.Change
 
 namespace ContinuousLikelihood
 
-/-- Bounded log-likelihood slack cannot protect the smaller model under local separation. -/
+/-- Bounded log-likelihood slack cannot protect the smaller model under local separation.  Paper `lem:local`. -/
 theorem local_alternative {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
     (p q : Law Ω) (M : Set (Law Ω)) (C W : ℝ) (hk : 0 < k)
     (hp : ∀ y, 0 < p y) (hq : ProbabilityLaw q) (hpos : ∀ y, 0 < q y)
@@ -50,5 +50,42 @@ theorem local_alternative {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
   exact Finset.sum_le_sum_of_subset_of_nonneg
     (Finset.monotone_filter_right _ (fun _ _ hx => inside hx))
     (fun _ _ _ => Finset.prod_nonneg fun _ _ => (hp _).le)
+
+/-- A reset mixture beats an entire separated collection of fits with
+a probability controlled by the squared reset parameter. Paper `ext:exact`. -/
+theorem mixture_obstruction {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
+    (p v : Law Ω) (M : Set (Law Ω)) (z a W : ℝ) (hk : 0 < k)
+    (hp : ProbabilityLaw p) (hv : ProbabilityLaw v) (hpos : ∀ y, 0 < p y)
+    (hz : 0 ≤ z) (hz' : z < 1) (ha : 0 ≤ a)
+    (hsize : 8 * (Fintype.card Ω : ℝ) + 2 * W + 2 ≤ k * (a * z) ^ 2)
+    (hm : ∀ r ∈ M, ProbabilityLaw r ∧
+      a * z ≤ tv (fun y => (1 - z) * p y + z * v y) r) :
+    Real.exp (-(k * z ^ 2 * ∑ y, (v y - p y) ^ 2 / p y)) / 4 ≤
+      independentMass (k := k) p {x | Real.exp W * score M x <
+        likelihood (fun y => (1 - z) * p y + z * v y) x} := by
+  let q : Law Ω := fun y => (1 - z) * p y + z * v y
+  have pos (y : Ω) : 0 < q y :=
+    add_pos_of_pos_of_nonneg (mul_pos (sub_pos.mpr hz') (hpos y))
+      (mul_nonneg hz (hv.1 y))
+  have hq : ProbabilityLaw q := by
+    refine ⟨fun y => (pos y).le, ?_⟩
+    simp only [q, Finset.sum_add_distrib, ← Finset.mul_sum, hp.2, hv.2]
+    ring
+  apply local_alternative p q M _ W hk hpos hq pos
+  · have eq (y : Ω) : q y ^ 2 / p y = p y + 2 * z * (v y - p y) +
+        z ^ 2 * ((v y - p y) ^ 2 / p y) := by
+      dsimp [q]
+      have hn := (hpos y).ne'
+      field_simp
+      ring
+    simp_rw [eq, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib, hv.2, hp.2]
+    have hn : (k : ℝ) ≠ 0 := by positivity
+    apply le_of_eq
+    field_simp
+    ring
+  · intro r hr
+    have sep := (hm r hr).2
+    exact ⟨(hm r hr).1, hsize.trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (mul_nonneg ha hz) sep 2) (Nat.cast_nonneg _))⟩
 
 end ContinuousLikelihood

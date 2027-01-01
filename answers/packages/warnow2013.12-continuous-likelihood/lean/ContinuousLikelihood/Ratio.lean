@@ -56,7 +56,7 @@ private theorem ratio_sum {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ} (q
     _ ≤ _ := by
       linarith only [mul_le_mul_of_nonneg_left (affinity_deficit q z hq hz) hk'.le]
 
-/-- A single residual bound controls every likelihood far from the reference law. -/
+/-- A single residual bound controls every likelihood far from the reference law.  Paper `lem:local`. -/
 theorem residual_ratio {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ} (q z : Law Ω)
     (hq : ProbabilityLaw q) (hz : ProbabilityLaw z) (hpos : ∀ y, 0 < q y)
     (hk : 0 < k) (x : Fin k → Ω) :

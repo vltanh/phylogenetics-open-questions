@@ -105,7 +105,7 @@ private theorem rescale_threshold {Ω : Type*} {k : ℕ}
       mul_le_mul_of_nonneg_left bound (Real.exp_pos _).le
     _ = _ := by rw [← mul_assoc, ← Real.exp_add, mul_add]
 
-/-- A finite envelope controls the supremum even when no optimizer exists. -/
+/-- A finite envelope controls the supremum even when no optimizer exists.  Paper `prop:tail`. -/
 theorem continuous_likelihood_supremum_union_bound {Ω : Type*} [Fintype Ω] {k : ℕ}
     (p : Law Ω) (wrong : Set (Law Ω)) (grid : Finset (Law Ω))
     (δ b c : ℝ) (hp : ProbabilityLaw p) (hδ : 0 ≤ δ)

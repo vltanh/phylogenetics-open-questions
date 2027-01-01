@@ -218,6 +218,18 @@ theorem local_alternative {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
       {x | Real.exp W * score M x < likelihood q x} := by
   sorry
 
+theorem mixture_obstruction {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
+    (p v : Law Ω) (M : Set (Law Ω)) (z a W : ℝ) (hk : 0 < k)
+    (hp : ProbabilityLaw p) (hv : ProbabilityLaw v) (hpos : ∀ y, 0 < p y)
+    (hz : 0 ≤ z) (hz' : z < 1) (ha : 0 ≤ a)
+    (hsize : 8 * (Fintype.card Ω : ℝ) + 2 * W + 2 ≤ k * (a * z) ^ 2)
+    (hm : ∀ r ∈ M, ProbabilityLaw r ∧
+      a * z ≤ tv (fun y => (1 - z) * p y + z * v y) r) :
+    Real.exp (-(k * z ^ 2 * ∑ y, (v y - p y) ^ 2 / p y)) / 4 ≤
+      independentMass (k := k) p {x | Real.exp W * score M x <
+        likelihood (fun y => (1 - z) * p y + z * v y) x} := by
+  sorry
+
 theorem polynomial_consensus {ι : Type} [Fintype ι] {n j r k : ℕ}
     (p : Law (Pattern n r)) (d : ι → Draws j r → Pattern n r)
     (T : ι → Sides n) (L : ι → Set (Law (Pattern n r))) (t₀ : ι)
@@ -272,6 +284,14 @@ theorem protected_edges {ι : Type} [Fintype ι] {n j r k : ℕ}
     let N := (budget (Fintype.card ι) j r k : ℝ)
     let W := (j : ℝ) * r + Real.log (k * N)
     independentMass p (failure L T t₀ R W k) ≤ 2 / k := by
+  sorry
+
+theorem fixed_size_fit {Ω : Type} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
+    (q : Law Ω) (M : Set (Law Ω)) (W : ℝ) (hk : 0 < k) (hW : 0 < W)
+    (hq : ProbabilityLaw q) (hpos : ∀ y, 0 < q y) (hm : ∀ z ∈ M, ProbabilityLaw z)
+    (hne : M.Nonempty) :
+    independentMass (k := k) q {x | Real.exp W * likelihood q x < score M x} ≤
+      2 * (Fintype.card Ω : ℝ) / W := by
   sorry
 
 end ContinuousLikelihoodChallenge

@@ -11,7 +11,7 @@ namespace ContinuousLikelihood
 
 open Finset
 
-/-- A competing topology missing one of the specified splits is separated in total variation. -/
+/-- A competing topology missing one of the specified splits is separated in total variation.  Paper `prop:tail`. -/
 theorem split_separation {n r : ℕ} (p q : Law (Pattern n r)) (s u : ℝ) (A : Side n)
     (T : Sides n) (hp : ProbabilityLaw p) (hq : ProbabilityLaw q)
     (hs : 0 < s) (hu : 0 ≤ u) (hu1 : u < 1)
@@ -61,7 +61,7 @@ private theorem enlarge {Ω : Type} [Fintype Ω] {k : ℕ} {M N : Set (Law Ω)}
   rintro _ ⟨q, rfl⟩
   exact memberL h x (hs q.2)
 
-/-- A union bound over the rounded laws controls the probability of excessive likelihood. -/
+/-- A union bound over the rounded laws controls the probability of excessive likelihood.  Paper `prop:over`. -/
 theorem upper_tail {Ω : Type} [Fintype Ω] {k : ℕ}
     (p : Law Ω) (M : Set (Law Ω)) (G : Finset (Law Ω)) (c W : ℝ)
     (hm : ∀ q ∈ M, ProbabilityLaw q)
@@ -118,7 +118,7 @@ private theorem normalized {Ω ι : Type} [Fintype Ω] [DecidableEq Ω] {r j : �
   rintro _ ⟨t, _, u, hu, rfl⟩
   exact output_probability _ _ hu
 
-/-- Finite sample error for a continuous supremum missing a protected split. -/
+/-- Finite sample error for a continuous supremum missing a protected split.  Paper `prop:tail`. -/
 theorem continuous_recovery {ι : Type} [Fintype ι] {n j r k : ℕ}
     (p : Law (Pattern n r)) (d : ι → Draws j r → Pattern n r)
     (T : ι → Sides n) (R : Sides n) (s u b : ℝ) (m : ℕ)
@@ -158,7 +158,7 @@ private theorem either_mass {Ω : Type} [Fintype Ω] {k : ℕ} (p : Law Ω)
   have hfg : x ∈ E → x ∈ F ∨ x ∈ G := fun hx => he hx
   split_ifs <;> first | linarith | tauto
 
-/-- The near-optimal consensus contains all protected splits and admits the truth into its set. -/
+/-- The near-optimal consensus contains all protected splits and admits the truth into its set.  Paper `prop:consensus`. -/
 theorem reliable_consensus {ι : Type} [Fintype ι] {n j r k : ℕ}
     (p : Law (Pattern n r)) (d : ι → Draws j r → Pattern n r)
     (T : ι → Sides n) (L : ι → Set (Law (Pattern n r))) (t₀ : ι)

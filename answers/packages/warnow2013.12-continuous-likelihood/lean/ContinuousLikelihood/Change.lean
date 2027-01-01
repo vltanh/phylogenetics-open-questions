@@ -8,7 +8,7 @@ namespace ContinuousLikelihood
 
 open Finset
 
-/-- A second moment transfers a positive probability from a local alternative. -/
+/-- A second moment transfers a positive probability from a local alternative.  Paper `lem:local`. -/
 theorem transfer_event {Ω : Type} [Fintype Ω] {k : ℕ} (p q : Law Ω)
     (hp : ∀ y, 0 < p y) (C : ℝ) (hk : 0 < k)
     (hchi : ∑ y, q y ^ 2 / p y ≤ 1 + C / k)

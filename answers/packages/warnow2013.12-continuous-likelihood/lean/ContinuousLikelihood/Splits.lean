@@ -30,7 +30,7 @@ private theorem side_containing_links {n : ℕ} {T : Sides n} {A : Side n} {E : 
   have hDS : D ∈ S := ⟨hD, ⟨a, ha, haD⟩, hBD⟩
   exact hbC (hmax hDS hCD hbD)
 
-/-- Connected pairs on the two sides suffice to force a split. -/
+/-- Connected pairs on the two sides suffice to force a split.  Paper `lem:links`. -/
 theorem linked_split {n : ℕ} (T : Sides n) (A : Side n) (E F : Link n)
     (hT : compatible T) (hi : internal A) (hE : linked A E) (hF : linked Aᶜ F)
     (hall : ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ Aᶜ, ∀ d ∈ Aᶜ, a ≠ b → c ≠ d →

@@ -31,7 +31,7 @@ private theorem log_budget_bound {a j r k : ℕ} {U : ℝ} (ha : 0 < a) (hk : 0 
     Real.log_pow, Nat.cast_mul]
   linarith only [hlk, haU, term, hU, hroot]
 
-/-- Polynomially bounded search entropy and inverse gap give a polynomial number of sites. -/
+/-- Polynomially bounded search entropy and inverse gap give a polynomial number of sites.  Paper `lem:budget`. -/
 theorem polynomial_budget (a j r k : ℕ) (δ U : ℝ) (ha : 0 < a) (hk : 0 < k)
     (h1 : 1 ≤ U) (haU : Real.log a ≤ U) (hd : (j : ℝ) * r ≤ U)
     (hδ : 1 ≤ U * δ ^ 2) (hkU : (32 * U ^ 2) ^ 2 ≤ k) :
@@ -73,7 +73,7 @@ theorem polynomial_budget (a j r k : ℕ) (δ U : ℝ) (ha : 0 < a) (hk : 0 < k)
     rw [mul_add, exactWindow, factor]
     exact (add_le_add tail le_rfl).trans_eq (by ring)
 
-/-- The confidence window is computed from the sample size and the model dimensions. -/
+/-- The confidence window is computed from the sample size and the model dimensions.  Paper `ext:consensus`. -/
 theorem polynomial_consensus {ι : Type} [Fintype ι] {n j r k : ℕ}
     (p : Law (Pattern n r)) (d : ι → Draws j r → Pattern n r)
     (T : ι → Sides n) (L : ι → Set (Law (Pattern n r))) (t₀ : ι)

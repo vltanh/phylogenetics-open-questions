@@ -58,8 +58,10 @@ end Audit
 #print axioms ContinuousLikelihoodChallenge.continuous_recovery
 #print axioms ContinuousLikelihoodChallenge.reliable_consensus
 #print axioms ContinuousLikelihoodChallenge.local_alternative
+#print axioms ContinuousLikelihoodChallenge.mixture_obstruction
 #print axioms ContinuousLikelihoodChallenge.polynomial_consensus
 #print axioms ContinuousLikelihoodChallenge.representative
 #print axioms ContinuousLikelihoodChallenge.clade_links
 #print axioms ContinuousLikelihoodChallenge.edge_links
 #print axioms ContinuousLikelihoodChallenge.protected_edges
+#print axioms ContinuousLikelihoodChallenge.fixed_size_fit

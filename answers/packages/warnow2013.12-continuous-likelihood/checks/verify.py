@@ -96,4 +96,4 @@ for a, b, c in combinations(range(23), 3):
         assert all(p <= (1 + Q(len(row), m)) * q for p, q in zip(row, grid))
         checked_rows += 1
 
-print(f"Verified {checked_trees} decisive short witness systems and {checked_rows} rounding inequalities.")
+print(f"Verified {checked_trees} definitive short witness systems and {checked_rows} rounding inequalities.")
