@@ -8,6 +8,11 @@ import all NNISPRGap.Drift
 import all NNISPRGap.Fast
 import all NNISPRGap.Main
 import all NNISPRGap.Model
+import all NNISPRGap.Product
+import all NNISPRGap.Rare
+import all NNISPRGap.Resample
+import all NNISPRGap.Site
+import all NNISPRGap.Small
 import all NNISPRGap.Solution
 import all NNISPRGap.Trap
 
@@ -45,3 +50,8 @@ end Audit
 #print axioms NNISPRGapChallenge.heat_chain
 #print axioms NNISPRGapChallenge.log_drift
 #print axioms NNISPRGapChallenge.fast
+#print axioms NNISPRGapChallenge.reads_word
+#print axioms NNISPRGapChallenge.edge_bound
+#print axioms NNISPRGapChallenge.many_changes
+#print axioms NNISPRGapChallenge.site_law
+#print axioms NNISPRGapChallenge.compare_site

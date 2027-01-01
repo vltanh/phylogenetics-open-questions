@@ -8,6 +8,9 @@ open NNISPRGap
 
 namespace NNISPRGapChallenge
 
+open scoped Classical
+open MeasureTheory
+
 theorem five_leaf_trap :
     validCore trap ∧ validCore mode ∧
     coreScore trap = 11 ∧ coreScore mode = 10 ∧ leafSPR trap mode ∧
@@ -61,5 +64,28 @@ theorem fast {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n D : ℕ}
     stochastic (heat w k) ∧ stationary (heat w k) (normalized w) ∧
     ∀ x, tv (run (heat w k) x (64*D*n^3)) (normalized w) ≤ 1/8 := by
   exact @NNISPRGap.fast Ω _ _ n D w k z g hn hD hw hk hg hi hr
+
+theorem reads_word {E I : Type} [Fintype E] {s : E → I → Bool}
+    (hs : ∀ e, ∃ i, s e i = true) : reads (word s) := by
+  exact @NNISPRGap.reads_word E I _ s hs
+
+theorem edge_bound {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
+    {f : Report E X} (hf : reads f) (x : X) (i : E) :
+    site f a x ≤ 1 - a i := by
+  exact @NNISPRGap.edge_bound E X _ a ha f hf x i
+
+theorem many_changes {E : Type} [Fintype E] {a : E → ℝ} (ha : legal a) :
+    (∑ z, if 2 ≤ (flips z).card then massAt a z else 0) ≤ total a ^ 2 := by
+  exact @NNISPRGap.many_changes E _ a ha
+
+theorem site_law {E X : Type} [Fintype E] [Fintype X] {a : E → ℝ} (ha : legal a)
+    (f : Report E X) : pmf (site f a) := by
+  exact @NNISPRGap.site_law E X _ _ a ha f
+
+theorem compare_site {E X : Type} [Fintype E] {a b : E → ℝ} (ha : legal a)
+    (f : Report E X) (x : X) {r : ℝ} (hr : 0 ≤ r)
+    (h : ∀ e c, r * change (a e) c ≤ change (b e) c) :
+    r ^ Fintype.card E * site f a x ≤ site f b x := by
+  exact @NNISPRGap.compare_site E X _ a b ha f x r hr h
 
 end NNISPRGapChallenge

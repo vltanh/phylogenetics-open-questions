@@ -85,9 +85,46 @@ def drift {Ω : Type} [Fintype Ω] [DecidableEq Ω] (P : Kernel Ω) (V : Ω → 
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+open scoped Classical
+
+abbrev Letter := Fin 2 × Fin 2
+
+def change (a : ℝ) (c : Letter) : ℝ := if c = 0 then 1-a else a/3
+
+def legal {E : Type} (a : E → ℝ) : Prop := ∀ e, a e ∈ Set.Icc 0 (3/4 : ℝ)
+
+abbrev Report (E X : Type) := (E → Letter) → X
+
+def word {E I : Type} [Fintype E] (s : E → I → Bool) : Report E (I → Letter) :=
+  fun z i => ∑ e, if s e i then z e else 0
+
+def reads {E X : Type} (f : Report E X) : Prop :=
+  ∀ (z : E → Letter) (i : E), Function.Injective fun t => f (Function.update z i t)
+
+def massAt {E : Type} [Fintype E] (a : E → ℝ) (z : E → Letter) : ℝ :=
+  ∏ e, change (a e) (z e)
+
+def site {E X : Type} [Fintype E] (f : Report E X) (a : E → ℝ) (x : X) : ℝ :=
+  ∑ z, if f z = x then massAt a z else 0
+
+def flips {E : Type} [Fintype E] (z : E → Letter) : Finset E :=
+  Finset.univ.filter fun e => z e ≠ 0
+
+def total {E : Type} [Fintype E] (a : E → ℝ) : ℝ := ∑ e, a e
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
+
+open scoped Classical
+open MeasureTheory
 
 theorem five_leaf_trap :
     validCore trap ∧ validCore mode ∧
@@ -141,6 +178,29 @@ theorem fast {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n D : ℕ}
     (hi : improves w z k g) (hr : ∀ x, potential w z x ≤ D * (n:ℝ)^2 * g) :
     stochastic (heat w k) ∧ stationary (heat w k) (normalized w) ∧
     ∀ x, tv (run (heat w k) x (64*D*n^3)) (normalized w) ≤ 1/8 := by
+  sorry
+
+theorem reads_word {E I : Type} [Fintype E] {s : E → I → Bool}
+    (hs : ∀ e, ∃ i, s e i = true) : reads (word s) := by
+  sorry
+
+theorem edge_bound {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
+    {f : Report E X} (hf : reads f) (x : X) (i : E) :
+    site f a x ≤ 1 - a i := by
+  sorry
+
+theorem many_changes {E : Type} [Fintype E] {a : E → ℝ} (ha : legal a) :
+    (∑ z, if 2 ≤ (flips z).card then massAt a z else 0) ≤ total a ^ 2 := by
+  sorry
+
+theorem site_law {E X : Type} [Fintype E] [Fintype X] {a : E → ℝ} (ha : legal a)
+    (f : Report E X) : pmf (site f a) := by
+  sorry
+
+theorem compare_site {E X : Type} [Fintype E] {a b : E → ℝ} (ha : legal a)
+    (f : Report E X) (x : X) {r : ℝ} (hr : 0 ≤ r)
+    (h : ∀ e c, r * change (a e) c ≤ change (b e) c) :
+    r ^ Fintype.card E * site f a x ≤ site f b x := by
   sorry
 
 end NNISPRGapChallenge
