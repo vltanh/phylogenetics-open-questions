@@ -33,6 +33,7 @@ import all CasterGTR.GroupedObstruction
 import all CasterGTR.HiddenLaw
 import all CasterGTR.History
 import all CasterGTR.Internal
+import all CasterGTR.KnownSpeed
 import all CasterGTR.Limit
 import all CasterGTR.LinearTests
 import all CasterGTR.MixedFactors

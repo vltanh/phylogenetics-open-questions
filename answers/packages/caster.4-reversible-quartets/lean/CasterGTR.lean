@@ -4,6 +4,7 @@ public import CasterGTR.Bridges
 public import CasterGTR.ClassSpectrum
 public import CasterGTR.Concrete
 public import CasterGTR.Global
+public import CasterGTR.KnownSpeed
 public import CasterGTR.SamplerBridge
 public import CasterGTR.TN93
 

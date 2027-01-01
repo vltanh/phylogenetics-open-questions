@@ -86,6 +86,7 @@ theorem average_row (hQ : IsRateMatrix Q) (x y : X) (i : α) :
   have h (ω : Ω) := path_row σ (individual hρ ω) hQ x y i
   simp [h]
 
+/-- The eigenvalues of the limiting conditional matrices. Paper `lem:matrix`. -/
 theorem average_scales (hQ : IsRateMatrix Q)
     (hm : ∀ i, Repeated.Mode Q (f i) (b i)) (x y : X) :
     scales b (averageMatrix σ ν ρ Q x y) (fun i => ∫ ω, decay σ (ρ ω) (f i) x y ∂ν) := by

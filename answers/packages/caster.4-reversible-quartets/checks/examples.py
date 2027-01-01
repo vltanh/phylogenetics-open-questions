@@ -107,6 +107,24 @@ def check_fitted():
                     d = 0 if x // 2 == y // 2 else 0.001
                     corr[x, y] = sum(exp(-k*g*(tips[x]+tips[y]+2*ancestor*d)) /
                                      (1+2*k*g*ancestor) for g in speeds) / len(speeds)
+                if k > 0 and reference == 0:
+                    # Invert the same conditional eigenvalues with the speed law supplied.
+                    distances = {}
+                    for pair, observed in corr.items():
+                        lo, hi = 0.0, 4.0
+                        for _ in range(56):
+                            mid = (lo + hi) / 2
+                            value = sum(exp(-k*g*mid) / (1+2*k*g*ancestor)
+                                        for g in speeds) / len(speeds)
+                            if value > observed:
+                                lo = mid
+                            else:
+                                hi = mid
+                        distances[pair] = (lo + hi) / 2
+                    sums = [distances[a, b] + distances[c, d] for a, b, c, d in SPLITS]
+                    assert sums[0] < min(sums[1:])
+                    assert isclose(sums[1], sums[2], abs_tol=1e-12)
+                    assert isclose(sums[1]-sums[0], 4*ancestor*0.001, abs_tol=1e-12)
                 for j, (a, b, c, d) in enumerate(SPLITS):
                     for x, y in ((a, b), (c, d)):
                         if reference not in (x, y):

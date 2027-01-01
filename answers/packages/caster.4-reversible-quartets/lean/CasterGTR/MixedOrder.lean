@@ -13,12 +13,12 @@ namespace CasterGTR.Calibration.Mixed
 
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
 
-private theorem bounded [IsProbabilityMeasure ν] {g : Ω → ℝ}
+theorem bounded [IsProbabilityMeasure ν] {g : Ω → ℝ}
     (hm : Measurable g) (hb : ∀ ω, 0 < g ω ∧ g ω ≤ 1) : Integrable g ν :=
   Integrable.of_bound hm.aestronglyMeasurable 1
     (ae_of_all _ fun ω => by rw [Real.norm_eq_abs, abs_of_pos (hb ω).1]; exact (hb ω).2)
 
-private theorem strict_mean [IsProbabilityMeasure ν] {f g : Ω → ℝ}
+theorem strict_mean [IsProbabilityMeasure ν] {f g : Ω → ℝ}
     (hf : Integrable f ν) (hg : Integrable g ν) (h : ∀ ω, f ω < g ω) :
     (∫ ω, f ω ∂ν) < ∫ ω, g ω ∂ν := by
   have hp (ω) : 0 < g ω - f ω := sub_pos.mpr (h ω)

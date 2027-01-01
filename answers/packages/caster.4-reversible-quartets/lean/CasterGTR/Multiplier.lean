@@ -31,6 +31,7 @@ theorem pooled_symm (k u g₀ g₁ s t d : ℝ) :
     pooled k u g₀ g₁ s t d = pooled k u g₀ g₁ t s d := by
   simp only [pooled, component, add_comm s t]
 
+/-- The exponential waiting time after divergence. Paper `lem:reverse`. -/
 theorem component_integral (hk : 0 ≤ k) (hu : 0 < u) (hg : 0 < g) (s t d : ℝ) :
     (∫ w, exp (-k*g*(s+t+2*u*(d+w))) ∂expMeasure 1) = component k u g s t d := by
   have he (w : ℝ) : exp (-k*g*(s+t+2*u*(d+w))) =

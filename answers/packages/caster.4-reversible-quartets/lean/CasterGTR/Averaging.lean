@@ -2,6 +2,7 @@ module
 
 public import CasterGTR.Limit
 public import CasterGTR.Factors
+public import Wastral.Basic.Probability.ExponentialIntegrals
 
 /-! # Averaging a spectral component over the coalescent -/
 
@@ -64,22 +65,27 @@ theorem int_component (hf : ∀ i, 0 ≤ f i) (hv : ∀ i, 0 < v i)
 def rootFactor (f : ι → ℝ) (m : Modes ι) (o : Leaves) (r : ℝ) :=
   ∫ ω, eTwo f m o r ω ∂sourcesLaw
 
+/-- The last pair waits at rate one. Paper `lem:clocksum`. -/
+theorem rootFactor_eq (hf : ∀ i, 0 ≤ f i) (hr : 0 < r) :
+    rootFactor f m o r = 1 / (1 + 2 * (r * f (m o))) := by
+  have h := sourcesLaw_clock 2 0
+  simp only [Fin.val_zero, zero_add, coalescenceRate_two] at h
+  have hm : Measurable fun t : ℝ => exp (-(2 * (r * f (m o)) * t)) := by fun_prop
+  have ha := integral_map (measurable_clock 2 0).aemeasurable hm.aestronglyMeasurable
+    (μ := sourcesLaw)
+  rw [h, integral_exp_neg_mul_expMeasure one_pos (by have := hf (m o); positivity)] at ha
+  refine Eq.trans ?_ ha.symm
+  apply integral_congr_ae
+  refine ae_of_all _ fun ω => ?_
+  unfold eTwo
+  congr 1
+  ring
+
 theorem rootFactor_pos (hf : ∀ i, 0 ≤ f i) (hr : 0 < r) :
     0 < rootFactor f m o r := by
-  have hm : Measurable (eTwo f m o r) := by
-    unfold eTwo
-    have := measurable_clock 2 0
-    fun_prop
-  have hi : Integrable (eTwo f m o r) sourcesLaw := by
-    refine Integrable.of_bound hm.aestronglyMeasurable 1 ?_
-    filter_upwards [ae_posClocks] with ω hω
-    rw [Real.norm_eq_abs, eTwo, abs_of_pos (exp_pos _), Real.exp_le_one_iff]
-    exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (hf _))
-      (mul_nonneg (by positivity) hω.2.2.2.1.le)
-  have hs : Function.support (eTwo f m o r) = Set.univ :=
-    Set.eq_univ_of_forall (fun ω => (exp_pos _).ne')
-  exact (integral_pos_iff_support_of_nonneg_ae (f := eTwo f m o r)
-    (ae_of_all sourcesLaw fun _ => (exp_pos _).le) hi).mpr (by simp [hs])
+  rw [rootFactor_eq f m o r hf hr]
+  have := hf (m o)
+  positivity
 
 def clockTerm (q : Fin 3) :=
   clockMean (r*ingRate f m o) (r*midRate f m o (q,h)) (r*f (m o)) T
