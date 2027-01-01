@@ -6,21 +6,19 @@ public import NNISPRGap.FiveCuts
 
 namespace NNISPRGap
 
-open MeasureTheory
-
-open scoped Classical
-
 theorem cut_values (x : Row) (i : Split) : cut5 x i = 1 ∨ cut5 x i = 2 := by
-  sorry
+  unfold cut5
+  split <;> simp
 
 theorem score_cut (x : Row) :
     ∑ i : Split, cut5 x i * halfUnits i = 10 + coreScore (shape x) := by
-  sorry
+  revert x
+  decide
 
 theorem absent_pair (x : Row) (i : Split) (h : cut5 x i = 2) :
     (cherryTips i).1 ≠ (cherryTips i).2 ∧
       ∀ j, signal i j = xor (columns x (cherryTips i).1 j) (columns x (cherryTips i).2 j) := by
-  sorry
-
+  revert x i
+  decide
 
 end NNISPRGap
