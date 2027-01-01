@@ -1,6 +1,6 @@
 # Slow interchange and rapid regrafting on the same phylogenetic posterior
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00592v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00592v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Can an interchange chain mix slowly where subtree pruning and regrafting mixes rapidly? In a sitewise mixture of short Jukes–Cantor trees, a tree of very small posterior mass still beats every interchange neighbor. A single leaf move takes it to the mode. This separates the worst-case mixing times on the same fitted single-tree posterior.
 
