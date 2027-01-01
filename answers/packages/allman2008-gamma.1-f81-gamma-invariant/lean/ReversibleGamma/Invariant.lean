@@ -48,20 +48,20 @@ private theorem differ_pos (r : Rates) (g : Geometry) (s : Split) : 0 < 1-moment
   nlinarith [mul_pos (sub_pos.mpr r.mass_lt_one) (sub_pos.mpr hs)]
 
 omit [Fintype S] in
-private theorem third (colors : Leaf ↪ S) (x y : S) : ∃ z, z ≠ x ∧ z ≠ y := by
+private theorem third (colors : Fin 3 ↪ S) (x y : S) : ∃ z, z ≠ x ∧ z ≠ y := by
   by_contra! h
   have alt (z : S) : z = x ∨ z = y := by
     by_cases hz : z = x
     · exact Or.inl hz
     · exact Or.inr (h z hz)
-  have h01 : colors 0 ≠ colors 1 := fun e => (by decide : (0:Leaf) ≠ 1) (colors.injective e)
-  have h02 : colors 0 ≠ colors 2 := fun e => (by decide : (0:Leaf) ≠ 2) (colors.injective e)
-  have h12 : colors 1 ≠ colors 2 := fun e => (by decide : (1:Leaf) ≠ 2) (colors.injective e)
+  have h01 : colors 0 ≠ colors 1 := fun e => (by decide : (0:Fin 3) ≠ 1) (colors.injective e)
+  have h02 : colors 0 ≠ colors 2 := fun e => (by decide : (0:Fin 3) ≠ 2) (colors.injective e)
+  have h12 : colors 1 ≠ colors 2 := fun e => (by decide : (1:Fin 3) ≠ 2) (colors.injective e)
   rcases alt (colors 0) with h0 | h0 <;> rcases alt (colors 1) with h1 | h1 <;>
     rcases alt (colors 2) with h2 | h2
   all_goals first | exact h01 (h0.trans h1.symm) | exact h02 (h0.trans h2.symm) | exact h12 (h1.trans h2.symm)
 
-private theorem frequencies (colors : Leaf ↪ S) (π ρ : S → ℝ) (hπ : ∑ z, π z = 1)
+private theorem frequencies (colors : Fin 3 ↪ S) (π ρ : S → ℝ) (hπ : ∑ z, π z = 1)
     (hρ : ∑ z, ρ z = 1) (πpos : ∀ x, 0 < π x) {c k : ℝ} (hc : 0 < c)
     (h : ∀ x y, x ≠ y → c * (π x * π y) = k * (ρ x * ρ y)) : π = ρ := by
   have ratio (x y : S) : π x * ρ y = π y * ρ x := by
@@ -81,7 +81,7 @@ private theorem offset_marginal (π η : S → ℝ) (hn : ∑ z, π z = 1) (r : 
 
 /-- Identifiability with a separate invariant-site composition, modulo the
 unobservable composition of a class of zero mass. -/
-theorem separateLaw_injective {S : Type*} [Fintype S] [DecidableEq S] (colors : Leaf ↪ S) (π ρ η ξ : S → ℝ) (hp : ∀ x, 0 < π x)
+theorem separateLaw_injective {S : Type*} [Fintype S] [DecidableEq S] (colors : Fin 3 ↪ S) (π ρ η ξ : S → ℝ) (hp : ∀ x, 0 < π x)
     (hπ : ∑ z, π z = 1) (hρ : ∑ z, ρ z = 1) (r k : Rates) (g h : Geometry) (s t : Split)
     (hs : Canonical g s) (ht : Canonical h t) (eq : separateLaw π η r g s = separateLaw ρ ξ k h t) :
     π = ρ ∧ s = t ∧ r = k ∧ g = h ∧ (r.p ≠ 0 → η = ξ) := by
@@ -103,7 +103,7 @@ theorem separateLaw_injective {S : Type*} [Fintype S] [DecidableEq S] (colors : 
 
 /-- One quartet fixes the shared parameters. One discordant state-pair probability
 per taxon pair then fixes an arbitrary-size matrix of scaled path lengths. -/
-theorem quartet_and_pairs {S : Type*} [Fintype S] [DecidableEq S] {X : Type*} (colors : Leaf ↪ S) (π ρ η ξ : S → ℝ)
+theorem quartet_and_pairs {S : Type*} [Fintype S] [DecidableEq S] {X : Type*} (colors : Fin 3 ↪ S) (π ρ η ξ : S → ℝ)
     (hp : ∀ x, 0 < π x) (hπ : ∑ z, π z = 1) (hρ : ∑ z, ρ z = 1)
     (r k : Rates) (g h : Geometry) (s t : Split) (hs : Canonical g s) (ht : Canonical h t)
     (eq : separateLaw π η r g s = separateLaw ρ ξ k h t)

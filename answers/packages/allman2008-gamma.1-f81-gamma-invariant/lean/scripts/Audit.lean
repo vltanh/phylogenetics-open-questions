@@ -3,6 +3,8 @@ module
 public meta import Lean.Elab.Command
 import all ReversibleGamma.Analysis
 import all ReversibleGamma.Calibration
+import all ReversibleGamma.Common
+import all ReversibleGamma.Configuration
 import all ReversibleGamma.Cuts
 import all ReversibleGamma.Defs
 import all ReversibleGamma.Gamma
@@ -19,6 +21,7 @@ import all ReversibleGamma.Solution
 import all ReversibleGamma.Spectra
 import all ReversibleGamma.Table
 import all ReversibleGamma.Ternary
+import all ReversibleGamma.Tricolor
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/
 
@@ -55,12 +58,16 @@ end Audit
 #print axioms ReversibleGammaChallenge.readings_injective
 #print axioms ReversibleGammaChallenge.spectral_rates
 #print axioms ReversibleGammaChallenge.fourth_moment
-#print axioms ReversibleGammaChallenge.pair_identification
 #print axioms ReversibleGammaChallenge.mode_overlap
+#print axioms ReversibleGammaChallenge.pair_identification
+#print axioms ReversibleGammaChallenge.common_modes
+#print axioms ReversibleGammaChallenge.tricolor_mixture
+#print axioms ReversibleGammaChallenge.tied_cherry
 #print axioms ReversibleGammaChallenge.grid_rates
 #print axioms ReversibleGammaChallenge.simple_separation
 #print axioms ReversibleGammaChallenge.multiple_separation
 #print axioms ReversibleGammaChallenge.ternary_rates
 #print axioms ReversibleGammaChallenge.tripod_collision
 #print axioms ReversibleGammaChallenge.binary_collision
+#print axioms ReversibleGammaChallenge.separateLaw_injective
 #print axioms ReversibleGammaChallenge.quartet_and_pairs

@@ -22,7 +22,7 @@ def centered {Ω : Type*} [Fintype Ω] (π f g : Ω → ℝ) : Ω → ℝ :=
 def rest {Ω : Type*} (w f : Ω → ℝ) (b : ℝ) : Ω → ℝ :=
   fun x => f x ^ 2 - 1 - b * w x
 
-/-- A tied cherry on the short side of a quartet with exactly two distances.
+/-- Bounds from a tied cherry at the short distance of a resolved two-distance quartet.
 Lengths include the reciprocal shape. The two nonconstant rates are m and n. -/
 structure Fork where
   a : ℝ

@@ -54,7 +54,7 @@ private lemma adjoint (π : Ω → ℝ) (U : I → Ω → ℝ) (v : I → ℝ) (
   intro i _
   ring
 
-private theorem by_overlap (hu : Modes π U) (hz : Modes π V) (v : I → ℝ) (w : J → ℝ)
+theorem by_overlap (hu : Modes π U) (hz : Modes π V) (v : I → ℝ) (w : J → ℝ)
     (h : ∀ i j, weight π (U i) (V j) ≠ 0 → v i = w j) :
     action π U v = action π V w := by
   have ev (j : J) : action π U v (V j) = fun x => w j * V j x := by

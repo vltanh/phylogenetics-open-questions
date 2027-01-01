@@ -2,6 +2,7 @@ module
 
 public import ReversibleGamma.Analysis
 public import ReversibleGamma.Partitions
+public import ReversibleGamma.Tricolor
 
 @[expose] public noncomputable section
 
@@ -125,8 +126,8 @@ theorem law_marginal (π : S → ℝ) (hn : ∑ z, π z = 1) (r : Rates) (g : Ge
   simp [moments, h0, survival]
 
 /-- Global quartet identifiability directly from the full labeled pattern law
-on any finite alphabet containing four distinct states. -/
-theorem siteLaw_injective {S : Type*} [DecidableEq S] [Fintype S] (colors : Leaf ↪ S) (π ρ : S → ℝ) (hp : ∀ z, 0 < π z)
+on any finite alphabet containing three distinct states. -/
+theorem siteLaw_injective {S : Type*} [DecidableEq S] [Fintype S] (colors : Fin 3 ↪ S) (π ρ : S → ℝ) (hp : ∀ z, 0 < π z)
     (hπ : ∑ z, π z = 1) (hρ : ∑ z, ρ z = 1) (r k : Rates) (g h : Geometry) (s t : Split)
     (hs : Canonical g s) (ht : Canonical h t) (eq : siteLaw π r g s = siteLaw ρ k h t) :
     π = ρ ∧ s = t ∧ r = k ∧ g = h := by
@@ -135,7 +136,9 @@ theorem siteLaw_injective {S : Type*} [DecidableEq S] [Fintype S] (colors : Leaf
     have hx := law_marginal π hπ r g s x
     rw [eq, law_marginal ρ hρ] at hx; exact hx.symm
   subst ρ
-  have hw := colorMix_injective π hp colors (fun i => congrFun eq (colors ∘ rep i))
+  have hw : exactWeights (moments r g s) = exactWeights (moments k h t) := by
+    refine tricolor_mixture colors π hp _ _ ?_ eq
+    sorry
   have hm := congrArg cumulative hw
   simp only [cumulative_exact] at hm
   exact ⟨rfl, from_moments r k g h s t hs ht hm⟩

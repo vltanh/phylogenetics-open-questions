@@ -226,7 +226,7 @@ def centered {Ω : Type*} [Fintype Ω] (π f g : Ω → ℝ) : Ω → ℝ :=
 def rest {Ω : Type*} (w f : Ω → ℝ) (b : ℝ) : Ω → ℝ :=
   fun x => f x ^ 2 - 1 - b * w x
 
-/-- A tied cherry on the short side of a quartet with exactly two distances.
+/-- Bounds from a tied cherry at the short distance of a resolved two-distance quartet.
 Lengths include the reciprocal shape. The two nonconstant rates are m and n. -/
 structure Fork where
   a : ℝ
@@ -341,7 +341,7 @@ theorem partitions_complete : ∀ v : Leaf → Leaf, (∀ l, v l ≤ l ∧ v (v 
     ∃ j, rep j = v := by
   sorry
 
-theorem siteLaw_injective {S : Type*} [DecidableEq S] [Fintype S] (colors : Leaf ↪ S) (π ρ : S → ℝ) (hp : ∀ z, 0 < π z)
+theorem siteLaw_injective {S : Type*} [DecidableEq S] [Fintype S] (colors : Fin 3 ↪ S) (π ρ : S → ℝ) (hp : ∀ z, 0 < π z)
     (hπ : ∑ z, π z = 1) (hρ : ∑ z, ρ z = 1) (r k : Rates) (g h : Geometry) (s t : Split)
     (hs : Canonical g s) (ht : Canonical h t) (eq : siteLaw π r g s = siteLaw ρ k h t) :
     π = ρ ∧ s = t ∧ r = k ∧ g = h := by
@@ -368,6 +368,13 @@ theorem fourth_moment {Ω I : Type*} [Fintype Ω] [Fintype I]
         survival r.p r.shape (g.a*v i + g.b*v j + g.c*v k + g.d*v l + g.e*v m) := by
   sorry
 
+theorem mode_overlap {Ω I J : Type*} [Fintype Ω] [Fintype I] [Fintype J]
+    (π : Ω → ℝ) (U : I → Ω → ℝ) (V : J → Ω → ℝ) (v : I → ℝ) (w : J → ℝ)
+    (hu : Modes π U) (hz : Modes π V)
+    (obs : action π U v = action π V w) (i : I) (j : J)
+    (hn : weight π (U i) (V j) ≠ 0) : v i = w j := by
+  sorry
+
 theorem pair_identification {Ω I J : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype I] [Fintype J]
     (π : Ω → ℝ) (U : I → Ω → ℝ) (V : J → Ω → ℝ) (v : I → ℝ) (w : J → ℝ)
     (r : Rates) (d e : ℝ) (hd : 0 < d) (he : 0 < e)
@@ -378,11 +385,32 @@ theorem pair_identification {Ω I J : Type*} [Fintype Ω] [DecidableEq Ω] [Fint
     d = e ∧ action π U v = action π V w := by
   sorry
 
-theorem mode_overlap {Ω I J : Type*} [Fintype Ω] [Fintype I] [Fintype J]
+theorem common_modes {Ω I J : Type*} [Fintype Ω] [Fintype I] [Fintype J]
     (π : Ω → ℝ) (U : I → Ω → ℝ) (V : J → Ω → ℝ) (v : I → ℝ) (w : J → ℝ)
+    (r s : Rates) (d e : ℝ) (hd : 0 < d) (he : 0 < e)
+    (hv : ∀ i, 0 ≤ v i) (hw : ∀ j, 0 ≤ w j)
     (hu : Modes π U) (hz : Modes π V)
-    (obs : action π U v = action π V w) (i : I) (j : J)
-    (hn : weight π (U i) (V j) ≠ 0) : v i = w j := by
+    (obs : pairTransition π U v r d = pairTransition π V w s e) :
+    ∃ z : I → ℝ, (∀ i, ∃ j, z i = w j) ∧ (∀ j, ∃ i, z i = w j) ∧
+      (∀ i k, v i < v k ↔ z i < z k) ∧
+      (∀ h : ℝ → ℝ, action π U (h ∘ z) = action π V (h ∘ w)) ∧
+      (∀ i, survival r.p r.shape (d * v i) = survival s.p s.shape (e * z i)) := by
+  sorry
+
+theorem tricolor_mixture {S : Type*} [DecidableEq S]
+    (colors : Fin 3 ↪ S) (π : S → ℝ) (hp : ∀ x, 0 < π x) (v w : Part → ℝ)
+    (missing : ∃ s : Split, v (displayedPart s) = w (displayedPart s))
+    (eq : colorMix π v = colorMix π w) : v = w := by
+  sorry
+
+theorem tied_cherry {a b c d e s l : ℝ}
+    (ha : 0 ≤ a) (hc : 0 ≤ c) (hab : a ≤ b) (hcd : c ≤ d)
+    (he : 0 < e) (hs : 0 < s) (hl : s < l)
+    (ab : a+b = s ∨ a+b = l) (cd : c+d = s ∨ c+d = l)
+    (ac : a+c+e = s ∨ a+c+e = l) (ad : a+d+e = s ∨ a+d+e = l)
+    (bc : b+c+e = s ∨ b+c+e = l) (bd : b+d+e = s ∨ b+d+e = l) :
+    (c = d ∧ c+d = s ∧ d ≤ b ∧ b ≤ e+d ∧ b+e+d = l) ∨
+    (a = b ∧ a+b = s ∧ b ≤ d ∧ d ≤ e+b ∧ d+e+b = l) := by
   sorry
 
 theorem grid_rates (r s : Rates) {x y z u v w A B : ℝ}
@@ -433,7 +461,13 @@ theorem binary_collision :
     signs ⟨1/3, 2, by norm_num, by norm_num, by norm_num⟩ 1 := by
   sorry
 
-theorem quartet_and_pairs {S : Type*} [Fintype S] [DecidableEq S] {X : Type*} (colors : Leaf ↪ S) (π ρ η ξ : S → ℝ)
+theorem separateLaw_injective {S : Type*} [Fintype S] [DecidableEq S] (colors : Fin 3 ↪ S) (π ρ η ξ : S → ℝ) (hp : ∀ x, 0 < π x)
+    (hπ : ∑ z, π z = 1) (hρ : ∑ z, ρ z = 1) (r k : Rates) (g h : Geometry) (s t : Split)
+    (hs : Canonical g s) (ht : Canonical h t) (eq : separateLaw π η r g s = separateLaw ρ ξ k h t) :
+    π = ρ ∧ s = t ∧ r = k ∧ g = h ∧ (r.p ≠ 0 → η = ξ) := by
+  sorry
+
+theorem quartet_and_pairs {S : Type*} [Fintype S] [DecidableEq S] {X : Type*} (colors : Fin 3 ↪ S) (π ρ η ξ : S → ℝ)
     (hp : ∀ x, 0 < π x) (hπ : ∑ z, π z = 1) (hρ : ∑ z, ρ z = 1)
     (r k : Rates) (g h : Geometry) (s t : Split) (hs : Canonical g s) (ht : Canonical h t)
     (eq : separateLaw π η r g s = separateLaw ρ ξ k h t)

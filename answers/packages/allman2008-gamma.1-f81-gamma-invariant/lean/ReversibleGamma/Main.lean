@@ -10,6 +10,9 @@ public import ReversibleGamma.Ternary
 public import ReversibleGamma.Obstruction
 public import ReversibleGamma.Calibration
 public import ReversibleGamma.Moment
+public import ReversibleGamma.Common
+public import ReversibleGamma.Tricolor
+public import ReversibleGamma.Configuration
 
 @[expose] public noncomputable section
 
