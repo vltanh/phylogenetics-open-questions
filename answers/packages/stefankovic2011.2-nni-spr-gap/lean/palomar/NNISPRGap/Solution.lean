@@ -88,4 +88,40 @@ theorem compare_site {E X : Type} [Fintype E] {a b : E → ℝ} (ha : legal a)
     r ^ Fintype.card E * site f a x ≤ site f b x := by
   exact @NNISPRGap.compare_site E X _ a b ha f x r hr h
 
+theorem profile_max {E X : Type} [Fintype E] {N : ℕ}
+    (f : Report E X) (d : Fin N → X) :
+    (∃ a, legal a ∧ likelihood f d a = peak f d) ∧
+      ∀ a, legal a → likelihood f d a ≤ peak f d := by
+  exact @NNISPRGap.profile_max E X _ N f d
+
+theorem floor_legal {E : Type} {a : E → ℝ} {δ : ℝ} (ha : legal a)
+    (hδ : δ ∈ Set.Icc (0:ℝ) (3/4)) :
+    legal (floorAt a δ) ∧ ∀ e c, (1-δ) * change (a e) c ≤ change (floorAt a δ e) c := by
+  exact @NNISPRGap.floor_legal E a δ ha hδ
+
+theorem compare_integral {E X : Type} [Fintype E] [Fintype X] {N : ℕ}
+    (f : Report E X) (d : Fin N → X) {μ : Measure (E → ℝ)} [IsProbabilityMeasure μ]
+    (hμ : ∀ᵐ a ∂μ, legal a) {r v : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1)
+    (hv : ∀ a, legal a → v ≤ μ.real (box a r)) :
+    v * r ^ (Fintype.card E * N) * peak f d ≤ integrated f d μ ∧
+      integrated f d μ ≤ peak f d := by
+  exact @NNISPRGap.compare_integral E X _ _ N f d μ _ hμ r v hr hv
+
+theorem reconstruction {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
+    {f : Report E X} {x : X} {z : E → Letter} (h : f z = x)
+    {b : ℝ} (hb : 0 ≤ b) (hz : ∀ e ∈ flips z, b ≤ a e) :
+    (b/3) ^ (flips z).card * (1 - total a) ≤ site f a x := by
+  exact @NNISPRGap.reconstruction E X _ a ha f x z h b hb hz
+
+theorem one_change {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
+    {f : Report E X} {x : X} {z : E → Letter} {i : E} (hz : flips z = {i})
+    (h : ∀ y, f y = x → (flips y).card < 2 → y = z) :
+    site f a x ≤ a i/3 + total a ^ 2 := by
+  exact @NNISPRGap.one_change E X _ a ha f x z i hz h
+
+theorem no_change {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
+    {f : Report E X} (h : ∀ y, f y = f 0 → (flips y).card < 2 → y = 0) :
+    1 - total a ≤ site f a (f 0) ∧ site f a (f 0) ≤ 1 - total a + 2 * total a ^ 2 := by
+  exact @NNISPRGap.no_change E X _ a ha f h
+
 end NNISPRGapChallenge

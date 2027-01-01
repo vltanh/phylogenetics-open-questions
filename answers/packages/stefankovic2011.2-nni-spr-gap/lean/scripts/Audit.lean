@@ -3,12 +3,16 @@ module
 public meta import Lean.Elab.Command
 import all NNISPRGap.Average
 import all NNISPRGap.Bath
+import all NNISPRGap.Boxes
 import all NNISPRGap.Core
 import all NNISPRGap.Drift
+import all NNISPRGap.Factors
 import all NNISPRGap.Fast
+import all NNISPRGap.Fit
 import all NNISPRGap.Main
 import all NNISPRGap.Model
 import all NNISPRGap.Product
+import all NNISPRGap.Profile
 import all NNISPRGap.Rare
 import all NNISPRGap.Resample
 import all NNISPRGap.Site
@@ -55,3 +59,9 @@ end Audit
 #print axioms NNISPRGapChallenge.many_changes
 #print axioms NNISPRGapChallenge.site_law
 #print axioms NNISPRGapChallenge.compare_site
+#print axioms NNISPRGapChallenge.profile_max
+#print axioms NNISPRGapChallenge.floor_legal
+#print axioms NNISPRGapChallenge.compare_integral
+#print axioms NNISPRGapChallenge.reconstruction
+#print axioms NNISPRGapChallenge.one_change
+#print axioms NNISPRGapChallenge.no_change
