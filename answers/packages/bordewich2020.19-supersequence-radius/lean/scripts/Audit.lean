@@ -80,6 +80,7 @@ import all EditRadius.Model
 import all EditRadius.Motion
 import all EditRadius.MovingStage
 import all EditRadius.NodeWeights
+import all EditRadius.Obstruction
 import all EditRadius.Occurrence
 import all EditRadius.Oppose
 import all EditRadius.Order
@@ -229,3 +230,4 @@ end Audit
 #print axioms EditRadiusChallenge.subsequence_search
 #print axioms EditRadiusChallenge.disjoint_reps
 #print axioms EditRadiusChallenge.preserve_counts
+#print axioms EditRadiusChallenge.binary_obstruction

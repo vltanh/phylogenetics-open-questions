@@ -125,6 +125,7 @@ public import EditRadius.Binary
 public import EditRadius.BitCost
 public import EditRadius.BitWindow
 public import EditRadius.Oppose
+public import EditRadius.Obstruction
 
 @[expose] public noncomputable section
 
@@ -517,5 +518,14 @@ theorem preserve_counts {I : Type} (T : I → Word) (b : I → ℕ) (r t : ℕ)
     ∃ S ⊆ F, S.card ≤ (t+1)*sampleBound r ∧ ∀ X,
       min (t+1) (violations T b X S).card = min (t+1) (violations T b X F).card := by
   exact @EditRadius.preserve_counts I T b r t h F
+
+theorem binary_obstruction (r t : ℕ) :
+    let I := (Fin (r+1) → Bool) × Fin (t+1)
+    Fintype.card I = (t+1)*2^(r+1) ∧
+    ∃ T : I → Word, (∀ i, inside {0,1} (T i) ∧ (T i).length = (r+1)*(4*r+1)) ∧
+      (∀ X, t < (violations T (fun _ => r) X univ).card) ∧
+      ∀ S : Finset I, S ⊂ univ → ∃ X, inside {0,1} X ∧ X.length = (r+1)*(4*r+1) ∧
+        (violations T (fun _ => r) X S).card ≤ t := by
+  exact @EditRadius.binary_obstruction r t
 
 end EditRadiusChallenge
