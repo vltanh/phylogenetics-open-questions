@@ -33,6 +33,10 @@ public import EditRadius.Segments
 public import EditRadius.Address
 public import EditRadius.Repeat
 public import EditRadius.Echo
+public import EditRadius.Run
+public import EditRadius.Common
+public import EditRadius.Boundary
+public import EditRadius.Sections
 
 @[expose] public noncomputable section
 
