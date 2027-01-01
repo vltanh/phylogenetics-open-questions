@@ -53,12 +53,14 @@ theorem reach_all (h : assignment (k+1) V f) :
   rintro ⟨i,j⟩ m
   exact mem_filter.mpr ⟨m,all _ _ (pairs_mem.mp m).1 (pairs_mem.mp m).2⟩
 
+/-- **Lemma 21** (`lem:reward`). Exact total cost of a choice word. -/
 theorem choice_price (G : Edges) (h : assignment (k+1) V f) :
     priced (k+1) (k+1) (choiceText f) (instanceRows k V G) +
       ((k+1)*multiplicity (k+1) (edgeList k V G) + earned (edgeList k V G) f) =
       (instanceRows k V G).card*(k+1) :=
   exact_price (edge_ok k V G) h _ _
 
+/-- **Lemma 22** (`lem:force`). A text meeting the base cost threshold must encode an assignment. -/
 theorem force_code
     (h : priced l (k+1) x (instanceRows k V G) +
         (k+1)*multiplicity (k+1) (edgeList k V G) ≤ (instanceRows k V G).card*(k+1)) :
@@ -66,6 +68,7 @@ theorem force_code
   normalize V (edgeList k V G) x (b:=multiplicity (k+1) (edgeList k V G))
     (n:=padding (k+1) (edgeList k V G)) (Nat.lt_succ_self _) (Nat.lt_succ_self _) h
 
+/-- **Theorem C** (`ext:hard`). The cost threshold for matching expense is equivalent to a successful ordered selection. -/
 theorem median_reduction (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
     picked k V G ↔ ∃ l x, choiceBudget k V G l x := by
   constructor
@@ -88,6 +91,7 @@ theorem median_reduction (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty
   have t := choice_price G h
   exact ⟨f,fun _ a => h _ (by omega),(reach_all h).mp (by omega)⟩
 
+/-- **Theorem C** (`ext:hard`). Every median in the matching formulation has the input length and at most that radius. -/
 theorem median_radius (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty)
     (l : ℕ) (x : Text)
     (opt : ∀ j y, priced l (k+1) x (instanceRows k V G) ≤ priced j (k+1) y (instanceRows k V G)) :

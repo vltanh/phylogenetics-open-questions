@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 14** (`lem:cap`). Padding and the insertion budgets give a supersequence of prescribed length. -/
 theorem scs_cap (F : List Word) (L : ℕ) (h : ∀ v ∈ F, v.length ≤ L) :
     (∃ y : Word, y.length ≤ L ∧ ∀ v ∈ F, v.Sublist y) ↔
       ∃ y : Word, y.length = L ∧ ∀ v ∈ F, lev v y ≤ L-v.length := by
@@ -25,6 +26,7 @@ theorem scs_cap (F : List Word) (L : ℕ) (h : ∀ v ∈ F, v.length ≤ L) :
   have := lev_band v y
   omega
 
+/-- **Lemma 14** (`lem:cap`). Truncation and the deletion budgets give a subsequence of prescribed length. -/
 theorem lcs_cap (F : List Word) (L : ℕ) (h : ∀ v ∈ F, L ≤ v.length) :
     (∃ y : Word, L ≤ y.length ∧ ∀ v ∈ F, y.Sublist v) ↔
       ∃ y : Word, y.length = L ∧ ∀ v ∈ F, lev v y ≤ v.length-L := by

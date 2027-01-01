@@ -39,6 +39,7 @@ theorem edge_mono (W : Word) (r : ℕ) : Monotone (edge W r) := by
   intro k
   exact (le_min (edge_le W r k) (Nat.le_add_right _ _)).trans (edge_floor W r k)
 
+/-- **Lemma 3** (`lem:partition`). The greedy partition reaches the end of the anchor. -/
 theorem edge_last (W : Word) (r : ℕ) : edge W r (finalSeg W r + 1) = W.length := by
   have grows (n : ℕ) : min W.length n ≤ edge W r n := by
     induction n with
@@ -58,6 +59,7 @@ private theorem edge_before {W : Word} {r k : ℕ} (h : k < finalSeg W r) :
   refine lt_of_le_of_ne (edge_le ..) fun eq => h.not_ge ?_
   exact Nat.sInf_le (s := {j | edge W r (j+1) = W.length}) eq
 
+/-- **Lemma 3** (`lem:partition`). Every nonfinal segment has at least the base length. -/
 theorem edge_step {W : Word} {r k : ℕ} (h : k < finalSeg W r) :
     edge W r k + B r ≤ edge W r (k+1) := by
   have := edge_floor W r k
@@ -69,6 +71,7 @@ theorem edge_final_pos {W : Word} {r k : ℕ} (h : k < finalSeg W r) :
   exact (lt_min (edge_before h) (Nat.lt_add_of_pos_right (B_pos r))).trans_le
     (edge_floor W r (k+1))
 
+/-- **Lemma 3** (`lem:partition`). Adjacent segments taken together have no short period. -/
 theorem edge_pair {W : Word} {r k : ℕ} (h : k < finalSeg W r) :
     ∀ p, 0 < p → p ≤ D r →
       ¬windowPeriod (glyph W) (edge W r k) (edge W r (k+2)-edge W r k) p := by
@@ -78,6 +81,7 @@ theorem edge_pair {W : Word} {r k : ℕ} (h : k < finalSeg W r) :
   apply (edge_final_pos h).not_ge
   exact far.trans (by rw [edge]; exact le_max_right ..)
 
+/-- **Lemma 3** (`lem:partition`). A segment longer than the base length has the selected short period. -/
 theorem cycle_spec {W : Word} {r k : ℕ} (h : edge W r k + B r < edge W r (k+1)) :
     cycleLen W r k ∈ shortPeriods W r (edge W r k) (edge W r (k+1)) := by
   have eq : edge W r (k+1) = farthest W r (edge W r k) := by

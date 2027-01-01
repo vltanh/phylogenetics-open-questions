@@ -52,27 +52,34 @@ private theorem subPath {s t : Word} (h : s.Sublist t) :
   | cons_cons a _ ih =>
     exact (ih.pair (a:=a) (b:=a) (i:=0) (Or.inl rfl)).more (by simp)
 
+/-- **Lemma 1** (`lem:distance`). A unit alignment of cost at most the budget exists exactly when the distance meets the budget. -/
 theorem lev_iff (s t : Word) (n : ℕ) : lev s t ≤ n ↔ Path n s t := by
   exact ⟨(best s t).more, fun h => Nat.sInf_le (s:={n | Path n s t}) h⟩
 
+/-- **Lemma 1** (`lem:distance`). Symmetry of alignment distance. -/
 theorem lev_symm (s t : Word) : lev s t = lev t s := by
   exact le_antisymm ((lev_iff ..).mpr (reversePath (best t s)))
     ((lev_iff ..).mpr (reversePath (best s t)))
 
+/-- **Lemma 1** (`lem:distance`). Triangle inequality by composing alignment paths. -/
 theorem lev_triangle (s t u : Word) : lev s u ≤ lev s t + lev t u := by
   exact (lev_iff ..).mpr (chainPath (best s t) (best t u))
 
+/-- **Lemma 1** (`lem:distance`). Length difference bounded by distance. -/
 theorem lev_band (s t : Word) :
     s.length ≤ t.length + lev s t ∧ t.length ≤ s.length + lev s t := by
   exact (best s t).band
 
+/-- **Lemma 1** (`lem:distance`). Upper bound by the larger length. -/
 theorem lev_max (s t : Word) : lev s t ≤ max s.length t.length := by
   exact (lev_iff ..).mpr (pairing s t)
 
+/-- **Lemma 1** (`lem:distance`). Subadditivity under concatenation. -/
 theorem lev_append (s t u v : Word) :
     lev (s ++ u) (t ++ v) ≤ lev s t + lev u v := by
   exact (lev_iff ..).mpr ((best s t).append (best u v))
 
+/-- **Lemma 1** (`lem:distance`). Equality in the oriented length bound is equivalent to subsequence containment. -/
 theorem length_tight (s t : Word) :
     s.length + lev s t = t.length ↔ s.Sublist t := by
   refine ⟨tightPath (best s t),fun h => ?_⟩
@@ -81,6 +88,7 @@ theorem length_tight (s t : Word) :
   have := h.length_le
   omega
 
+/-- **Lemma 1** (`lem:distance`). Letter maps do not increase distance. -/
 theorem lev_map (f : ℕ → ℕ) (s t : Word) : lev (s.map f) (t.map f) ≤ lev s t := by
   apply (lev_iff ..).mpr
   generalize hk : lev s t = n

@@ -26,8 +26,7 @@ private theorem run_displacement {W : Word} {r : ℕ} {a b c : Duo} {m : List Du
   have base : P c := Nat.add_comm _ _
   exact fun d hd => (uniform d hd).mp ((uniform c hc).mpr base)
 
-/-- Lemma `lem:privateblock`. A changed segment belongs to a separated block
-whose segment range and exterior margins contain no row event. -/
+/-- **Proposition 6** (`prop:transfer`). A changed segment index belongs to a separated group away from row edits. -/
 theorem private_block {W : Word} {r : ℕ} {v : List Duo} {z : List Event} (ok : coupled W r z v)
     (bad : ∃ d ∈ v, tile W r d.1 ≠ tile W r d.2) :
     ∃ l m u a b, v = l++m++u ∧ 0 < m.length ∧ a ≤ b ∧ b ≤ finalSeg W r ∧

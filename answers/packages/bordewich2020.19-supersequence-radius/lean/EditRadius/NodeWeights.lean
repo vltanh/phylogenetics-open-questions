@@ -9,6 +9,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 29** (`lem:joint`). Slot data of the stated sizes admit a weight law with bounded mass and bounded penalties. -/
 theorem node_law {q : ℕ} (U A : Fin q → Word) (D E r : ℕ) (hf : fits U A D E r) :
     rule U A D E r (weight U A D E r) ∧
     ∀ c, penalty (gapFee U A E) c ≤ maxFee D E r := by

@@ -80,6 +80,7 @@ theorem visit_ok (h : visit f cap j w = some x) :
       obtain ⟨z,b,c⟩ := ih hv
       exact ⟨sub.trans z,by omega,c⟩
 
+/-- **Theorem A** (`ext:insert`). The returned word is a common supersequence within the cap. -/
 theorem returned_witness (f : Family) (cap : Nat) (x : Word) (hx : solve f cap = some x) :
     x.length ≤ cap ∧ covers f x := by
   by_cases short : cap < (anchor f).length
@@ -113,6 +114,7 @@ theorem size_limit (f : Family) (cap j : ℕ) (w) :
       rw [smul_eq_mul,length_map] at bound
       exact bound.trans (Nat.mul_le_mul_right _ l)
 
+/-- **Theorem A** (`ext:insert`). Geometric sum bound for the direct insertion search tree. -/
 theorem node_bound (f : Family) (cap : Nat) (_h : (anchor f).length ≤ cap) :
     nodes f cap (cap - (anchor f).length) (anchor f) ≤
       treeBound (cap - shortestLength f + 1) (cap - (anchor f).length) :=

@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 21** (`lem:reward`). The number of successful tests on a choice word is the base reward plus the earned edge rewards. -/
 theorem choice_count (k : ℕ) (V : Finset ℕ) (G : Edges) (f : ℕ → ℕ)
     (hf : assignment (k+1) V f) :
     ballCount (k+1) (k+1) (choiceText f) (instanceRows k V G) =
@@ -80,6 +81,7 @@ private theorem coverage_length {k l e b c H : ℕ} (hk : 2 ≤ k) (he : 0 < e)
     _ = k*d*((k+1)*e) := by ring
     _ ≤ k*d*b := Nat.mul_le_mul_left _ hb.le
 
+/-- **Theorem C** (`ext:hard`). A successful ordered selection is equivalent to reaching the required number of distance tests. -/
 theorem discard_reduction (k : ℕ) (V : Finset ℕ) (G : Edges) (hk : 2 ≤ k)
     (hv : V.Nonempty) :
     picked k V G ↔ ∃ l x, enoughRows k V G ≤ ballCount l (k+1) x (instanceRows k V G) := by

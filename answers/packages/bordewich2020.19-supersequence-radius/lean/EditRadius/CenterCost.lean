@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Equation 6** (`eq:outnodes`). Bound on the sum of visited states over anchors and profiles for the center search. -/
 theorem center_nodes {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
     (A : Finset ℕ) (C : Finset I) :
     centerWork T b t r A C ≤ C.card*(4*(radix r)^7+1)^r*((t+1)*querySize r+1)^(3*r) := by

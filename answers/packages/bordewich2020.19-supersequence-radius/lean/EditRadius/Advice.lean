@@ -26,7 +26,7 @@ private theorem sample_bound {I : Type} (t : ℕ) (S : Finset I) :
     exact (exists_subset_card_eq (show t+1 ≤ S.card from h)).choose_spec.2.le
   · simp
 
-/-- In `lem:advise`, adding the sampled view bounds controls the number of suggested keys. -/
+/-- **Equation 6** (`eq:outnodes`). A selection of failed rows gives a bounded set of candidate keys. -/
 theorem advice_count {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
     (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (xs : List (Shape r)) (J : Finset Key) :
     (advice T b t P r W A xs J).card ≤ (t+1)*querySize r := by

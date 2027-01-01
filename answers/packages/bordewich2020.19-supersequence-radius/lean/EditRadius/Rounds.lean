@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Theorem B** (`ext:sample`). Iteration on remaining indices preserves the number of failures up to the threshold. -/
 theorem repeat_sample {I : Type} (T : I → Word) (b : I → ℕ) (C : ℕ)
     (one : ∀ F : Finset I, ∃ S ⊆ F, S.card ≤ C ∧ ∀ X, (∀ i ∈ S, lev (T i) X ≤ b i) →
       ∀ i ∈ F, lev (T i) X ≤ b i) (F : Finset I) (m : ℕ) :

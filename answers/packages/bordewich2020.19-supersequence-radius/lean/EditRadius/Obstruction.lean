@@ -9,6 +9,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Theorem B** (`ext:sample`). A minimal infeasible list of equal length binary words attains the exponential lower bound with multiplicity. -/
 theorem binary_obstruction (r t : ℕ) :
     let I := (Fin (r+1) → Bool) × Fin (t+1)
     Fintype.card I = (t+1)*2^(r+1) ∧

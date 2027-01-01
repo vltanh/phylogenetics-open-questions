@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Proposition 6** (`prop:transfer`). The observed keys and profile transfer an accepting comparison to a legal trial script. -/
 theorem transfer_distance {W : Word} {A : Finset ℕ} {r : ℕ} {s t z : List Event}
     (hs : legal W.length A 0 s) (ht : legal W.length A 0 t)
     (hz : legal W.length A 0 z) (sz : z.length ≤ 2*r)
@@ -33,6 +34,7 @@ theorem transfer_distance {W : Word} {A : Finset ℕ} {r : ℕ} {s t z : List Ev
   simp only [lefts, rights] at cost saving ⊢
   omega
 
+/-- **Proposition 6** (`prop:transfer`). Budget transfer for the greedy partition of any anchor. -/
 theorem anchor_transfers (W : Word) (A : Finset ℕ) (r : ℕ) (X : Word) :
     transfers (partitionGrid W r) r W A X := by
   intro s t z hs opt size ht hz sz hp hk b hb path

@@ -23,8 +23,7 @@ private theorem sampled_row {I : Type} {t : ℕ} {S U : Finset I}
   obtain ⟨i, hi, hmiss⟩ := not_subset.mp miss
   exact ⟨i, hi, h.1 hi, hmiss⟩
 
-/-- Along the solution profile in `thm:search`, trials constrained by solution keys
-either succeed or reveal another such key. -/
+/-- **Lemma 7** (`lem:search`). Following keys of a shortest feasible script leads to a successful trial. -/
 theorem finds_profile {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
     (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (lengthOK : ℕ → Prop)
     (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))

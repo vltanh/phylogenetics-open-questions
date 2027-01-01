@@ -11,6 +11,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Equation 13** (`eq:mednodes`). Bounds on distinct candidates and visited states in the template search. -/
 theorem median_nodes {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i₀ : I) (d : ℕ)
     (insideT : ∀ i, inside A (T i)) (diam : ∀ i j, lev (T i) (T j) ≤ d) :
     (medCandidates (T i₀) T A (2*d)).card ≤ medWork (T i₀) T A (2*d) ∧

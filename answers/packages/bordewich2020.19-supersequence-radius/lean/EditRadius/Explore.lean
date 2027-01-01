@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 7** (`lem:search`). A search that always has a new correct key unless successful reaches a successful state. -/
 theorem reach {κ : Type} [DecidableEq κ] (moves : Finset κ → Finset κ)
     (K : Finset κ) (ok : Finset κ → Prop) (d : ℕ) (bound : K.card ≤ d)
     (progress : ∀ J ⊆ K, ok J ∨ ∃ a ∈ moves J, a ∈ K ∧ a ∉ J) :
@@ -35,6 +36,7 @@ theorem branch_bound (B d : ℕ) : B*(B+1)^d + 1 ≤ (B+1)^(d+1) := by
   rw [pow_succ', add_mul, one_mul]
   exact Nat.add_le_add_left (Nat.one_le_pow _ _ (Nat.succ_pos _)) _
 
+/-- **Lemma 7** (`lem:search`). Bound on distinct states for a search with bounded branching and depth. -/
 theorem visits_bound {κ : Type} [DecidableEq κ] (moves : Finset κ → Finset κ)
     (B : ℕ) (arity : ∀ J, (moves J).card ≤ B) (d : ℕ) (J : Finset κ) :
     (visits moves d J).card ≤ (B+1)^d := by
@@ -53,6 +55,7 @@ theorem codes_iff (α : Type) [Fintype α] [DecidableEq α] (d : ℕ) (xs : List
   | zero => simp [codes]
   | succ d ih => cases xs <;> simp [codes, ih]
 
+/-- **Lemma 4** (`lem:profile`). Bound on the number of lists of labels of bounded length. -/
 theorem codes_bound (α : Type) [Fintype α] [DecidableEq α] (d : ℕ) :
     (codes α d).card ≤ (Fintype.card α + 1)^d := by
   induction d with

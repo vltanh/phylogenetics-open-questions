@@ -23,6 +23,7 @@ private theorem legal_expand {i j : ℕ} {s : List Event} {A B : Finset ℕ}
   obtain ⟨lo, hi, action, letters⟩ := events e he
   exact ⟨lo, hi, action, fun c hc => sub (letters c hc)⟩
 
+/-- **Proposition 19** (`prop:sample`). Exchanging the roles of the compared row and the trial transfers a test. -/
 theorem sample_transfer {W S T X : Word} {r : ℕ}
     (size : lev W S ≤ 2*r) (hx : lev W X ≤ r) (good : lev S X ≤ r)
     (p : profile (partitionGrid W (2*r)) (2*r) W none (rowScript W S) =

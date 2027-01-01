@@ -10,6 +10,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 13** (`lem:move`). Moving a periodic box cannot increase the cost on a row that avoids the source box. -/
 theorem float_box {W : Word} {A : Finset ℕ} {r a b p i j k d : ℕ} {l m m' u z : List Event}
     (g : Box W r a b p i j) (s : zone W A r i j l m u)
     (g' : Box W r a b p k d) (s' : zone W A r k d l m' u)

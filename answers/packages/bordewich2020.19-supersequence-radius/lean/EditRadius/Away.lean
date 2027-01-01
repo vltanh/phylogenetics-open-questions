@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 27** (`lem:clean`). The optimal placement gives an exact comparison if the missing starts are unmentioned. -/
 theorem node_clean {I : Type} {W X : Word} {A K : Finset ℕ} {T : I → Word}
     {r : ℕ} {z : I → List Event} {J : Finset Start} {ss : List Slot} {xs : List ℕ}
     (mem : ss ∈ listsOf (slotsOf W r K A) r) (p : placed W r J 0 ss xs)

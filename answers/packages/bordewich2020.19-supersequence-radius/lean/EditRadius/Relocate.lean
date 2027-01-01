@@ -16,8 +16,7 @@ private theorem copies_commute (U : Word) (c d : ℕ) :
     copies U c ++ copies U d = copies U d ++ copies U c := by
   rw [copies_append, copies_append, Nat.add_comm c d]
 
-/-- Lemma `lem:relocate`. Shifting an interval between period boundaries moves a power
-of the period word across the replacement, which is itself a power of that word. -/
+/-- **Lemma 13** (`lem:move`). Translation through whole periods preserves the word obtained by inserting a common power. -/
 theorem relocate {W : Word} {A : Finset ℕ} {a b p i j k l : ℕ} {s t : List Event}
     (hp : 0 < p) (per : windowPeriod (glyph W) a (b-a) p) (hb : b ≤ W.length)
     (hi : a ≤ i) (hij : i ≤ j) (hj : j ≤ b)

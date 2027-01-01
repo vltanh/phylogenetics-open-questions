@@ -42,6 +42,7 @@ theorem layout_of {W : Word} {r q i : ℕ} {J : Finset Start} {ss : List Slot} {
       simpa only [List.length_cons, step, inst, draw] using
         Layout.cat disjoint lead (ih tail h.2)
 
+/-- **Lemma 26** (`lem:canonical`). A greedy placement yields the required layout for the auxiliary words. -/
 theorem node_layout {I : Type} {W : Word} {r : ℕ} {z : I → List Event} {ss : List Slot}
     {J : Finset Start} {xs : List ℕ} (h : placed W r J 0 ss xs) :
     let N := nodeFor W r z ss J

@@ -28,6 +28,7 @@ private theorem side_bill_lt {E p : ℕ} (hp : 0 < p) {w : Count E → ℕ}
         (by positivity)
     _ = _ := by ring
 
+/-- **Lemma 28** (`lem:round`). Combined integer weights give the scalar inequality and its equality certificate with bounded mass. -/
 theorem combine_weights (E p l : ℕ) (hp : 0 < p) (hl : l ≤ p*E)
     (g : Count E → ℕ) (hg : g 0 = l)
     (len : ∀ c, Nat.dist (p*c.val) l ≤ g c) :
@@ -62,6 +63,7 @@ theorem combine_weights (E p l : ℕ) (hp : 0 < p) (hl : l ≤ p*E)
         Nat.add_le_add_left (Nat.le_mul_of_pos_right _ (by positivity)) _
       _ = _ := by unfold K; ring
 
+/-- **Lemma 29** (`lem:joint`). Scalar rounding for distances from the output of a slot to powers of a nonempty period. -/
 theorem power_weights (A U : Word) (E : ℕ) (hu : 0 < U.length)
     (len : A.length ≤ U.length*E) :
     ∃ w : Count E → ℕ,

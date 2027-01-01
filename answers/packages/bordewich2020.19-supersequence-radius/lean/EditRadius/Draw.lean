@@ -51,6 +51,7 @@ theorem shift_draw {W : Word} {r i x y k : ℕ} {J : Finset Start} {s : Slot}
   simp only [pureSlot,periodAt,active,ite_true,motif,List.append_nil,List.append_assoc,
     copies_append,Nat.add_comm c]
 
+/-- **Lemma 26** (`lem:canonical`). The word obtained from period powers is independent of the placement. -/
 theorem draw_same {W : Word} {r i : ℕ} {J : Finset Start} {ss : List Slot} {xs ys : List ℕ}
     (hx : placed W r J i ss xs) (hy : placed W r J i ss ys) (c : ℕ → ℕ) :
     draw W r J c i ss xs = draw W r J c i ss ys := by

@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Theorem C** (`ext:hard`). Number of unordered position pairs tested in the edge rows. -/
 theorem pair_count (k : ℕ) : (pairsOf k).card = k.choose 2 := by
   induction k with
   | zero => simp [pairsOf]
@@ -33,6 +34,7 @@ theorem pair_count (k : ℕ) : (pairsOf k).card = k.choose 2 := by
       omega
     rw [eq,card_union_of_disjoint dis,size,ih,Nat.choose_succ_succ,Nat.choose_one_right]
 
+/-- **Theorem C** (`ext:hard`). Successful ordered selections are equivalent to cliques for symmetric loopless graphs. -/
 theorem clique_iff (k : ℕ) (V : Finset ℕ) (G : Edges)
     (symm : ∀ i j, (i,j) ∈ G → (j,i) ∈ G)
     (irref : ∀ i, (i,i) ∉ G) :

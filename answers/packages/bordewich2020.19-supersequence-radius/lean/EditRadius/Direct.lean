@@ -42,6 +42,7 @@ theorem exact_extremes (f : List Word) (m M : ℕ)
       split <;> rcases p with h|(rfl|h) <;> first | exact .inr h | left; omega
   exact aux f [] (.inr hu)
 
+/-- **Corollary 16** (`cor:insert`). A failed length cap has a failing sublist bounded by the direct insertion tree and its anchor. -/
 theorem insertion_obstruction (f : List Word) (m M L : ℕ)
     (bounds : ∀ w ∈ f, m ≤ w.length ∧ w.length ≤ M)
     (lo : ∃ w ∈ f, w.length = m) (hi : ∃ w ∈ f, w.length = M) (fit : M ≤ L)

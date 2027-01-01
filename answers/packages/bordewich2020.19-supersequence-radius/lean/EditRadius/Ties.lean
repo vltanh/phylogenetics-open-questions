@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 30** (`lem:ties`). Equality of the weighted mean and the upper cost forces the same cost for every placement. -/
 theorem same_cost {A : Type} [Fintype A] [Nonempty A] (Z : A → Word)
     (d : A → A → ℕ) (g w : A → ℕ) (law : rounds d g w)
     (near : ∀ c e, lev (Z c) (Z e) ≤ d c e)

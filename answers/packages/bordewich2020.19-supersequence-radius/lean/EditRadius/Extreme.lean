@@ -84,7 +84,7 @@ private theorem paired_extremes (ha : g a = Nat.dist (p*a.val) l)
 
 end
 
-/-- The auxiliary weights of `lem:round` use the nearest tight counts on either side of `l/p`. -/
+/-- **Lemma 28** (`lem:round`). Auxiliary weights witness equality at the tight exponents. -/
 theorem extreme_weights (E p l : ℕ) (hp : 0 < p) (g : Count E → ℕ)
     (hg : g 0 = l) :
     ∃ w, sideLaw p l g w := by

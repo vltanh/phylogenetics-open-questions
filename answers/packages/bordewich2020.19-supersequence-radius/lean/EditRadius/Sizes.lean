@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 4** (`lem:profile`). Size of the event label alphabet. -/
 theorem profile_count (r : ℕ) :
     Fintype.card (Shape r) = 4*(radix r)^7 := by
   simp [Shape]
@@ -29,6 +30,7 @@ private theorem label_count (P : Grid) (j : ℕ) (a : Event) :
   refine (card_insert_le _ _).trans (Nat.add_le_add_right ?_ 1)
   exact (card_insert_le _ _).trans (Nat.add_le_add_right (emit_count j a) 1)
 
+/-- **Lemma 5** (`lem:keys`). Upper bound on the number of tagged keys of a script. -/
 theorem key_count (P : Grid) (j : ℕ) (s : List Event) :
     (traceKeys P j s).card ≤ 3*s.length := by
   induction s generalizing j with
@@ -53,6 +55,7 @@ private theorem local_count (P : Grid) (r : ℕ) (a : Event) :
         (card_image_le.trans (around_count ..)) (card_image_le.trans (around_count ..)))
     _ = _ := by omega
 
+/-- **Lemma 5** (`lem:keys`). Upper bound on a query from a row script of length at most twice the radius. -/
 theorem query_count (P : Grid) (r : ℕ) (s : List Event) (hs : s.length ≤ 2*r) :
     (query P r s).card ≤ querySize r := by
   unfold query querySize

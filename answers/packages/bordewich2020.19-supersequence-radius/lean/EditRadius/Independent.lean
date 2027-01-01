@@ -29,6 +29,7 @@ private theorem coordinate_bill {ι A : Type} [Fintype ι] [Fintype A] [Decidabl
   intro j hj
   simp [mass,z,(mem_erase.mp hj).1]
 
+/-- **Lemma 29** (`lem:joint`). Products preserve the rounding inequality and the equality witness. -/
 theorem joint_weights {ι A : Type} [Fintype ι] [Fintype A] [DecidableEq ι]
     (d : ι → A → A → ℕ) (g w : ι → A → ℕ)
     (h : ∀ i, rounds (d i) (g i) (w i)) :

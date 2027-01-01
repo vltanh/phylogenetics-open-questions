@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 18** (`lem:reps`). Bounded representatives preserve avoidance of every query of bounded size. -/
 theorem disjoint_reps {I K : Type} [DecidableEq K] (F : Finset I) (L : I → Finset K)
     (b d : ℕ) (size : ∀ i ∈ F, (L i).card ≤ b) :
     ∃ S ⊆ F, S.card ≤ (1+b*d)^b ∧ ∀ Q : Finset K, Q.card ≤ d →

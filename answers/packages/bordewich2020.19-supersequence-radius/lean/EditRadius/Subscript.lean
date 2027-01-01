@@ -32,7 +32,7 @@ private theorem skip_first {W : Word} {i j : ℕ} {a : Event} {t : List Event} {
   rw [part_earlier (start.trans step) stop hj ht.2, ← sl_join W start step]
   exact (lev_iff ..).mpr (((Path.refl _ 0).append column).append (Path.refl _ 0))
 
-/-- In `lem:subscript`, the number of omitted events bounds the distance between outputs. -/
+/-- **Lemma 2** (`lem:script`). The number of omitted events bounds the distance between the outputs of a script and its sublist. -/
 theorem subscript {W : Word} {i j : ℕ} {s t : List Event} {A : Finset ℕ}
     (hi : i ≤ j) (hj : j ≤ W.length) (sub : s.Sublist t) (ht : legal j A i t) :
     lev (part W i j s) (part W i j t) + s.length ≤ t.length := by
@@ -61,6 +61,7 @@ theorem sub_cost {W : Word} {s t : List Event} {A : Finset ℕ}
   simpa only [part, sl, List.take_length, List.drop_zero] using
     subscript (W:=W) (Nat.zero_le _) le_rfl sub ht
 
+/-- **Lemma 2** (`lem:script`). Any subscript of a shortest script is shortest for its own output. -/
 theorem sub_opt {W : Word} {s t : List Event} {A : Finset ℕ}
     (sub : s.Sublist t) (ht : legal W.length A 0 t)
     (opt : t.length = lev W (write 0 W t)) : s.length = lev W (write 0 W s) := by

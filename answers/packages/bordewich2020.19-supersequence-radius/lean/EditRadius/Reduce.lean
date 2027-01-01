@@ -19,6 +19,7 @@ theorem coupled_sub {W : Word} {r : ℕ} {u v : List Duo} {z : List Event}
     (ok : coupled W r z v) (sub : u.Sublist v) : coupled W r z u := by
   exact ⟨fun d hd => ok.1 d (sub.subset hd), ok.2.sublist sub⟩
 
+/-- **Proposition 6** (`prop:transfer`). Removing the groups whose segment indices differ pays for restoring their partners. -/
 theorem reduce_segments {W : Word} {A : Finset ℕ} {r : ℕ} {v : List Duo} {z : List Event}
     (ok : coupled W r z v) (hs : legal W.length A 0 (lefts v))
     (hz : legal W.length A 0 z) (sz : z.length ≤ 2*r)

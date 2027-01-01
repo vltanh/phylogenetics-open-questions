@@ -8,8 +8,7 @@ namespace EditRadius
 
 open Finset
 
-/-- Lemma `lem:origins`. A copied letter's position differs from its anchor coordinate
-by at most the script length, with the output indexed from the slice start. -/
+/-- **Lemma 8** (`lem:quiet`). A letter in the output comes from an emission or a nearby copied anchor letter. -/
 theorem output_origin {W : Word} {i j t c : ℕ} {A : Finset ℕ} {s : List Event}
     (hi : i ≤ j) (hj : j ≤ W.length) (hs : legal j A i s)
     (hit : (part W i j s)[t]? = some c) :

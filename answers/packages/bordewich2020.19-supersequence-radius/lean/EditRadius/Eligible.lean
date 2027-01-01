@@ -9,6 +9,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 23** (`lem:eligible`). Every event of a shortest script for a median within the distance bounds lies in an eligible segment. -/
 theorem median_segments {I : Type} [Fintype I] [Nonempty I] {W X : Word} {T : I → Word}
     {A : Finset ℕ} {r : ℕ} {s : List Event} {z : I → List Event}
     (opt : minimumSum T X) (dist : ∀ i, lev (T i) X ≤ r)

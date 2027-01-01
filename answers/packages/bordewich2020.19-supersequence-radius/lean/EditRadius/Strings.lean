@@ -13,6 +13,7 @@ theorem private_symbol (r : Row) (m : ℕ) (h : 3 ≤ m) :
   · exact ⟨0,by omega,by simp [rowText]⟩
   · exact ⟨0,by omega,rfl⟩
 
+/-- **Theorem C** (`ext:hard`). Different rows with private fillers have different texts at length at least three. -/
 theorem distinct_rows (m : ℕ) (h : 3 ≤ m) (r s : Row)
     (same : ∀ i < m, rowText r i = rowText s i) : r = s := by
   obtain ⟨i,hi,x⟩ := private_symbol r m h
@@ -20,6 +21,7 @@ theorem distinct_rows (m : ℕ) (h : 3 ≤ m) (r s : Row)
   rcases s with ⟨u,j⟩|⟨e|n⟩ <;> simp [rowText] at x
   all_goals grind
 
+/-- **Theorem C** (`ext:hard`). Every minimizing text has an input at full distance. -/
 theorem exact_radius (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty)
     (l : ℕ) (x : Text)
     (opt : ∀ j y, priced l (k+1) x (instanceRows k V G) ≤ priced j (k+1) y (instanceRows k V G)) :

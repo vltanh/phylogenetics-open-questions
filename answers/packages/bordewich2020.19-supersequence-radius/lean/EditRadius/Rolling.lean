@@ -28,6 +28,7 @@ theorem stage_stays {W : Word} {A : Finset ℕ} {r : ℕ} {z l : List Event} {v 
       rw [h]
       exact gs.proceed hz sz (fun _ nextStage => ih u len nextStage)
 
+/-- **Proposition 6** (`prop:transfer`). Transfer for surviving events with the same segment indices. -/
 theorem fixed_segments_cost {W : Word} {A : Finset ℕ} {r : ℕ} {v : List Duo} {z : List Event}
     (ok : coupled W r z v) (fix : fixedSegments W r v)
     (hs : legal W.length A 0 (lefts v)) (ht : legal W.length A 0 (rights v))

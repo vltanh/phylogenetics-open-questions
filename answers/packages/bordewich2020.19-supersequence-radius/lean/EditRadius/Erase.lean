@@ -9,6 +9,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 10** (`lem:erase`). Removing an isolated group from a shortest script saves at least its event count on a distant row. -/
 theorem erase_span {W : Word} {A : Finset ℕ} {l m u z : List Event} {r a b : ℕ}
     (hs : legal W.length A 0 (l++m++u)) (hz : legal W.length A 0 z) (sz : z.length ≤ 2*r)
     (ab : a ≤ b) (last : b ≤ finalSeg W r)

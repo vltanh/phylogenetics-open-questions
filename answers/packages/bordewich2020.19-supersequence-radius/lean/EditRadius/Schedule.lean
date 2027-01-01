@@ -69,7 +69,7 @@ private theorem consume_track {X T Y : Word} {n k b : ℕ} (a : Track X T n)
         simpa only [sl, f, u, shift_cuts, Nat.add_sub_add_left, List.take_succ_cons,
           List.drop_succ_cons, List.take_length_add_append, List.drop_length_add_append] using span
 
-/-- Lemma `lem:schedule`. Each cut records the target position and cumulative path cost. -/
+/-- **Lemma 8** (`lem:quiet`). A comparison admits consistent cuts with cumulative costs. -/
 theorem path_track {X T : Word} {n : ℕ} (h : Path n X T) : Nonempty (Track X T n) := by
   induction h with
   | nil =>

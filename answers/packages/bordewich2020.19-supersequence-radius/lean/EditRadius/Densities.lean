@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Equation 1** (`eq:diam`). The radius of every median is at most twice any upper bound on the input diameter. -/
 theorem diameter_bound {I : Type} [Fintype I] [Nonempty I] (T : I → Word) (d : ℕ)
     (diam : ∀ i j, lev (T i) (T j) ≤ d) (x : Word)
     (opt : ∀ y, ∑ i, lev x (T i) ≤ ∑ i, lev y (T i)) :
@@ -21,6 +22,7 @@ theorem diameter_bound {I : Type} [Fintype I] [Nonempty I] (T : I → Word) (d :
   intro i
   simpa [two_mul] using (lev_triangle x (T j) (T i)).trans (Nat.add_le_add hj (diam j i))
 
+/-- **Lemma 23** (`lem:eligible`). An edit saving its cost away from some rows must be supported by at least half the rows at a median. -/
 theorem group_support {I : Type} [Fintype I] (T : I → Word) (x y : Word)
     (opt : ∀ z, ∑ i, lev x (T i) ≤ ∑ i, lev z (T i))
     (A : Finset I) (g : ℕ) (pos : 0 < g) (cost : lev x y ≤ g)
@@ -44,6 +46,7 @@ theorem group_support {I : Type} [Fintype I] (T : I → Word) (x y : Word)
     omega
   exact Nat.le_of_mul_le_mul_right h pos
 
+/-- **Lemma 23** (`lem:eligible`). Incidence bound for objects mentioned by a specified fraction of a list. -/
 theorem heavy_bound {I K : Type} [Fintype I] [DecidableEq K] (S : Finset I)
     (hn : S.Nonempty) (near : I → Finset K) (N : ℕ)
     (freq : ∀ i ∈ S, (near i).card ≤ N) (b : ℕ) (A : Finset K)

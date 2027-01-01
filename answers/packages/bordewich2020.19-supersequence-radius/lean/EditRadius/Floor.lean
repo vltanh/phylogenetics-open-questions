@@ -34,7 +34,7 @@ private theorem adjacent_cost {p l h a : ℕ} (hh : h ≤ p) (hm : p*a + h = l) 
     rw [ha, hb]
     ring
 
-/-- In `lem:round`, splitting mass between adjacent counts gives the exact length cost. -/
+/-- **Lemma 28** (`lem:round`). Rounding to neighboring integers attains the length difference in expectation. -/
 theorem adjacent_weights (E p l : ℕ) (hp : 0 < p) (hl : l ≤ p*E) :
     ∃ w : Count E → ℕ, mass w = p ∧
       ∀ c : Count E, bill w (sep p c) = p * Nat.dist (p*c.val) l := by

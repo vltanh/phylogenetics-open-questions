@@ -82,6 +82,7 @@ private theorem layer_suffix (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ)
       obtain ⟨first,tail⟩ := (split_keys ..).mp keys
       exact ⟨a,event_mem_steps hs.1,hs.1,eq.1,first,(ih _ _).mpr ⟨s,hs.2,eq.2,tail⟩⟩
 
+/-- **Lemma 4** (`lem:profile`). Layer feasibility is equivalent to realization of a prescribed profile and keys. -/
 theorem layer_spec (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ)
     (K : Finset Key) (xs : List (Shape r)) :
     layer P r W A K 0 none xs ↔
@@ -101,6 +102,7 @@ private theorem profile_bits (P : Grid) (r : ℕ) (W : Word) (prev : Option Even
     simp only [profile,List.countP_cons,read,emit]
     exact ⟨rfl,rfl⟩
 
+/-- **Lemma 4** (`lem:profile`). All realizations of a profile have the same output length. -/
 theorem equal_output_length (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ)
     (s t : List Event) (hs : legal W.length A 0 s) (ht : legal W.length A 0 t)
     (hp : profile P r W none s = profile P r W none t) :

@@ -38,8 +38,7 @@ private theorem split_estimate {q n : ℕ} {U A : Fin q → Word} {c : Fin q →
     · exact (left.2 i hi).trans (Nat.add_le_add_left (Nat.le_add_right n m) _)
     · exact (right.2 i hi).trans (Nat.add_le_add_left (Nat.le_add_left m n) _)
 
-/-- Lemma `lem:clean`. The exponents of a split comparison give an admissible vector
-whose distance and fees fit within the original comparison cost. -/
+/-- **Lemma 27** (`lem:clean`). For a row with simultaneous cuts the auxiliary upper cost is at most the true cost. -/
 theorem clean_bound {I K : Type} (N : Node I K) (D E r : ℕ)
     (hf : fits N.U N.A D E r) (X T : Word) (h : cleanRow N X T r) :
     upperCost (restrictTo N.Z E) (penalty (gapFee N.U N.A E)) T ≤ lev T X := by

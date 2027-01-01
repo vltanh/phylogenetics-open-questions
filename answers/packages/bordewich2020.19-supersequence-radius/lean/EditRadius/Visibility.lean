@@ -26,8 +26,7 @@ def sameMark (W : Word) (r : ℕ) (d : Duo) :=
 theorem near_mem {x v d : ℕ} (lo : x ≤ v+d) (hi : v ≤ x+d) : x ∈ around v d := by
   exact mem_image.mpr ⟨x+d-v, mem_range.mpr (by omega), by omega⟩
 
-/-- In `lem:visible`, the event tag selects the corresponding segment, coordinate,
-or emission key of the trial. -/
+/-- **Proposition 6** (`prop:transfer`). A tagged key in the query forces agreement of the corresponding data. -/
 theorem view_label {W : Word} {r j : ℕ} {z : List Event} {e f : Event} (hj : j < r)
     (h : labelKeys (partitionGrid W r) j e ∩ query (partitionGrid W r) r z ⊆
       labelKeys (partitionGrid W r) j f) :

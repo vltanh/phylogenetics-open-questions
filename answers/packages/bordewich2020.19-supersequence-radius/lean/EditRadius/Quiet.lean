@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 8** (`lem:quiet`). Some interval between successive cuts has zero cost when the number of intervals exceeds the budget. -/
 theorem Track.quiet {X T : Word} {n : ℕ} (a : Track X T n) (b : ℕ → ℕ)
     (m : ℕ) (hm : n < m) (hb : ∀ i < m, b i ≤ b (i+1)) (he : b m ≤ X.length) :
     ∃ j < m, a.u (b j) = a.u (b (j+1)) := by

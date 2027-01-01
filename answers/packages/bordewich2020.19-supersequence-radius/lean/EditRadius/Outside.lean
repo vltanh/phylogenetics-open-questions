@@ -28,8 +28,7 @@ private theorem finish_in_segment {W : Word} {e : Event} (r : ℕ) (he : advance
     exact he
   exact (Nat.add_le_add_left (Bool.toNat_le e.read) e.pos).trans before
 
-/-- Lemma `lem:outside`. The outer segment boundaries enclose a copied interval of the row
-and separate the middle script from the surrounding events. -/
+/-- **Lemma 10** (`lem:erase`). The row copies the anchor across an isolated group and the available margins on both sides. -/
 theorem exterior {W : Word} {A : Finset ℕ} {l m u z : List Event} {r a b : ℕ}
     (hs : legal W.length A 0 (l++m++u)) (hz : legal W.length A 0 z) (sz : z.length ≤ 2*r)
     (ab : a ≤ b) (last : b ≤ finalSeg W r)

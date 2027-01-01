@@ -17,8 +17,7 @@ private theorem intervals_fit (r : ℕ) : 3*D r*(r+1) ≤ H r := by
     _ = 3*(D r)^2 := by ring
     _ ≤ H r := Nat.mul_le_mul_right _ (by decide : 3 ≤ 100)
 
-/-- Lemma `lem:phase`. The periodic extensions agree for a full period starting
-at the first source boundary in the matching test interval. -/
+/-- **Lemma 9** (`lem:cuts`). A quiet periodic window admits a comparison cut at period boundaries. -/
 theorem Track.phase_cut {W X T : Word} {r n i j x y a b l p : ℕ}
     (t : Track X T n) (hn : n ≤ r)
     (sx : Stretch W X l (l+H r) x) (st : Stretch W T i j y)

@@ -21,6 +21,7 @@ private theorem all_rows {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ
   rw [center_alphabet T b 0 r A _ hi ht ha _ (by simp)]
   simp only [no_failures]
 
+/-- **Lemma 14** (`lem:cap`). The prescribed length search with insertion budgets decides bounded common supersequence. -/
 theorem supersequence_search {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i₀ : I)
     (L r : ℕ) (ha : A.Nonempty) (ht : ∀ i, inside A (T i))
     (lo : ∀ i, (T i).length ≤ L) (hi : ∀ i, L - (T i).length ≤ r) :
@@ -49,6 +50,7 @@ theorem supersequence_search {I : Type} [Fintype I] (T : I → Word) (A : Finset
   have d := (length_tight (T i) Y).mpr ((ok i).trans (List.sublist_append_left ..))
   omega
 
+/-- **Lemma 14** (`lem:cap`). The prescribed length search with deletion budgets decides common subsequence above a threshold. -/
 theorem subsequence_search {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i₀ : I)
     (L r : ℕ) (ha : A.Nonempty) (ht : ∀ i, inside A (T i))
     (lo : ∀ i, L ≤ (T i).length) (hi : ∀ i, (T i).length - L ≤ r) :

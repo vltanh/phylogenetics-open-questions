@@ -9,6 +9,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Theorem C** (`ext:hard`). The unrestricted sum threshold on words is equivalent to the selection problem. -/
 theorem clique_median (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
     picked k V G ↔ ∃ X, ∑ i, lev (inputWords k V G i) X ≤ costBound k V G := by
   have fits : enoughRows k V G ≤ (instanceRows k V G).card*(k+1) :=
@@ -25,6 +26,7 @@ theorem clique_median (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
   rw [choiceBudget,← word_cost,hx]
   exact (Nat.le_sub_iff_add_le fits).mp h
 
+/-- **Theorem C** (`ext:hard`). Requiring the same sum bound and a radius no greater than the input length gives the same selection problem. -/
 theorem clique_constrained (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
     picked k V G ↔ ∃ X, (∀ i, lev X (inputWords k V G i) ≤ k+1) ∧
       ∑ i, lev (inputWords k V G i) X ≤ costBound k V G := by
@@ -40,6 +42,7 @@ theorem clique_constrained (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonemp
   rintro ⟨X,_,h⟩
   exact (clique_median k V G hv).mpr ⟨X,h⟩
 
+/-- **Theorem C** (`ext:hard`). Passing the required number of tests at radius one less than the input length is equivalent to the selection problem. -/
 theorem clique_outliers (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) (hk : 2 ≤ k) :
     picked k V G ↔ ∃ X, (failed (inputWords k V G) (fun _ => k) X).card ≤ omissions k V G := by
   rw [discard_reduction k V G hk hv]

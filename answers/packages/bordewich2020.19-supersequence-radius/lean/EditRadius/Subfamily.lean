@@ -9,6 +9,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Theorem B** (`ext:sample`). A bounded sublist preserves each truncated failure count simultaneously for all words. -/
 theorem preserve_counts {I : Type} (T : I → Word) (b : I → ℕ) (r t : ℕ)
     (h : ∀ i, b i ≤ r) (F : Finset I) :
     ∃ S ⊆ F, S.card ≤ (t+1)*sampleBound r ∧ ∀ X,

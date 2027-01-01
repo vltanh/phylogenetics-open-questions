@@ -40,6 +40,7 @@ private theorem paint_suffix {W : Word} {A : Finset ℕ} {r : ℕ} {v : List Duo
     obtain ⟨legal', bound⟩ := ih (l++[ink a]) tail step (by simpa using size) (cost.trans d)
     exact ⟨legal', bound.trans cost⟩
 
+/-- **Lemma 11** (`lem:letters`). Replacing the surviving emissions by their partners preserves the distance budget. -/
 theorem paint_all {W : Word} {A : Finset ℕ} {r : ℕ} {v : List Duo} {z : List Event}
     (ok : coupled W r z v) (fix : fixedSegments W r v)
     (hs : legal W.length A 0 (lefts v)) (ht : legal W.length A 0 (rights v))

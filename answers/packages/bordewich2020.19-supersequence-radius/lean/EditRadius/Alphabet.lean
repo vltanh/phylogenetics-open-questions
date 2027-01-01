@@ -26,6 +26,7 @@ theorem inst_inside {W : Word} {r : ℕ} {K A : Finset ℕ} {ss : List Slot} (i 
       exact ⟨⟨fun c hc => hw c (List.mem_of_mem_take (List.mem_of_mem_drop hc)),
         (mem_slot.mp head).2.2.2⟩, ih _ _ (listsOf_mem.mpr ⟨len, tail⟩)⟩
 
+/-- **Theorem D** (`ext:median`). Every median candidate uses only the specified alphabet. -/
 theorem candidates_inside {I : Type} [Fintype I] {W : Word} {T : I → Word} {A : Finset ℕ}
     {r : ℕ} {X : Word} (hw : inside A W) (mem : X ∈ medCandidates W T A r) :
     inside A X := by

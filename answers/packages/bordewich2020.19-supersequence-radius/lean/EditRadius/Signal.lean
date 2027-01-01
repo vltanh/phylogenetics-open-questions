@@ -30,6 +30,7 @@ private theorem price_gap {A : Type} [Nonempty A] (Z : A → Word) (g : A → �
   have := placement a
   omega
 
+/-- **Lemma 31** (`lem:pivot`). A nonempty list of strict rows contains a frequent correct start under the clean row bound. -/
 theorem median_pivot {A I K : Type} [Fintype A] [Nonempty A] [Fintype I]
     [DecidableEq K] (Z : A → Word) (d : A → A → ℕ)
     (g w : A → ℕ) (law : rounds d g w)
@@ -117,6 +118,7 @@ theorem median_pivot {A I K : Type} [Fintype A] [Nonempty A] [Fintype I]
   rw [mul_assoc (2*C*Q)]
   exact bound.trans (Nat.mul_le_mul_left _ h)
 
+/-- **Lemma 31** (`lem:pivot`). Without strict rows all admissible placements have the same distances. -/
 theorem no_signal {A I : Type} [Fintype A] [Nonempty A] [Fintype I]
     (Z : A → Word) (d : A → A → ℕ)
     (g w : A → ℕ) (law : rounds d g w)

@@ -11,7 +11,7 @@ open Finset
 
 def rotating (W : Word) (a p i : ℕ) := glyph W (a + i%p)
 
-/-- In `lem:repetition`, reducing the offset modulo the period preserves the letter. -/
+/-- **Lemma 9** (`lem:cuts`). Equality of anchor letters at equal phases. -/
 theorem period_read {W : Word} {a b p i : ℕ} (hp : 0 < p)
     (per : windowPeriod (glyph W) a (b-a) p) (hi : a ≤ i) (hj : i < b) :
     glyph W i = rotating W a p (i-a) := by

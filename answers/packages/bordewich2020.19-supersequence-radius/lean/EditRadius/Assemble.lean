@@ -9,6 +9,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 27** (`lem:clean`). Assembly of the local comparisons and the unchanged parts. -/
 theorem assemble {q n r i : ℕ} {U A : Fin q → Word} {J : Finset Start}
     {W X T L : Word} {ss : List Slot} {xs : List ℕ} (t : Track X T n)
     (d : Descriptors W r J ss U A) (hp : placed W r J i ss xs)

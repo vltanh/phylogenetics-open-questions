@@ -18,6 +18,7 @@ theorem label_bound (W : Word) (r : ℕ) (K : Finset ℕ) :
   rw [two_mul (2*endMargin r+1)]
   exact (card_union_le ..).trans (Nat.add_le_add (around_count ..) (around_count ..))
 
+/-- **Lemma 24** (`lem:templates`). Bound on the number of templates built from eligible segments. -/
 theorem template_bound (W : Word) (r : ℕ) (K A : Finset ℕ) (hk : K.card ≤ segmentBound r) :
     (listsOf (slotsOf W r K A) r).card ≤ templateBound r A.card := by
   unfold templateBound

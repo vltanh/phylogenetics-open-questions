@@ -27,6 +27,7 @@ theorem start_bound (xs : List ℕ) : (startKeys xs).card ≤ xs.length := by
     rw [startKeys, List.length_cons]
     exact (card_insert_le ..).trans (Nat.add_le_add_right ih 1)
 
+/-- **Equation 11** (`eq:hits`). Bound on the number of tagged starts mentioned by one row. -/
 theorem hits_count (r : ℕ) (z : List Event) (hz : z.length ≤ r) :
     (hitsAt r z).card ≤ hitBound r := by
   rw [hitsAt, card_product, card_range, hitBound]

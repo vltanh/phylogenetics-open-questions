@@ -18,6 +18,7 @@ def witnessed {X T : Word} {n : ℕ} (t : Track X T n) (W : Word) (r : ℕ) (J :
     witnessed t W r J (L ++ sl W i x ++ s.value) (x+s.width) ss xs
   | _, _, _, _ => False
 
+/-- **Lemma 27** (`lem:clean`). The separated boxes give simultaneous comparisons on rows missing the free starts. -/
 theorem slot_witnesses {W X L : Word} {r n i : ℕ} {J : Finset Start}
     {A K : Finset ℕ} {ss : List Slot} {xs : List ℕ} {z : List Event}
     (t : Track X (write 0 W z) n) (hn : n ≤ r)

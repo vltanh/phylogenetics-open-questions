@@ -43,7 +43,7 @@ private theorem event_path {W Y : Word} {i n : ℕ} {A : Finset ℕ} {a : Event}
     | none => exact tail.drop b
     | some c => exact tail.pair (i:=1) (.inr le_rfl)
 
-/-- In `lem:script`, each event copies its intervening prefix and pays for its own column. -/
+/-- **Lemma 2** (`lem:script`). A legal script gives an alignment within its length and preserves alphabet membership. -/
 theorem legal_sound (W : Word) (i : ℕ) (A : Finset ℕ) (s : List Event)
     (h : legal (i+W.length) A i s) :
     Path s.length W (write i W s) ∧
@@ -106,7 +106,7 @@ private theorem record_path {W X : Word} {n : ℕ} {A : Finset ℕ}
       · simp [legal, eventOK, advance, hs, hc]
       · simp [write, advance, hw]
 
-/-- A shortest path records only the edits, omitting all exact copies. -/
+/-- **Lemma 2** (`lem:script`). A shortest legal script exists for every output in the alphabet. -/
 theorem legal_complete (W X : Word) (i : ℕ) (A : Finset ℕ) (ha : inside A X) :
     ∃ s, legal (i+W.length) A i s ∧ write i W s = X ∧ s.length = lev W X := by
   obtain ⟨s, hs, hw, hn⟩ := record_path ((lev_iff W X _).mp le_rfl) i ha
@@ -115,7 +115,7 @@ theorem legal_complete (W X : Word) (i : ℕ) (A : Finset ℕ) (ha : inside A X)
   rw [hw] at path
   exact (lev_iff ..).mpr path
 
-/-- Emissions add letters and reads consume them. -/
+/-- **Lemma 2** (`lem:script`). Output length from the read and emission counts. -/
 theorem census_length (W : Word) (i : ℕ) (A : Finset ℕ) (s : List Event)
     (h : legal (i+W.length) A i s) :
     (write i W s).length + (s.filter Event.read).length =

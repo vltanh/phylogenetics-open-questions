@@ -15,6 +15,7 @@ theorem segment_mem {W : Word} {r k : ℕ} {s : List Event} {e : Event} (he : e 
     k ∈ bySegment W r s := by
   exact mem_biUnion.mpr ⟨e, List.mem_toFinset.mpr he, near_mem h1 h2⟩
 
+/-- **Lemma 23** (`lem:eligible`). Bound on the number of segments mentioned by at least half the rows. -/
 theorem eligible_count {I : Type} [Fintype I] [Nonempty I] (W : Word) (r : ℕ)
     (z : I → List Event) (sz : ∀ i, (z i).length ≤ r) :
     (eligibleSegments W r z).card ≤ segmentBound r := by

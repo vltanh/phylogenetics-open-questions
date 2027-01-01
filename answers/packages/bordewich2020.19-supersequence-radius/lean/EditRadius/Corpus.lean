@@ -9,6 +9,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Theorem C** (`ext:hard`). The required number of successes fits in the constructed row family. -/
 theorem budget_fits (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
     enoughRows k V G ≤ (instanceRows k V G).card := by
   have pairs : (pairsOf k).card ≤ k*k := by
@@ -26,6 +27,7 @@ theorem budget_fits (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
     (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (card_pos.mpr hv)))
     ((pairs.trans pad).trans (Nat.le_add_left ..))
 
+/-- **Theorem C** (`ext:hard`). The encoded words are distinct, with common length equal to the diameter. -/
 theorem hard_shape (k : ℕ) (V : Finset ℕ) (G : Edges) (hk : 2 ≤ k) :
     Function.Injective (inputWords k V G) ∧ (∀ i, (inputWords k V G i).length = k+1) ∧
     (∀ i j, lev (inputWords k V G i) (inputWords k V G j) ≤ k+1) ∧

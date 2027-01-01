@@ -39,6 +39,7 @@ theorem describe_script {W X : Word} {A K : Finset ℕ} {r i : ℕ} {l s : List 
       obtain ⟨ss,xs,desc⟩ := ih s small st.tail
       exact st.join _ _ desc
 
+/-- **Lemma 25** (`lem:cover`). A shortest script in eligible segments has a description by the enumerated slots. -/
 theorem cover_script {W X : Word} {A K : Finset ℕ} {r : ℕ} {s : List Event}
     (hs : legal W.length A 0 s) (hw : inside A W) (size : s.length ≤ r)
     (out : write 0 W s = X) (elig : ∀ e ∈ s, tile W r e ∈ K) :

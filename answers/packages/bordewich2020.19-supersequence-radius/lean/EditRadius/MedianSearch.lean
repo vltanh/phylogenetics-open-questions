@@ -21,6 +21,7 @@ theorem locate_bound {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K → 
   exact heavy_bound _ (ne_empty_iff_nonempty.mp he) (N J).hits L
     (fun i _ => freq J i) _ _ (fun _ ha => (mem_filter.mp ha).2)
 
+/-- **Theorem D** (`ext:median`). The frequent start rule reaches a minimizer given the layout and clean comparison conditions. -/
 theorem median_search {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K → Node I K)
     (T : I → Word) (D E r : ℕ) (X : Word)
     (opt : ∀ Y, ∑ i, lev (T i) X ≤ ∑ i, lev (T i) Y) (F : Finset K) (size : F.card ≤ r)

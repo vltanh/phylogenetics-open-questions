@@ -11,6 +11,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Theorem D** (`ext:median`). A described optimal placement leads to an optimal candidate. -/
 theorem placed_search {I : Type} [Fintype I] {W X : Word} {A : Finset ℕ} {T : I → Word}
     {r : ℕ} {ss : List Slot} {xs : List ℕ} (opt : minimumSum T X)
     (dist : ∀ i, lev (T i) X ≤ r) (insideT : ∀ i, inside A (T i))

@@ -14,8 +14,7 @@ def Carve {X T : Word} {n : ℕ} (t : Track X T n) (L A R U : Word) :=
     A = copies U h ++ sl X x y ++ copies U k ∧
     sl T (t.f x) (t.f y) = copies U v
 
-/-- The cuts of `lem:box` split the box output into a middle word flanked by powers
-of the period word. The corresponding row slice is another power of that word. -/
+/-- **Lemma 12** (`lem:box`). The periodic cuts bound the cost of comparing the middle portion of the box with a power of the period. -/
 theorem carve_box {W : Word} {A : Finset ℕ} {r a b p i j n : ℕ} {l m u z : List Event}
     (g : Box W r a b p i j) (s : zone W A r i j l m u)
     (hz : legal W.length A 0 z) (sz : z.length ≤ 2*r) (away : clearBox r i j z)

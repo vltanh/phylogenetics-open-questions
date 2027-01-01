@@ -12,6 +12,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Theorem D** (`ext:median`). For a nonempty alphabet the template search contains a minimum over all words. -/
 theorem find_median {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i₀ : I) (d : ℕ)
     (ha : A.Nonempty) (insideT : ∀ i, inside A (T i))
     (diam : ∀ i j, lev (T i) (T j) ≤ d) :

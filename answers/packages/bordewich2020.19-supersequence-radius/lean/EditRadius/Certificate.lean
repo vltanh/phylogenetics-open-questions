@@ -72,6 +72,7 @@ theorem failure (b : w.length+j = cap) (h : visit f cap j w = none) :
       obtain ⟨v,hv,vx⟩ := preserve_witness cap w t x wx (c _ (mem_cons_self ..)) hx no
       exact bad v hv x hx vx (weaken (fun _ k => mem_cons_of_mem _ k) c)
 
+/-- **Theorem A** (`ext:insert`). Exactness of the insertion search at a given cap. -/
 theorem decision (f : Family) (cap : Nat) :
     (solve f cap).isSome = true ↔ feasible f cap := by
   constructor
@@ -90,6 +91,7 @@ theorem decision (f : Family) (cap : Nat) :
     obtain ⟨g,s,_,bad⟩ := failure (by omega) e
     exact (bad x hx sub (weaken s c)).elim
 
+/-- **Corollary 16** (`cor:insert`). Failed insertion search has a bounded infeasible sublist. -/
 theorem small_obstruction (f : Family) (cap : Nat) (hn : f ≠ [])
     (hl : (anchor f).length ≤ cap) (h : ¬ feasible f cap) :
     ∃ sub : Family, sub.Sublist f ∧ ¬ feasible sub cap ∧

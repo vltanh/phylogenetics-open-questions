@@ -65,8 +65,7 @@ private theorem run_segment {W : Word} {r : ℕ} {s t : Duo} {m : List Duo}
     rw [same]
   exact fun d hd => (uniform d hd).mp rfl
 
-/-- Lemma `lem:motion`. A block whose first coordinate moves translates within one
-periodic segment, and row events avoid its source span and margins. -/
+/-- **Proposition 6** (`prop:transfer`). A moving block translates inside a single periodic segment. -/
 theorem motion {W : Word} {r : ℕ} {z : List Event} {s t : Duo} {m : List Duo}
     (ok : coupled W r z m) (fix : fixedSegments W r m)
     (hw : ∀ d ∈ m, d.1.pos ≤ W.length ∧ d.2.pos ≤ W.length)

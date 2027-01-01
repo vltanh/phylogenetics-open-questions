@@ -4,6 +4,7 @@ public import EditRadius.Copies
 namespace EditRadius
 open Finset
 
+/-- **Lemma 9** (`lem:cuts`). A short shift matching an interval without short periods must be zero. -/
 theorem zero_displacement (f : ℕ → ℕ) (a b l D : ℕ) (lo : a ≤ b+D) (hi : b ≤ a+D)
     (aper : ∀ p, 0 < p → p ≤ D → ¬windowPeriod f a l p)
     (matchRun : ∀ i < l, f (a+i) = f (b+i)) : a = b := by
@@ -19,6 +20,7 @@ theorem zero_displacement (f : ℕ → ℕ) (a b l D : ℕ) (lo : a ≤ b+D) (hi
   intro j hj
   rw [matchRun _ hj,show b+(j+(a-b)) = a+j by omega]
 
+/-- **Lemma 9** (`lem:cuts`). In equal runs of a primitive periodic word a common period boundary is available. -/
 theorem period_cut (f : ℕ → ℕ) (a b p : ℕ) (cyc : primitivePeriod f p)
     (matchRun : ∀ i < 2*p, f (a+i) = f (b+i)) :
     ∃ j < p, (a+j)%p = 0 ∧ (b+j)%p = 0 := by

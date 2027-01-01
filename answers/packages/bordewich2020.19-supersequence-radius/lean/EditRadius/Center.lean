@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Lemma 7** (`lem:search`). Exact search for solutions within the radius of a given anchor under the transfer condition. -/
 theorem center_search {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
     (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (lengthOK : ℕ → Prop)
     (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))
@@ -52,6 +53,7 @@ theorem center_search {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t
       exact (card_le_card sub).trans he
     · rw [hwrt, hslen]
 
+/-- **Proposition 17** (`prop:outliers`). Trying more anchors than exceptions includes an anchor accepted by any feasible word. -/
 theorem center_any {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
     (A : Finset ℕ) (P : I → Grid) (lengthOK : ℕ → Prop)
     (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))

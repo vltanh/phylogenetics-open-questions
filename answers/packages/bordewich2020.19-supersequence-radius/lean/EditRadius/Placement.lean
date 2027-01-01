@@ -50,6 +50,7 @@ theorem placed_keys {W : Word} {r i : ℕ} {J : Finset Start} {ss : List Slot} {
         rw [startKeys, mem_insert] at mem
         exact mem.resolve_left (fun eq => hk.ne ((congrArg Prod.fst eq).trans len))
 
+/-- **Lemma 24** (`lem:templates`). The greedy placement meets all conditions whenever it returns starts. -/
 theorem greedy_sound {W : Word} {r i : ℕ} {J : Finset Start} {ss : List Slot} {xs : List ℕ}
     (h : greedy W r J i ss = some xs) : placed W r J i ss xs := by
   induction ss generalizing i xs with
@@ -69,6 +70,7 @@ theorem greedy_sound {W : Word} {r i : ℕ} {J : Finset Start} {ss : List Slot} 
       exact ⟨Nat.sInf_mem (s := {x | allowedStart W r J i ss.length s x}) ex, ih tail⟩
     · contradiction
 
+/-- **Lemma 24** (`lem:templates`). A feasible placement guarantees success of the greedy rule. -/
 theorem greedy_complete {W : Word} {r i : ℕ} {J : Finset Start} {ss : List Slot} {xs : List ℕ}
     (h : placed W r J i ss xs) : ∃ ys, greedy W r J i ss = some ys := by
   induction ss generalizing i xs with

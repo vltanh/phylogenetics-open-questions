@@ -110,6 +110,7 @@ theorem slot_bound (l m) (V : Finset ℕ) (E : Finset Link) (b n) (x : Text) (i 
   exact (card_le_card sub).trans ((card_union_le ..).trans
     (Nat.add_le_add ((card_union_le ..).trans (Nat.add_le_add dd ff)) (card_image_le.trans aa)))
 
+/-- **Equation 7** (`eq:credits`). Summed credit inequality for arbitrary texts of arbitrary length. -/
 theorem total_budget (l m) (V : Finset ℕ) (E : Finset Link) (b n) (x : Text) :
     (corpus m V E b n).card * max l m ≤
       priced l m x (corpus m V E b n) + (l*(E.card+1) + (activeSlots l m V x).card*b) := by

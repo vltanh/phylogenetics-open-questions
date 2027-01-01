@@ -8,6 +8,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Proposition 19** (`prop:sample`). Bounded sublist with the same intersection for all words. -/
 theorem single_sample {I : Type} (T : I → Word) (b : I → ℕ) (r : ℕ)
     (h : ∀ i, b i ≤ r) (F : Finset I) :
     ∃ S ⊆ F, S.card ≤ sampleBound r ∧ ∀ X, (∀ i ∈ S, lev (T i) X ≤ b i) →

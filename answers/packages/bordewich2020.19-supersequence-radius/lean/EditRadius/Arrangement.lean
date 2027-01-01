@@ -52,6 +52,7 @@ private theorem layout_bounds {q : ℕ} {U A : Fin q → Word} (E : ℕ)
       rw [sum_union disj]
       exact (lev_append ..).trans (Nat.add_le_add (left.2 c e) (right.2 c e))
 
+/-- **Equation 9** (`eq:layout`). Comparison words of a layout satisfy the placement and pairwise distance inequalities. -/
 theorem arrange {q : ℕ} (U A : Fin q → Word) (E : ℕ) (X : Word)
     (Z : (Fin q → ℕ) → Word) (h : Layout U A univ X Z) :
     (∀ c, lev X (restrictTo Z E c) ≤ penalty (gapFee U A E) c) ∧

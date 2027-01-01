@@ -9,6 +9,7 @@ namespace EditRadius
 
 open Finset
 
+/-- **Main theorem** (`thm:main`). Exact center search with row budgets, a length predicate and fewer exceptions than tried anchors. -/
 theorem center_iff {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
     (A : Finset ℕ) (lengthOK : ℕ → Prop) (bounds : ∀ i, b i ≤ r)
     (alphabet : ∀ i, inside A (T i)) (ha : A.Nonempty) (C : Finset I) (hc : t < C.card) :
@@ -17,6 +18,7 @@ theorem center_iff {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r 
   exact center_any T b t r A (fun i => partitionGrid (T i) r) lengthOK bounds alphabet ha
     (fun i j => anchor_transfers (T i) A r (T j)) C hc
 
+/-- **Main theorem** (`thm:main`). An accepted center search gives a word in the chosen alphabet meeting the length and failure bounds. -/
 theorem center_alphabet {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
     (A : Finset ℕ) (lengthOK : ℕ → Prop) (bounds : ∀ i, b i ≤ r)
     (alphabet : ∀ i, inside A (T i)) (ha : A.Nonempty) (C : Finset I) (hc : t < C.card) :

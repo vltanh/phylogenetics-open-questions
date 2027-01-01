@@ -42,10 +42,12 @@ theorem scan_size (k : ℕ) (p w t : Word) : (scan k p w t).length ≤ k+1 ∧
         · exact ⟨ins,len⟩
         exact ⟨(h.2 v m).1,by have := (h.2 v m).2; simp only [length_cons]; omega⟩
 
+/-- **Lemma 15** (`lem:insert`). Number of offers at a missing input. -/
 theorem candidate_count (cap : Nat) (w t : Word) :
     (candidates cap w t).length ≤ cap - t.length + 1 :=
   (scan_size _ [] w t).1
 
+/-- **Lemma 15** (`lem:insert`). Every child extends the parent by one insertion. -/
 theorem candidate_insertion (cap : Nat) (w t v : Word) (hv : v ∈ candidates cap w t) :
     w.Sublist v ∧ v.length = w.length + 1 := by
   simpa using (scan_size (cap-t.length) [] w t).2 _ hv
@@ -98,6 +100,7 @@ theorem retain (k : ℕ) (p w t x : Word) (hw : w <+ x) (ht : t <+ x)
       obtain ⟨v,hv,sub⟩ := ih k p _ _ w' (miss_head ht bc) (by simp at hl ⊢;omega) m
       exact ⟨v,hv,sub.trans ((sublist_cons_self _ _).append_left _)⟩
 
+/-- **Lemma 15** (`lem:insert`). Every bounded common extension contains an offered child. -/
 theorem preserve_witness (cap : Nat) (w t x : Word) (hw : w.Sublist x)
     (ht : t.Sublist x) (hl : x.length ≤ cap) (hm : ¬ t.Sublist w) :
     ∃ v ∈ candidates cap w t, v.Sublist x := by

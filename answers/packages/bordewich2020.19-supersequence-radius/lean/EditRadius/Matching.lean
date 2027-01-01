@@ -184,7 +184,7 @@ private theorem path_of_matching (hs : Reads code x i l s) (ht : Reads code y j 
 
 end
 
-/-- Lemma `lem:matched`. Minimum matching expense equals the edit distance of the encoded words. -/
+/-- **Lemma 20** (`lem:matching`). Minimum increasing matching expense equals alignment distance under every injective coding. -/
 theorem matching_distance (code : Letter → ℕ) (inj : Function.Injective code)
     (l m : ℕ) (x y : Text) :
     edit l m x y = lev (spell code l x) (spell code m y) := by
