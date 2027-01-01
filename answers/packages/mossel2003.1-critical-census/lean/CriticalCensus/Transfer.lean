@@ -77,6 +77,7 @@ private theorem compare_cut {q b n : ℕ} {M : Channel q} {R : Set (Fin q)}
     rw [hxs] at cmp
     exact cmp
 
+/-- **Lemma 15** (`lem:transfer`). Transfer from a closed set by extinction of its complement. -/
 theorem census_reduction {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
     (hM : Stochastic M) (hne : R.Nonempty) (hR : Closed M R)
     (hF : Forgets b M R) :

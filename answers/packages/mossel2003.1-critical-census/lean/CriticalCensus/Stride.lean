@@ -69,6 +69,7 @@ private theorem stride_sum_sq {d : ℕ} (c : ℕ → ℝ) (hc : ∀ p, ‖c p‖
           Finset.sum_le_sum fun p _ ↦ pow_le_pow_left₀ (norm_nonneg _) (hc p) _
         _ = _ := by simp
 
+/-- **Lemma 2** (`lem:stride`). Uniform bound on a power in terms of powers at an arbitrary stride. -/
 theorem stride_control {d : ℕ} (hd : 0 < d) (B : Channel d) (hs : spectralBound B) :
     ∃ D : ℝ, 0 < D ∧ ∀ s n : ℕ, d * s ≤ n → ∀ v : Vec d,
       ‖(B ^ n).mulVec v‖ ^ 2 ≤

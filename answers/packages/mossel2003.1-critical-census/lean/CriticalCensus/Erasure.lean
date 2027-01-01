@@ -8,6 +8,7 @@ namespace CriticalCensus
 
 open MeasureTheory
 
+/-- **Example 18** (`ex:erasure`). Reducible counterexample at spectral equality. -/
 theorem erasure_threshold {b : ℕ} (hb : 2 ≤ b) :
     Below b (erasure (1 / Real.sqrt b)) ∧ AtBoundary b (erasure (1 / Real.sqrt b)) ∧
     Stochastic (erasure (1 / Real.sqrt b)) ∧

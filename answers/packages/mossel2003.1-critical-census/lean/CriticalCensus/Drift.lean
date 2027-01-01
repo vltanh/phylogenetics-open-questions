@@ -92,6 +92,7 @@ private theorem centered_block {M : Channel (d+1)} {π : Vec (d+1)} (hb : 2 ≤ 
       _ = _ := by
         simp only [Matrix.mulVec, dotProduct, forest_sum hM, forest_scale hM, ih]
 
+/-- **Equation 2** (`eq:mean`). Conditional mean over a block of descendants. -/
 theorem block_mean {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hb : 2 ≤ b) (hM : Stochastic M) (hπ : Stationary M π) (j h : ℕ)
     (xs : Level (d+1)) (hlen : xs.length = b^j) (u : Vec d) :

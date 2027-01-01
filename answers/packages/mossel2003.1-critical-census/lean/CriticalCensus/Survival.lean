@@ -69,6 +69,7 @@ private theorem safe_draw {q : ℕ} {M : Channel q} (hM : Stochastic M)
     simp only [e, d, ih, ← mul_assoc, ← Finset.sum_mul]
     simp only [mul_sub, mul_one, Finset.sum_sub_distrib, hM.2]
 
+/-- **Equation 10** (`eq:survival`). Probability of observing a state outside the class. -/
 theorem survival_step {q : ℕ} {b : ℕ} {M : Channel q} (hM : Stochastic M)
     (R : Set (Fin q)) (n : ℕ) (i : Fin q) :
     survival b M R (n+1) i =

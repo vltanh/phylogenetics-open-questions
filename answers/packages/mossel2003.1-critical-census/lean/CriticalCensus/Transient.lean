@@ -8,6 +8,7 @@ public import CriticalCensus.Boundary
 
 namespace CriticalCensus
 
+/-- **Lemma 17** (`lem:threshold`). Spectral criterion for transfer from a closed set. -/
 theorem transient_threshold {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
     (hb : 2 ≤ b) (hM : Stochastic M) (hne : R.Nonempty) (hR : Closed M R)
     (hF : Forgets b M R) :

@@ -12,6 +12,7 @@ namespace CriticalCensus
 
 open MeasureTheory
 
+/-- **Lemma 10** (`lem:local`). Cell construction and weighted normal comparison for descendant blocks. -/
 theorem local_comparison {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hp : Primitive M)
     (hπ : Stationary M π) :
@@ -33,6 +34,7 @@ theorem local_comparison {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (product_law hM _) (support_law hb hM he) hx
   exact ⟨2*L,θ,C,J,ht,ht',ht₀,ht₁,hC,hD,hE⟩
 
+/-- **Theorem A** (`ext:profile`). Uniform forgetting, upper rate and a fixed pair with the matching critical lower rate. -/
 theorem irreducible_census {d b : ℕ} {M : Channel (d+1)}
     (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hi : IrreducibleChannel M)
     (hs : Below b M) :
@@ -48,6 +50,7 @@ theorem irreducible_census {d b : ℕ} {M : Channel (d+1)}
   exact ⟨census_forgets hd hb hH hM hs hpow ht ht' hc hD hL hπ,
     ⟨D,H,hD₀,hupper⟩,critical_distance hd hb hH hM hs hpow ht ht' hc hD hL hπ⟩
 
+/-- **Equation 9** (`eq:profile`). Normal comparison of pairwise census distances for a stationary vector. -/
 theorem irreducible_profile {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hi : IrreducibleChannel M)
     (hπ : Stationary M π) (hs : Below b M) :

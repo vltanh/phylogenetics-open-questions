@@ -11,6 +11,7 @@ namespace CriticalCensus
 
 open MeasureTheory
 
+/-- **Theorem B** (`ext:classification`). Forgetting on all states in terms of a closed irreducible class and its complement. -/
 theorem census_classification {q d b : ℕ} {M : Channel q} {e : Fin (d+1) ↪ Fin q}
     (hb : 2 ≤ b) (hM : Stochastic M) (hR : Closed M (Set.range e))
     (hi : IrreducibleChannel (restricted M e)) :

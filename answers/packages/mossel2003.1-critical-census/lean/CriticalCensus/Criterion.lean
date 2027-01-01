@@ -11,6 +11,7 @@ open MeasureTheory
 
 open Filter Topology
 
+/-- **Lemma 1** (`lem:testing`). Positive limiting distance and failure of uniform forgetting. -/
 theorem census_solvable_iff {q : ℕ} {M : Channel (q+1)} (hM : Stochastic M) (b : ℕ) :
     (∃ (i j : Fin (q+1)) (ℓ : ℝ), 0 < ℓ ∧
       Tendsto (fun n : ℕ => distance b M n i j) atTop (𝓝 ℓ)) ↔ ¬ Forgets b M Set.univ := by
@@ -37,6 +38,7 @@ theorem census_solvable_iff {q : ℕ} {M : Channel (q+1)} (hM : Stochastic M) (b
     obtain ⟨N,hN⟩ := eventually_atTop.mp ha
     exact ⟨N,fun n hn i _ j _ => hN n hn i j⟩
 
+/-- **Main theorem** (`thm:main`). Census nonreconstruction for every finite irreducible channel at and below the threshold. -/
 theorem census_nonreconstruction {d b : ℕ} {M : Channel (d+1)}
     (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hi : IrreducibleChannel M)
     (hs : Below b M) :

@@ -116,6 +116,7 @@ private theorem transition_quadratic {d H r : ℕ} {B W : Channel d}
   linarith only [leverage_shift hk hl hs ho hr w, show
     0 ≤ (d:ℝ)^2 * K / ((r:ℝ)+1) * ‖w‖^2 by positivity]
 
+/-- **Lemma 11** (`lem:smooth`). Gaussian transition, quadratic and Lipschitz estimates under the energy bound. -/
 theorem gaussian_rules {d H : ℕ} {B W : Channel d} (hd : 0 < d)
     (hH : 0 < H) (hs : W.transpose = W) (ho : observed B W H) :
     ∃ D : ℝ, 0 < D ∧ GaussianRules B W H D := by

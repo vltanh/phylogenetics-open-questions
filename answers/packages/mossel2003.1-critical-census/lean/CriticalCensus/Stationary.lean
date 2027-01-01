@@ -34,6 +34,7 @@ private theorem abs_fixed_row {q : ℕ} {M : Channel q} (hM : Stochastic M) {a :
     simp only [← Finset.mul_sum, hM.2, mul_one]
   exact ((Finset.sum_eq_sum_iff_of_le (fun k _ => hle k)).mp hsum j (Finset.mem_univ _)).symm
 
+/-- **Lemma 3** (`lem:stationary`). Existence of a strictly positive stationary probability vector. -/
 theorem stationary_exists {q : ℕ} {M : Channel q} (hq : 0 < q) (hM : Stochastic M)
     (hi : IrreducibleChannel M) : ∃ π, Stationary M π := by
   obtain ⟨a, ha, hfix⟩ := fixed_row hq hM

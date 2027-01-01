@@ -56,6 +56,7 @@ private theorem reachable {d b : ℕ} {M : Channel (d+1)} (hb : 2 ≤ b)
     rw [hstep p j hpj, hstep s l hsl]
     exact sub_left_inj.mp (mul_left_cancel₀ he e)
 
+/-- **Lemma 5** (`lem:covariance`). Positivity of the accumulated covariance from a positive channel power. -/
 theorem visible {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)} (hd : 0 < d)
     (hb : 2 ≤ b) (hM : Stochastic M) (hπ : Stationary M π)
     (hpow : ∀ i j, 0 < (M ^ H) i j) :

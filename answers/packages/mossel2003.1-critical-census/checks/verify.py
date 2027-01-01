@@ -1,4 +1,4 @@
-"""Exact small-depth census and Gramian checks for the draft examples."""
+"""Exact small-depth census and Gramian checks for critical channels."""
 from collections import defaultdict
 from fractions import Fraction
 from itertools import combinations

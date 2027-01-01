@@ -44,6 +44,7 @@ theorem bounded_second {q b : ℕ} {M : Channel q} {r K : ℝ} (hb : 2 ≤ b)
     rw [pow_succ]
     convert mul_le_mul_of_nonneg_left hC (pow_nonneg hr.le n) using 1 <;> ring
 
+/-- **Lemma 14** (`lem:strict`). Separation by a growing eigenmode on the supercritical side. -/
 theorem strict_separation {q b : ℕ} {M : Channel q} (hb : 2 ≤ b) (hM : Stochastic M)
     (hg : ¬ Below b M) :
     ∃ (i j : Fin q) (ε : ℝ), 0 < ε ∧ ∀ n : ℕ, ε ≤ distance b M n i j := by

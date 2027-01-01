@@ -21,6 +21,7 @@ private theorem one_coord {q b : ℕ} {M : Channel q}
   unfold moment at hm
   nlinarith
 
+/-- **Lemma 9** (`lem:concentration`). Expected weighted error from the level composition. -/
 theorem centered_defects {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     {θ : ℝ} (hb : 2 ≤ b) (hM : Stochastic M) (hp : Primitive M)
     (hs : Stationary M π) (ht : 0 < θ) (ht' : θ < 1) :

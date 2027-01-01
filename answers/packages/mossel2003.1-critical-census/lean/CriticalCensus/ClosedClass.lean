@@ -22,6 +22,7 @@ private theorem restricted_pow {q r : ℕ} {M : Channel q} {e : Fin r ↪ Fin q}
       rw [ih k]
       rfl
 
+/-- **Lemma 13** (`lem:class`). Existence of a closed irreducible class. -/
 theorem closed_class_exists {q : ℕ} {M : Channel q} (hq : 0 < q) (hM : Stochastic M) :
     ∃ (d : ℕ) (e : Fin (d+1) ↪ Fin q), Closed M (Set.range e) ∧
       IrreducibleChannel (restricted M e) := by

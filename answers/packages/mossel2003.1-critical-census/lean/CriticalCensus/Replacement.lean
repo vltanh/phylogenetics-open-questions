@@ -75,6 +75,7 @@ private theorem forest_error {q b : ℕ} {M : Channel q}
   · rw [← forest_sub]
     exact forest_mono hM b j [i] fun t ht => (le_abs_self _).trans (h t (by simpa using ht))
 
+/-- **Proposition 12** (`prop:comparison`). Error from replacing consecutive blocks by Gaussian transitions. -/
 theorem census_gaussian {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     {θ C : ℝ} {J₀ : Noise d}
     (hd : 0 < d) (hb : 2 ≤ b) (hH : 0 < H) (hM : Stochastic M)

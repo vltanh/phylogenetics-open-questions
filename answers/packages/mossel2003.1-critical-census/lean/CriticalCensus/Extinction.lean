@@ -129,6 +129,7 @@ private theorem not_extinct_of_expanding (hM : Stochastic M) (h : Expanding b M 
   obtain ⟨n, hn⟩ := he _ (half_pos hpos)
   exact (half_lt_self hpos).not_ge ((hbound n a).trans (hn a))
 
+/-- **Lemma 16** (`lem:extinction`). Extinction in the absence of a nonnegative expanding vector. -/
 theorem extinction_criterion {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
     (hb : 2 ≤ b) (hM : Stochastic M) (hR : Closed M R) :
     Extinct b M R ↔ ¬ Expanding b M R := by

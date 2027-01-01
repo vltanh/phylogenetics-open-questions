@@ -43,6 +43,7 @@ private theorem fill_zero {d b L : ℕ} {M : Channel (d+1)} (hM : Stochastic M)
         ext; simp [projected,counts]
       rw [add,hy,hz',zero_add]
 
+/-- **Lemma 8** (`lem:lattice`). Shared generators and grid for all long blocks. -/
 theorem common_lattice {d b L : ℕ} {M : Channel (d+1)}
     (hb : 2 ≤ b) (hM : Stochastic M) (hpow : ∀ i j, 0 < (M ^ L) i j) :
     (0 : Fin d → ℤ) ∈ blockSet b M L ∧

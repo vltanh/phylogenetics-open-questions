@@ -10,6 +10,7 @@ namespace CriticalCensus
 
 open MeasureTheory
 
+/-- **Equation 4** (`eq:covariance`). Stationary average of conditional block variances. -/
 theorem block_covariance {d b : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hb : 2 ≤ b) (hM : Stochastic M) (hπ : Stationary M π) (h : ℕ) (u : Vec d) :
     (∑ i, π i * variance (forest b M) b π h u i) =

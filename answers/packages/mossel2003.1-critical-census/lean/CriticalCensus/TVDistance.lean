@@ -20,6 +20,7 @@ private theorem law_on_counts {d b n : ℕ} {M : Channel (d+1)} {i : Fin (d+1)}
   have hc : counts xs ∈ S := hs (Finset.mem_image_of_mem counts hxs)
   simp [mul_ite, ite_mul, hc]
 
+/-- **Equation 1** (`eq:tv`). Equality of test distance and half the sum of absolute mass differences. -/
 theorem half_l1 {d : ℕ} {M : Channel (d+1)} (hM : Stochastic M)
     (b n : ℕ) (i j : Fin (d+1)) :
     distance b M n i j = (∑' c : Counts (d+1),
