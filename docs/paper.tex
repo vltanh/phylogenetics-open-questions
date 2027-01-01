@@ -1,0 +1,1055 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\tr}{\top}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\hypersetup{
+ pdftitle={The census reconstruction conjecture of Mossel and Peres},
+ pdfauthor={Formal Phylogenetics},
+ pdfsubject={Root information in the generation sizes of a multitype branching process},
+ pdfkeywords={broadcasting on trees, total variation, census reconstruction, local limit theorem}
+}
+\title[Census reconstruction]{The census reconstruction conjecture\\
+of Mossel and Peres}
+\author{Formal Phylogenetics}
+\subjclass[2020]{Primary 60J80. Secondary 60F05, 60G60, 94A15}
+\keywords{Broadcasting on trees, census reconstruction, multitype branching
+process, Kesten--Stigum threshold, total variation}
+\date{}
+
+\begin{document}
+\begin{abstract}
+In a broadcasting tree each vertex sends its state through a noisy
+channel to each of its $b$ children. A census counts the
+vertices in each state at a given depth. For an ergodic channel,
+Mossel and Peres conjectured that the census loses all information
+about the root when $b|\lambda_2|^2=1$, where $\lambda_2$ is the
+channel eigenvalue of second largest modulus. We prove the conjecture
+for every finite irreducible channel and $b\ge2$.
+
+Count distributions can have disjoint supports even when their rescaled
+laws have the same weak limit. We identify a common lattice and
+compare blocks of generations with Gaussian transitions.
+Noise accumulated across the blocks overwhelms the root signal.
+
+As an extension, we show that at this threshold the largest total
+variation distance between census laws from different roots has order
+$n^{-1/2}$ at depth $n$ for irreducible channels. For reducible
+channels we characterize forgetting by a spectral test inside a
+closed class and an extinction test outside it.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection{The question}
+Imagine trying to infer an ancestral state from its descendants.
+You know how often each state occurs in the present generation,
+but you do not know which individuals share a recent ancestor.
+Can arbitrarily distant generations still tell the ancestral states apart?
+
+Each vertex of the rooted $b$-ary tree has $b\ge2$ children.
+Starting with a specified state at the root, a parent in state $i$
+gives each child state $a$ with probability $M_{ia}$, independently
+over all children and all parents given the current generation.
+The same stochastic matrix $M$ on $q$ states applies throughout.
+The \emph{census} $C_n$ counts the occurrences of each state at depth $n$.
+Write $P_n^i$ for its law starting from $i$ and put
+\begin{equation}\label{eq:tv}
+ d_n(i,j)=\TV(P_n^i,P_n^j)
+ =\tfrac12\sum_c|P_n^i(c)-P_n^j(c)|
+ =\sup_{0\le f\le1}|\E_i f(C_n)-\E_j f(C_n)|.
+\end{equation}
+In the terminology of Mossel and Peres \cite[Definition~1.2]{mp},
+reconstruction is \emph{census-solvable} if some fixed pair $i,j$ has
+$\lim_{n\to\infty}d_n(i,j)>0$. A test may use exact counts, including
+their residues modulo any integer.
+
+For an irreducible $M$ on $q\ge2$ states, write $\lambda_2$ for
+an eigenvalue of largest modulus among those different from $1$.
+The branching of the tree competes with the attenuation of a signal
+along each path. For an eigenvector of eigenvalue $\lambda_2$,
+summing its values over a generation multiplies the conditional mean
+by $b\lambda_2$ each step. At $b|\lambda_2|^2=1$ the square of the
+signal grows at the same rate as the population.
+
+Mossel and Peres posed the equality case after Theorem~1.5 in
+their 2001 preprint, published in 2003 \cite{mp}. In his 2004 survey
+Mossel states Conjecture~2 \cite[\S4]{survey} in these terms.
+\begin{quote}
+The reconstruction problem is not census solvable when
+$b|\lambda_2(M)|^2=1$.
+\end{quote}
+
+\subsection{The answer}
+At equality, the fluctuations contributed by successive generations
+accumulate in every direction that can carry a persistent signal.
+Even the best test based on the entire vector of counts loses its
+advantage.
+\begin{mainanswer}\label{thm:main}
+Let $M$ be a finite irreducible stochastic matrix on at least two states.
+On the $b$-ary tree, if $b|\lambda_2|^2=1$, then
+\[
+                 \lim_{n\to\infty} d_n(i,j)=0
+                 \qquad\text{for every }i,j .
+\]
+\end{mainanswer}
+Thus no pair satisfies the positive-limit condition.
+The survey assumes irreducibility and aperiodicity \cite[\S2]{survey}.
+At the indicated spectral bound an irreducible matrix automatically
+has a positive power (Lemma~\ref{lem:primitive}). The theorem therefore
+settles that conjecture. It allows zero transition probabilities,
+complex eigenvalues and nontrivial Jordan blocks. Observing the
+locations of the states gives a different reconstruction problem.
+
+\subsection{Extensions}
+How much information do the counts retain at large finite depths?
+The error of the best test between equally likely roots $i,j$ is
+$(1-d_n(i,j))/2$. We compare this error for each pair
+with its analogue in a Gaussian experiment determined by $M$.
+
+\begin{extension}[Critical rate and pairwise distances]\label{ext:profile}
+For irreducible $M$ with $b|\lambda_2|^2\le1$, the normal comparison
+in~\eqref{eq:profile} gives all $d_n(i,j)$ up to additive error
+$O((n+1)^{-1})$. They are uniformly $O((n+1)^{-1/2})$.
+At equality some fixed pair satisfies
+$d_n(i,j)\ge c(n+1)^{-1/2}$ for all sufficiently large $n$,
+with $c>0$.
+\end{extension}
+Constants may depend on the channel and branching factor.
+In particular the largest distance has order $n^{-1/2}$ at equality.
+
+What if some states cannot be reached from others?
+Some transient states can persist among the descendants to arbitrary
+depths. This possibility matters when
+comparing specified roots, even if the state has zero stationary mass.
+Call a set \emph{closed} if no transition leaves it. Every finite
+nonempty channel has a nonempty closed irreducible class $R$.
+Let $M_R$ and $Q$ be the principal submatrices on $R$ and on its
+complement. Write $\rho$ for spectral radius, with value zero for
+the empty matrix.
+
+\begin{extension}[Arbitrary finite channels]\label{ext:classification}
+Choose any closed irreducible class $R$. The census forgets every
+root, meaning that all $d_n(i,j)$ tend to zero, if and only if
+\[
+  b|\lambda|^2\le1\quad\text{for every eigenvalue }\lambda\ne1
+       \text{ of }M_R,\qquad b\rho(Q)\le1.
+\]
+\end{extension}
+The first condition is vacuous on a singleton. The second says that
+descendants outside $R$ eventually die out almost surely from every
+starting state. It excludes a second closed class. For example, if
+one state can be erased irreversibly, surviving copies can reveal the
+root even at spectral equality (Example~\ref{ex:erasure}).
+
+\subsection{Prior work}
+The multitype branching process results of Kesten and Stigum
+\cite{ks} underlie the threshold. Mossel \cite[Theorem~A]{m01}
+credits the strict census inequalities for ergodic channels to joint
+work with Peres. Above the threshold a linear statistic suffices.
+Below it, Mossel and Peres \cite[Theorem~1.5]{mp} use independent
+subtrees and a common support argument. They state the equality
+result for Potts and asymmetric Ising channels
+\cite[Theorem~1.6]{mp} and give a coupling for the three-state Potts
+case in \S7. Their common support lemma explicitly assumes an
+irreducible aperiodic channel \cite[Lemma~6.2]{mp}.
+The distinction between this setting and unrestricted stochastic
+matrices explains the extra extinction condition in
+Theorem~\ref{ext:classification}.
+
+Multitype limit theorems describe Gaussian fluctuations even when
+Jordan blocks change the normalization
+\cite[Theorem~3.5 and Corollary~5.2]{ksh}.
+For binary majority on a binary tree Garnier-Brun, Kulka and
+Lucibello \cite[(16) and the discussion preceding (22)]{gkl}
+exhibit the critical inverse square root scale of the signal relative
+to the noise. A weak limit or a moment ratio alone leaves open the
+performance of tests that vary with depth. As Mossel observes
+\cite[\S4]{survey}, parity alone could distinguish distributions
+having the same weak limit after rescaling.
+
+\subsection{Proof strategy}
+We use the independent descendant blocks of
+\cite[\S5]{m01} and \cite[\S6]{mp}. We find a lattice that works
+for every sufficiently long block. Spreading each integer vector
+uniformly over its own lattice cell preserves all testing information.
+Fourier inversion then gives a local Gaussian approximation, including
+a bound on the error weighted by squared displacement.
+
+The first few blocks have too few parents for this approximation to
+be accurate. We replace blocks starting at the leaves. By the time
+a block near the root is replaced, the remaining Gaussian transitions
+have smoothed any terminal test. Because the means agree, only a
+quadratic error matters. We control it by comparing a power of a
+matrix to many earlier powers using the characteristic polynomial
+at different strides. This avoids choosing a normal form for a
+possibly defective channel.
+
+\section{Proof of the main theorem}\label{sec:main}
+
+We work throughout this section with $q=d+1$, $d\ge1$,
+$M$ irreducible and $b|\lambda_2|^2\le1$. Vectors are columns unless
+specified otherwise. We use the maximum norm $\norm{\cdot}$.
+Positive constants denoted by $C$ or $c$ can change from line to line.
+They are independent of the depth, root and test.
+
+\subsection{Tests and forests}
+Starting from a list of parents, draw the children independently in
+parent order and iterate. Splitting at an intermediate level gives
+the conditional law by starting the remaining generations from that
+list. Disjoint initial lists produce independent forests, whose counts
+add. All these laws have finite support.
+
+\begin{lemma}\label{lem:testing}
+For every finite channel, the identities in~\eqref{eq:tv} hold and
+$d_n(i,j)$ is nonincreasing in $n$. Census solvability is equivalent
+to failure of $\max_{i,j}d_n(i,j)\to0$.
+\end{lemma}
+\begin{proof}
+The difference of the two mass functions sums to zero.
+Its positive and negative parts thus have equal mass. Either mass bounds
+the absolute difference for any test in $[0,1]$, and the indicator of the
+positive part attains the bound. The conditional law of the next census
+depends on the parent list only through its counts, since permuting
+the parents permutes independent summands. Conditional expectation
+therefore turns every test at depth $n+1$ into a test at depth $n$
+with the same range constraint. This proves monotonicity.
+Each distance has a limit and there are only finitely many pairs.
+\end{proof}
+
+\subsection{The linear action of the channel}
+We need a uniform estimate on powers even when the eigenvectors do
+not span the space.
+
+\begin{lemma}[Powers at a fixed stride]\label{lem:stride}
+If $B$ is a real $d$ by $d$ matrix whose eigenvalues have modulus at
+most one, there is a constant $D$ depending only on $d$ such that
+for integers $s\ge0$, $n\ge ds$ and real $v$,
+\[
+ \norm{B^n v}^2\le D\sum_{p=1}^d\norm{B^{n-ps}v}^2 .
+\]
+\end{lemma}
+\begin{proof}
+The roots of the characteristic polynomial of $B^s$ are in the
+closed unit disk. Each coefficient has modulus at most $2^d$ by
+the elementary symmetric function formula. Multiply the
+Cayley--Hamilton identity for $B^s$ by $B^{n-ds}$ and apply it
+to $v$. The triangle inequality followed by Cauchy--Schwarz gives
+the claim with $D=d4^d$.
+\end{proof}
+
+\begin{lemma}\label{lem:stationary}
+There is a strictly positive stationary probability row $\pi$.
+Every complex column fixed by $M$ is constant.
+\end{lemma}
+\begin{proof}
+The constant column is fixed, so $M-I$ is singular. Take a nonzero
+real fixed row $a$. Coordinatewise $|a|\le |a|M$, and the sums agree.
+Normalize $|a|$ to get $\pi$. Since $\pi M^n=\pi$, every state
+reachable from a positive coordinate has positive mass.
+Irreducibility gives positivity everywhere. A real fixed column
+attaining its maximum at $i$ has the same value at every state
+reachable from $i$, by averaging with the corresponding row of each
+power of $M$. Apply this to real and imaginary parts.
+\end{proof}
+
+Write $\bar x$ for deletion of the last coordinate of a $q$-vector,
+$\tilde v$ for appending a zero to a $d$-vector, and
+$P x=(x_i-x_q)_{i\le d}$. Define
+\[
+ B_{ia}=\sqrt b(M_{ia}-M_{qa})\quad(i,a\le d).
+\]
+Then $BP=\sqrt b\,PM$. Each eigenvalue $\lambda\ne1$ of $M$ gives
+an eigenvalue $\sqrt b\,\lambda$ of $B$ by projecting an eigenvector.
+Conversely if $Bv=zv$ for $v\ne0$, subtract the stationary mean from
+$\tilde v$ to form $x=\tilde v-(\pi\tilde v)\mathbf1$. Then
+$P(Mx-zx/\sqrt b)=0$, and this constant difference has stationary
+mean zero. Thus $Mx=zx/\sqrt b$ and $z/\sqrt b\ne1$ by
+Lemma~\ref{lem:stationary}. In particular $B$ satisfies
+Lemma~\ref{lem:stride}. This decomposition into constants and
+columns of stationary mean zero also shows that $1$ is simple for $M$.
+
+\begin{lemma}\label{lem:primitive}
+Some power $M^L$, with $L\ge1$, is strictly positive.
+\end{lemma}
+\begin{proof}
+Put $v_{n,a}=PM^ne_a$ for the $a$th coordinate vector of $\R^q$.
+Stochasticity gives $\norm{v_{n,a}}\le1$, and
+$B^n v_{0,a}=b^{n/2}v_{n,a}$. At $n=ds$, $s\ge1$,
+Lemma~\ref{lem:stride} gives
+$b^n\norm{v_{n,a}}^2\le Dd b^{n-s}$.
+Thus the entries of each column of $M^{ds}$ differ by at most
+$2\sqrt{Dd}\,b^{-s/2}$. Their $\pi$-weighted average is $\pi_a>0$.
+Take $s$ large enough that the bound is below $\min_a\pi_a$.
+\end{proof}
+
+Fix such an $L$ and put $H=2L$. Every $M^h$ for $h\ge L$ is
+positive by multiplication on the left by a stochastic matrix.
+
+\subsection{Conditional means and accumulated noise}
+Let $\mathcal F_j$ record the tree through depth $j$. Write
+$\widehat\pi=(\pi_a)_{a\le d}$ as a column and define
+\[
+ Y_j=b^{-j/2}(\overline{C_j}-b^j\widehat\pi),
+ \qquad y_i=\overline{e_i}-\widehat\pi .
+\]
+Since the last centered count is minus the sum of the others,
+the conditional mean $bM^\tr C_j$ of the next census gives
+$\E[Y_{j+1}\mid\mathcal F_j]=B^\tr Y_j$ by stationarity. Hence
+\begin{equation}\label{eq:mean}
+ \E[Y_{j+h}\mid\mathcal F_j]=(B^h)^\tr Y_j.
+\end{equation}
+
+For a random state $J$ with law given by row $i$ of $M$, write
+$\Var_{M_i}$ for variance under this law. Define the symmetric
+matrix $W$ and the accumulated covariance $G_r$ by
+\[
+ v^\tr Wv=\sum_i\pi_i\Var_{M_i}(\tilde v_J),\qquad
+ G_r=\sum_{t=0}^{r-1}(B^t)^\tr W B^t .
+\]
+In particular,
+\begin{equation}\label{eq:energy}
+ v^\tr G_rv=\sum_{t=0}^{r-1}(B^tv)^\tr W(B^tv).
+\end{equation}
+This is the cumulative variance in direction $v$ under the following
+choice of averaging.
+\begin{lemma}\label{lem:covariance}
+For a single parent with specified state,
+\begin{equation}\label{eq:covariance}
+ \sum_i\pi_i\Var_i(v^\tr Y_h)=v^\tr G_hv .
+\end{equation}
+Moreover $G_r$ is positive definite for all $r\ge H$.
+\end{lemma}
+\begin{proof}
+Let $m_i=\E_i(v^\tr Y_h)$ and $u_i=\Var_i(v^\tr Y_h)$.
+The next projection is the sum of $b$ independent subtree projections
+divided by $\sqrt b$. Conditioning on the child states gives
+\[
+ \Var_i(v^\tr Y_{h+1})=(Mu)_i+\Var_{M_i}(m_J).
+\]
+By~\eqref{eq:mean}, $m_j=(B^h v)^\tr y_j$, which differs from
+$(\widetilde{B^h v})_j$ by a constant independent of $j$.
+Averaging the recurrence under $\pi$ adds exactly the term $t=h$
+of~\eqref{eq:energy} to the preceding average. At height zero the
+conditional variance is zero.
+
+If $v^\tr G_H v=0$, each $B^t v$, $t<H$, has zero $W$-form.
+Thus the coordinates of $\widetilde{B^t v}$ are constant on the
+positive entries of each row of $M$. For clarity, zero $W$-form
+along $v,\ldots,B^{r-1}v$ implies that $\tilde v$ is constant on
+endpoints of all paths of length $r$ from any given state.
+The case $r=1$ is the row assertion. For the induction apply the
+assertion at length $r-1$ to $Bv$. Its lift equals $\sqrt b M\tilde v$
+up to a constant, so the row means at the penultimate states agree.
+Every final value equals its row mean. Since $M^H$ is positive,
+$\tilde v$ is constant everywhere. Its last coordinate is zero,
+so $v=0$. The later sums only add nonnegative forms.
+\end{proof}
+
+\begin{lemma}\label{lem:energy}
+There is a constant $K$ such that for every $r\ge H$,
+\[
+ (r+1)\norm{B^rv}^2\le K v^\tr G_rv .
+\]
+\end{lemma}
+\begin{proof}
+By compactness and Lemma~\ref{lem:covariance},
+$\norm{w}^2\le C w^\tr G_Hw$. For $r\ge dH$ apply
+Lemma~\ref{lem:stride} at $n=r$ for each stride $s=tH$ with
+$1\le t\le m=\lfloor r/(dH)\rfloor$. Bound each
+$\norm{B^{r-ptH}v}^2$ by $C$ times the terms of~\eqref{eq:energy}
+with indices in $[r-ptH,r-ptH+H)$. For fixed $p$ these intervals
+are disjoint in $[0,r)$. Summing in $t$ gives
+$m\norm{B^rv}^2\le DCd\,v^\tr G_rv$. Use $r+1\le2dHm$.
+For $H\le r<dH$ increase $K$ using $G_r\succeq G_H$.
+\end{proof}
+
+\begin{example}\label{ex:sparse}
+Take $b=4$ and
+\[
+ M=\begin{pmatrix}0&3/4&1/4\\1&0&0\\0&1&0\end{pmatrix},
+ \qquad \pi=(4,4,1)/9 .
+\]
+The characteristic polynomial is $(x-1)(x+1/2)^2$ and the
+$-1/2$ eigenspace has dimension one. Direct substitution gives
+$W=\operatorname{diag}(0,1/12)$, but $G_2$ is positive definite.
+At every positive depth the first count is divisible by four,
+since only parents in state two produce this state and all their
+children have it. The integer lattice for the observation matters
+even when the accumulated covariance is nonsingular.
+\end{example}
+
+\subsection{A common lattice and a reversible randomization}
+We use a consequence of the support construction of Mossel and
+Peres \cite[Lemma~6.2]{mp}. We need a common set of generators
+at several consecutive heights.
+
+\begin{lemma}\label{lem:lattice}
+There are a full rank lattice $\Lambda\subseteq\mathbb Z^d$ and
+a finite generating set $S$ containing $0$ such that for every root
+and every $h\ge H$ the support of $\overline{C_h}$ contains $S$
+and is contained in $\Lambda$.
+\end{lemma}
+\begin{proof}
+At height $l\ge L$ any root can produce a pure level of any specified
+state. Follow a positive path of length $l$ to that state, using the
+same transition at every vertex of each generation. Let $S$ be the
+union over roots of the supports at height $L$ after deletion.
+It contains $0$ and $b^L e_a$ for $a\le d$, so it generates a full
+rank lattice $\Lambda$. Splitting off the final $L$ generations
+writes all later counts as sums of elements of $S$.
+Conversely take $v\in S$ and a state that allows it. At level $h-L$
+produce a pure level of that state. Have one subtree produce $v$
+and the others produce $0$ in deleted coordinates. Each choice has
+positive probability.
+\end{proof}
+
+Let $T$ be the linear map taking a lattice basis to the standard
+basis, so $T\Lambda=\mathbb Z^d$. Put
+\[
+ D=[-1/2,1/2)^d,\qquad A=T^{-1}D,\qquad
+ Z_n=Y_n+b^{-n/2}U,
+\]
+where $U$ is independent and uniform on $A$. Its mean is zero and it
+has bounded support. The translates of $A$ by $\Lambda$ partition
+$\R^d$ by coordinatewise rounding in the basis.
+For $n\ge H$, rounding $T(b^{n/2}Z_n+b^n\widehat\pi)$ therefore
+recovers the lattice coordinates of $\overline{C_n}$, and the total
+$b^n$ determines the last count. A test of $Z_n$ can be averaged
+over $U$ to give a test of $C_n$. In reverse one can set a test equal
+to the prescribed count test on each corresponding cell and zero
+elsewhere. In particular the distance between the laws of $Z_n$
+for roots $i,j$ is exactly $d_n(i,j)$.
+
+\subsection{The proportions concentrate}
+Set
+\[
+ \delta_j=\sum_i|b^{-j} C_j(i)-\pi_i|,\qquad k=2(d+2),
+ \qquad \varepsilon_j=b^{-j}+(j+1)^{-3}+(j+1)^k\delta_j .
+\]
+The polynomial factor will pay for integrating a uniform density
+error over an expanding region.
+\begin{lemma}\label{lem:concentration}
+Uniformly in the starting state, $\E_i \varepsilon_j\le C(j+1)^{-3}$.
+\end{lemma}
+\begin{proof}
+Choose $0<\eta<1$ with $(M^L)_{ia}\ge\eta\pi_a$.
+For fixed $a$, the difference $(M^{n+L})_{ia}-\pi_a$ equals
+\[
+ \sum_l ((M^L)_{il}-\eta\pi_l)((M^n)_{la}-\pi_a).
+\]
+The maximum absolute difference thus contracts by a factor
+$1-\eta$ every $L$ steps. Hence $|(M^n)_{ia}-\pi_a|\le C\alpha^n$
+for some $0<\alpha<1$.
+Write $X_n=b^{-n}C_n(a)$, of mean $(M^n)_{ia}$, and
+$u_n(i)=\E_i(X_n-\pi_a)^2$. Squaring the average of $b$ independent
+subtree proportions gives
+\[
+ b u_{n+1}(i)=(Mu_n)_i+(b-1)((M^{n+1})_{ia}-\pi_a)^2 .
+\]
+Choose $\max(1/b,\alpha^2)<\beta<1$. Induction gives
+$u_n(i)\le D_0\beta^n$ whenever $D_0\ge1$ and
+$D_0(b\beta-1)\ge b C^2$. Cauchy--Schwarz gives
+$\E_i\delta_j\le q\sqrt{D_0}\,\beta^{j/2}$, which proves the bound.
+\end{proof}
+
+\subsection{A weighted local limit estimate}
+Write $p_V$ for the centered normal density of positive definite
+covariance $V$. Fix a list of $m=b^j$ parents at depth $j$ and
+a height $H\le h\le2H$. Write
+$\mu=(B^h)^\tr Y_j$. All the probabilities in the next lemma
+are conditional on the list. It can have any composition.
+
+\begin{lemma}\label{lem:local}
+The density $p$ of $Z_{j+h}$ satisfies
+\begin{equation}\label{eq:weighted}
+ \int_{\R^d}(1+\norm{z-\mu}^2)
+       |p(z)-p_{G_h}(z-\mu)|\,dz\le C \varepsilon_j .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $h$ for the moment. Let $a=b^{h/2}$, $s=\sqrt m$, $r=sa$.
+A parent of type $i$ produces deleted counts $V_i$ at height $h$.
+Take independent copies for distinct parents and put
+\[
+ X_i=(V_i-\E_i V_i)/a,\quad
+ w(x)=e^{2\pi\mathrm i x},\quad
+ \phi_i(t)=\E_i w(t^\tr TX_i),\quad
+ q_i(t)=\tfrac12\E_i(2\pi t^\tr TX_i)^2 .
+\]
+The random vector $Y_{j+h}-\mu$ is the sum of these centered vectors
+divided by $s$. In Fourier formulas $\pi$ without an index in a
+scalar factor denotes the circle constant.
+
+\smallskip\noindent\textit{Control on the Fourier cube.}
+We claim that for $t\in aD$ and every parent type,
+\begin{align}
+ |\phi_i(t)|&\le e^{-c\norm t^2},&
+ c\norm t^2\le q_i(t)&\le C\norm t^2,\label{eq:damping}\\
+ |\phi_i(t)-e^{-q_i(t)}|&\le C\norm t^3 .\label{eq:third}
+\end{align}
+For a unit complex random variable with mean $\phi$, its expected
+squared distance from $\phi$ is $1-|\phi|^2$.
+At any atom of mass $p_0>0$ the squared distance is therefore at
+most $(1-|\phi|^2)/p_0$. Apply this to the phases at $v$ and $0$
+for $v\in S$ in Lemma~\ref{lem:lattice}. Their common centering
+cancels, giving
+\[
+ |w(t^\tr Tv/a)-1|^2\le C_v(1-|\phi_i(t)|^2).
+\]
+The same inequality, with a constant depending on the vector,
+holds for every $v\in\Lambda$ by taking negatives and finite sums
+and using the triangle inequality on products of phases. Take
+$v=T^{-1}e_l$ in turn for each coordinate. Since
+$|w(x)-1|\ge4|x|$ for $|x|\le1/2$, we get
+$1-|\phi_i(t)|\ge c\norm t^2$. Moreover
+$1-|\phi_i(t)|\le1-\Re\phi_i(t)\le q_i(t)$ by the cosine inequality.
+Finite support gives the upper bound in~\eqref{eq:damping}.
+The quadratic bounds extend by homogeneity to all $t$.
+Taylor expansion of the phase, using $\E_i X_i=0$ and bounded
+third moments, gives $|\phi_i(t)-1+q_i(t)|\le C\norm t^3$.
+Since $0\le e^{-x}-1+x\le x^2$ for $x\ge0$ and $aD$ is bounded,
+this proves~\eqref{eq:third}.
+
+\smallskip\noindent\textit{Products.}
+Write $N_i=C_j(i)$, $\Psi(t)=\prod_i\phi_i(t/s)^{N_i}$ and
+\[
+ Q_0(t)=\sum_i\pi_i q_i(t)
+       =\tfrac12(2\pi T^\tr t)^\tr G_h(2\pi T^\tr t).
+\]
+The last identity follows from~\eqref{eq:covariance}, since changing
+the centering does not change a variance. For $t\in rD$, replace
+one factor of $\Psi$ at a time by its quadratic exponential.
+By~\eqref{eq:damping} and~\eqref{eq:third} the total cost is at most
+\[
+ C m\norm{t/s}^3 e^{-c(m-1)\norm{t/s}^2}
+ \le C s^{-1}\norm t^3 e^{-c\norm t^2},
+\]
+using $\norm{t/s}\le a$. The resulting exponent in absolute value
+is $\sum_i(N_i/m)q_i(t)$. It and $Q_0(t)$ are at least $c\norm t^2$
+and differ by at most $C\delta_j\norm t^2$. Consequently
+\begin{equation}\label{eq:product}
+ |\Psi(t)-e^{-Q_0(t)}|
+ \le C(s^{-1}\norm t^3+\delta_j\norm t^2)e^{-c\norm t^2}.
+\end{equation}
+
+\smallskip\noindent\textit{Inversion.}
+For a given $z$ choose $u\in\Lambda$ with
+$rz+b^{j+h}\widehat\pi-u\in A$ and set
+$y=(u-b^{j+h}\widehat\pi)/r$. The density at $z$ is $r^d/|A|$
+times the probability of deleted count $u$, with $|A|$ the volume
+of $A$. For $v,u\in\Lambda$, the integral of
+$w(t^\tr T(v-u)/r)$ over $rD$ equals $r^d\ind_{\{v=u\}}$ by
+one-dimensional orthogonality in each coordinate. Averaging over $v$
+gives
+\[
+ |A|p(z)=\int_{rD} w(-t^\tr T(y-\mu))\Psi(t)\,dt .
+\]
+The corresponding full-space integral with $y$ replaced by $z$
+and $\Psi(t)$ by $e^{-Q_0(t)}$ is $K_0p_{G_h}(z-\mu)$ for a fixed
+$K_0>0$. Indeed $e^{-Q_0}$ is proportional to the centered Gaussian
+density with covariance $((2\pi)^2 TG_h T^\tr)^{-1}$. Its
+characteristic function at $-2\pi T(z-\mu)$ is
+$\exp(-(z-\mu)^\tr G_h^{-1}(z-\mu)/2)$, by the one-dimensional
+Gaussian formula applied to this projection.
+
+The phases differ by at most $2\pi d\norm t/r$ since
+$rT(z-y)\in D$. Outside $rD$ we have $1\le2\norm t/r$.
+Thus~\eqref{eq:product} bounds the difference of the integrands,
+extending the first by zero, by
+\[
+ C(s^{-1}+\delta_j)(1+\norm t^2+\norm t^3)e^{-c\norm t^2}.
+\]
+The envelope is integrable. For $g(z)=p_{G_h}(z-\mu)$ and some
+fixed $K_1>0$, this proves $\sup_z|p(z)-K_1 g(z)|\le
+C(s^{-1}+\delta_j)$.
+
+\smallskip\noindent\textit{Weight and normalization.}
+The fourth moment of $p$ about $\mu$ is bounded uniformly in the
+list. Indeed for independent centered scalar variables the fourth
+moment of their sum is the sum of their fourth moments plus six
+times the sum over unordered pairs of products of second moments.
+In each coordinate the fourth moment before division by $s$ is
+$O(m^2)$. Sum over coordinates and use the bounded cell noise.
+The Gaussian fourth moment about $\mu$ is fixed as well.
+
+Put $x=\norm{z-\mu}$ and take $R\ge1$. On $x\le R$ use the uniform
+bound and volume $(2R)^d$. On $x>R$ use $1+x^2\le 2x^4/R^2$.
+This gives
+\[
+ \int (1+x^2)|p-K_1g|
+ \le C\{R^{d+2}(s^{-1}+\delta_j)+R^{-2}\}.
+\]
+Since both densities integrate to one, $|1-K_1|$ is bounded by
+the left hand side. Using $\int(1+x^2)g=O(1)$ gives the same
+estimate with $K_1$ replaced by one, at the cost of a constant.
+Set $R=(j+1)^2$ and use $(j+1)^k b^{-j/2}=O((j+1)^{-3})$.
+Taking the largest constant for $H\le h\le2H$ proves the lemma.
+\end{proof}
+
+\subsection{How later generations smooth a test}
+For measurable $0\le f\le1$ put
+\[
+ \mathcal P_r f(x)=\int f(z)p_{G_r}(z-(B^r)^\tr x)\,dz
+ \quad(r\ge H),\qquad \mathcal P_0 f=f .
+\]
+For $h,r\ge H$, independent normal vectors of covariances $G_h,G_r$
+combine after the first is multiplied by $(B^r)^\tr$ to give
+covariance
+\[
+    G_r+(B^r)^\tr G_h B^r=G_{h+r}.
+\]
+This proves $\mathcal P_h\mathcal P_r=\mathcal P_{h+r}$.
+Equivalently, for $U,V$ positive definite, $T_0$ linear and
+$G=V+T_0UT_0^\tr$, substitute $y=w+UT_0^\tr G^{-1}z$ in the
+convolution. The exponent's quadratic form becomes
+\[
+ y^\tr U^{-1}y+(z-T_0y)^\tr V^{-1}(z-T_0y)
+ =z^\tr G^{-1}z+w^\tr U^{-1}w+(T_0w)^\tr V^{-1}T_0w .
+\]
+Integration gives a constant times $p_G$, and the mass fixes the
+constant as one.
+
+\begin{lemma}\label{lem:smooth}
+For $r\ge H$ and every $x$ there is a linear form $\ell_x$ such that
+\[
+ | \mathcal P_r f(x+w)-\mathcal P_r f(x)-\ell_x(w)|
+ \le \frac{C}{r+1}\norm w^2.
+\]
+The Lipschitz constant of $\mathcal P_r f$ is at most $C/\sqrt{r+1}$.
+\end{lemma}
+\begin{proof}
+Set $V=G_r$, $u=(B^r)^\tr x$, $a=(B^r)^\tr w$,
+$q_0=a^\tr V^{-1}a$ and $\sigma(z)=a^\tr V^{-1}(z-u)$.
+The ratio of the densities at means $u+a$ and $u$ is
+$\exp(\sigma(z)-q_0/2)\ge1+\sigma(z)-q_0/2$.
+The score $\sigma$ has mean zero under the latter density.
+Multiply the inequality by $f$ and then by $1-f$ and integrate.
+This bounds the absolute error after subtracting the linear term
+$\ell_x(w)=\int f(z)\sigma(z)p_V(z-u)\,dz$ by $q_0/2$.
+
+Put $v=V^{-1}a$. Then $q_0=v^\tr Vv=(B^rv)^\tr w$, so
+Lemma~\ref{lem:energy} gives
+\[
+ (r+1)q_0^2\le d^2K q_0\norm w^2 .
+\]
+This proves the quadratic estimate. For any function taking values
+in $[0,1]$ with such an estimate of coefficient $L_0>0$, replace
+$w\ne0$ by $tw$ with $t=1/(\sqrt{L_0}\norm w)$.
+The range bound gives $|t\ell_x(w)|\le2$. When
+$\sqrt{L_0}\norm w\le1$ this bounds the full increment by
+$3\sqrt{L_0}\norm w$ and otherwise the range alone suffices.
+\end{proof}
+
+\subsection{Replacing the blocks}
+\begin{proposition}\label{prop:comparison}
+For every $n\ge H$, every starting state $i$ and every measurable
+test $0\le f\le1$,
+\[
+ |\E_i f(Z_n)-\mathcal P_n f(y_i)|\le C/(n+1).
+\]
+\end{proposition}
+\begin{proof}
+Partition $n$ into blocks of length $H$, adding any remainder to
+the final block. At a cut $j<n$ use the quantity
+$\E_i\mathcal P_{n-j} f(Y_j)$, and at $j=n$ use $\E_i f(Z_n)$.
+Consider a block of length $h$ starting at $j$ with $r=n-j-h$
+levels left. Put $g=\mathcal P_r f$. Condition on $\mathcal F_j$.
+The quantity at the earlier cut integrates $g$ against the normal
+density of mean $\mu=(B^h)^\tr Y_j$ and covariance $G_h$,
+by the composition rule.
+
+If $r=0$, the terminal conditional expectation integrates $g=f$
+against the density of $Z_{j+h}$, so Lemma~\ref{lem:local} bounds
+the difference by $C \varepsilon_j$. Otherwise $r\ge H$. These two densities
+have the same mass and mean, since $\E U=0$ and~\eqref{eq:mean}
+holds. Subtract $g(\mu)+\ell_\mu(z-\mu)$ from the test. By
+Lemmas~\ref{lem:smooth} and~\ref{lem:local}, the resulting integral
+difference is at most $C \varepsilon_j/(r+1)$ in absolute value. The actual
+later cut uses $Y_{j+h}$. Apply the same quadratic estimate about
+each cell center. Its linear term averages to zero, so removing
+the cell noise costs at most $C b^{-(j+h)}/(r+1)\le C \varepsilon_j/(r+1)$.
+
+Taking expectations and using Lemma~\ref{lem:concentration}, we get
+an error at most $C/((j+1)^3(r+1))$ per block. Since
+$n+1\le(2H+1)(j+1)(r+1)$, the sum is bounded by
+$C(n+1)^{-1}\sum_{j\ge0}(j+1)^{-2}$. Telescoping proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of the main theorem]
+By exact recovery from the cells, Proposition~\ref{prop:comparison}
+and Lemma~\ref{lem:smooth} give
+\[
+ d_n(i,j)\le 2C/(n+1)+ C\norm{y_i-y_j}/\sqrt{n+1}.
+\]
+The bound tends to zero uniformly in the roots. By
+Lemma~\ref{lem:testing} this rules out census solvability.
+\end{proof}
+
+\section{The pairwise distance and the critical rate}
+
+We prove Theorem~\ref{ext:profile}. Let $\Phi$ be the distribution
+function of the standard real normal law. For $n\ge H$ write
+\[
+ m_n=(B^n)^\tr(y_i-y_j),\qquad
+ t_n=\sqrt{m_n^\tr G_n^{-1}m_n}.
+\]
+The comparison is
+\begin{equation}\label{eq:profile}
+ d_n(i,j)=2\Phi(t_n/2)-1+O((n+1)^{-1}).
+\end{equation}
+The separation of the two predicted means is thus measured in units
+set by the full accumulated covariance.
+
+\subsection{The optimal Gaussian test}
+Total variation of the two cell laws is $d_n(i,j)$. By
+Proposition~\ref{prop:comparison} and the triangle inequality it
+differs by at most $2C/(n+1)$ from that of the two Gaussian laws
+with respective means $(B^n)^\tr y_i,(B^n)^\tr y_j$ and common
+covariance $G_n$.
+
+For means $x,y$, common covariance $V\succ0$, $a=x-y\ne0$ and
+$t=\sqrt{a^\tr V^{-1}a}$, put $Z(z)=a^\tr V^{-1}z/t$.
+The density ratio for $x$ against $y$ is
+$\exp(tZ(z-y)-t^2/2)$. Hence the indicator of $Z(z-y)\le t/2$
+attains the distance, by integrating the positive part of the
+difference in the opposite order. Under the centered normal $Z$
+is standard normal. Indeed for any real $s$,
+\[
+          e^{s Z(z)}p_V(z)=e^{s^2/2}p_V(z-sa/t),
+\]
+so the moment generating function is $e^{s^2/2}$.
+The halfspace probabilities differ by $\Phi(t/2)-\Phi(-t/2)$.
+The same formula gives zero for equal means, proving~\eqref{eq:profile}.
+
+\subsection{A single pair of roots suffices}
+Suppose $b|\lambda_2|^2=1$. Take an eigenvector $u+\mathrm iv$
+of $B$ for an eigenvalue of modulus one. Choose $a\le d$ for which
+$u_a^2+v_a^2=c_0>0$. The pair $i=a$, $j=q$ gives $y_i-y_j=e_a$.
+Multiplication by a unit complex number rotates real and imaginary
+parts together. Consequently
+\[
+ (u^\tr m_n)^2+(v^\tr m_n)^2=c_0,\qquad
+ u^\tr G_nu+v^\tr G_nv=n(u^\tr Wu+v^\tr Wv).
+\]
+The second identity follows term by term from~\eqref{eq:energy}.
+At $n=H$, positive definiteness of $G_H$ shows that the coefficient
+of $n$ is positive.
+Applying Cauchy--Schwarz for the $G_n$ inner product to $u,v$
+against $G_n^{-1}m_n$ gives
+$c_0\le n(u^\tr Wu+v^\tr Wv)t_n^2$.
+Thus $t_n\ge c/\sqrt n$ for this fixed pair, even if the real
+and imaginary parts oscillate with $n$.
+
+The normal density has a positive minimum on $[0,1/2]$, whence
+$2\Phi(t/2)-1\ge c'\min(t,1)$ for $t\ge0$.
+The error in~\eqref{eq:profile} is eventually smaller than half
+the resulting lower bound. Together with the upper bound proved
+in Section~\ref{sec:main}, this proves Theorem~\ref{ext:profile}.
+
+\section{Forgetting on an arbitrary finite channel}
+
+We prove Theorem~\ref{ext:classification}. In this section $M$
+is any stochastic matrix on a finite nonempty state space. We first
+decide what happens inside a closed irreducible class. We then show
+exactly when that answer carries over to all starting states.
+
+\subsection{Inside the class}
+\begin{lemma}\label{lem:class}
+There exists a nonempty closed irreducible class.
+\end{lemma}
+\begin{proof}
+Choose a state from which the set of reachable states, including
+itself, has minimum size. From each member of that set all reachable
+states still lie in the set by transitivity. Minimality gives equality
+and hence irreducibility and closure. Powers of the restricted matrix
+agree on this set with the restrictions of powers, by induction
+using closure at the first step.
+\end{proof}
+
+The following supercritical implication is the classical eigenvector
+argument \cite[Theorem~A]{m01}, \cite[\S5]{mp}. We give it for
+specified roots and without an irreducibility assumption.
+\begin{lemma}\label{lem:strict}
+If $M$ has an eigenvalue $\lambda\ne1$ with $b|\lambda|^2>1$,
+there are $i,j$ and $\varepsilon>0$ with
+$d_n(i,j)\ge\varepsilon$ for every $n$.
+\end{lemma}
+\begin{proof}
+Take an eigenvector $u+\mathrm iv$. It is nonconstant, so choose
+$i,j$ for which the squared modulus of its entry difference is
+$c>0$. Set $r=|\lambda|^2$ and take $K$ bounding the squared
+moduli of its entries. For $w=u,v$ let
+$S_n(w)=b^{-n}w^\tr C_n$. Its mean under root $i$ is $(M^nw)_i$.
+The sum over the two components of the squared differences of
+means is $cr^n$, and each squared mean is at most $Kr^n$.
+
+For either component the second moments $s_n(i)=\E_i S_n(w)^2$
+satisfy, by expanding the square of the average of independent
+subtree scores,
+\[
+ b s_{n+1}(i)=(Ms_n)_i+(b-1)((M^{n+1}w)_i)^2.
+\]
+Hence $s_n(i)\le Cr^n$ by induction if $C\ge K$ and
+$(br-1)C\ge (b-1)rK$.
+Truncating a statistic $f$ to $[-A,A]$ costs at most $f^2/A$
+pointwise. By rescaling the truncated test to $[0,1]$ we get
+\[
+ |\E_i f-\E_j f|\le2A d_n(i,j)+(\E_i f^2+\E_j f^2)/A .
+\]
+Choose $D>0$ with $8(1+C)^2/D^2<c$ and set $A=D\sqrt{r^n}$.
+If $d_n(i,j)\le D^{-2}$, each mean difference is at most
+$2(1+C)\sqrt{r^n}/D$, contradicting their squared sum.
+\end{proof}
+
+Starting in a closed class $R$, every label stays in $R$. The
+full census law is exactly the law for $M_R$ extended by zero
+counts, by induction over generations. Tests pull back and extend,
+so distances agree. By the main proof and Lemma~\ref{lem:strict},
+forgetting within $R$ is equivalent to the first condition of
+Theorem~\ref{ext:classification}, with a singleton immediate.
+
+\subsection{Leaving no descendants outside the class}
+Let $R$ be any nonempty closed set, and let $s_n(i)$ be the
+probability of at least one vertex outside $R$ at depth $n$
+starting from $i$. The initial vector is $\ind_{R^c}$.
+Independence of the child subtrees gives
+\begin{equation}\label{eq:survival}
+ s_{n+1}(i)=1-\bigl(1-(Ms_n)_i\bigr)^b .
+\end{equation}
+All $s_n$ vanish on $R$. The map on the right is increasing on the
+unit cube and $s_1\le s_0$, so the vectors decrease to a fixed
+point $s$. We call $s=0$ extinction outside $R$.
+
+\begin{lemma}\label{lem:transfer}
+Suppose that the census forgets roots in $R$. It forgets all roots
+if and only if there is extinction outside $R$.
+\end{lemma}
+\begin{proof}
+Compare any root to a fixed $a\in R$, testing for a positive count
+outside $R$. This proves necessity.
+
+For sufficiency fix a cut at depth $l$ and a remaining height $m$.
+Condition on the list of states at the cut. If all $b^l$ states
+are in $R$, replace them by $a$ one at a time. Conditional on the contributions of the
+other independent subtrees, a test of the total is a test of the
+one remaining census. Thus the error from the replacements is at
+most $b^l\max_{i,j\in R}d_m(i,j)$. On the complementary event use
+the bound one. Comparing two starting roots to the common forest
+of $b^l$ copies of $a$ gives
+\[
+ \max_{i,j}d_{l+m}(i,j)
+ \le 2\max_i s_l(i)+2b^l\max_{i,j\in R}d_m(i,j).
+\]
+Take $l$ large first and then $m$ large with $l$ fixed.
+\end{proof}
+
+\subsection{The spectral extinction test}
+The population killed on entering $R$ is a multitype branching
+process of mean matrix $bQ$. Its extinction test is a special
+case of Sevast'yanov's criterion \cite[Ch.~V, \S1, Theorem~5]{sev},
+also stated in \cite[Theorem~2]{cl}. A type cannot have exactly one
+child in a given class almost surely, since the number is binomial
+with $b\ge2$. We give a direct proof covering a reducible $Q$ as well.
+
+\begin{lemma}\label{lem:extinction}
+Extinction fails precisely when some nonzero $u\ge0$, vanishing on
+$R$, satisfies $b(Mu)_i>u_i$ wherever $u_i>0$.
+\end{lemma}
+\begin{proof}
+If $s\ne0$, use $u=s$ in~\eqref{eq:survival} at the fixed point
+and $1-(1-x)^b<bx$ for $0<x\le1$. Conversely the derivative at
+zero of $t\mapsto1-(1-t(Mu)_i)^b$ is $b(Mu)_i$.
+By finiteness a small $t>0$ gives $tu\le\ind_{R^c}$ with the map
+in~\eqref{eq:survival} sending $tu$ to a vector at least $tu$,
+including the zero coordinates. Monotonicity yields $s\ge tu$.
+\end{proof}
+
+\begin{lemma}\label{lem:threshold}
+If the census forgets roots in $R$, it forgets all roots exactly
+when $b\rho(Q)\le1$.
+\end{lemma}
+\begin{proof}
+Let $T_1$ be $bQ$ padded by zero rows and columns on $R$.
+If $T_1$ has an eigenvalue of modulus greater than one, its
+eigenvector vanishes on $R$ and the absolute values of the entries
+give the vector in Lemma~\ref{lem:extinction} by the triangle
+inequality.
+
+Conversely, given such a vector choose $t>1$ with $tu\le T_1u$.
+Nonnegativity gives $t^s T_1^mu\le T_1^{m+s}u$ for all $m,s$.
+If $b\rho(Q)\le1$, apply Lemma~\ref{lem:stride} to $T_1$ at $n=qs$
+in dimension $q$. Each earlier power on the right applied to $u$
+has norm at most $t^{-s}\norm{T_1^nu}$. Since $T_1^nu\ne0$,
+this would give $t^{2s}\le Dq$ for every $s$, a contradiction.
+The claim follows by Lemmas~\ref{lem:extinction}
+and~\ref{lem:transfer}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ext:classification}]
+Forgetting on all roots requires forgetting on the chosen closed
+irreducible class. This is exactly the first spectral condition.
+Given that condition, Lemma~\ref{lem:threshold} identifies the
+remaining requirement as the second one.
+\end{proof}
+
+\begin{example}[Irreversible erasure]\label{ex:erasure}
+Consider
+\[
+ M=\begin{pmatrix}p&1-p\\0&1\end{pmatrix},\qquad 0<p<1 .
+\]
+The second state is absorbing. A first state can pass down only
+along an unbroken path of copies, as in the percolation viewpoint
+of \cite[Proposition~10]{m01}. The eigenvalues are $1,p$, yet
+forgetting for both roots holds precisely when $bp\le1$.
+In particular $p=1/\sqrt b$ gives spectral equality with a positive
+limiting distance. Even $1/b<p<1/\sqrt b$ permits survival.
+Thus an unrestricted reading of the spectral assertion in
+\cite[Theorem~1.5 and the following conjecture]{mp} would fail.
+The ergodic formulation in \cite{survey} excludes this example.
+\end{example}
+
+\section{Discussion}
+
+\subsection{Mathematical implications and limitations}
+A statistic of the counts can use a congruence condition, a nonlinear
+function of several coordinates or a projection chosen separately at
+each depth. The same bound controls all of them. In contrast, the
+locations of the states allow a test to treat descendants according
+to which ancestor they share. Passing to counts removes precisely
+this information. The proof gives no bound for such a test of the
+labelled generation.
+
+The two inequalities in Theorem~\ref{ext:classification} have different
+origins. Within the closed class the root signal competes with random
+fluctuations. Outside it even one surviving individual can distinguish
+a transient root from a root in the class. At equality in the extinction
+test such survival becomes unlikely, but its probability need not be
+controlled by the argument for the closed class.
+
+\subsection{Open questions and promising directions}
+Suppose the census forgets roots in $R$ and $b\rho(Q)=1$.
+What is the rate of forgetting when one critical class outside $R$
+can reach another? The survival probability
+gives a lower bound and Lemma~\ref{lem:transfer} gives an upper bound
+by cutting the tree. The factor $b^l$ in that bound comes from
+replacing each descendant separately. Comparing the conditional sums directly
+could account for their combined fluctuations.
+
+For a spherically symmetric tree with varying offspring numbers,
+which condition replaces spectral equality? The conditional means
+and covariances still have recursions. A natural starting point is
+a bounded sequence of branching numbers for which the rescaled
+mean has neither exponential growth nor exponential decay.
+One needs control of the final signal by the accumulated noise
+along that sequence and a lattice estimate uniform over the
+possible blocks.
+
+\subsection{AI usage}
+The-Anh Vu-Le directed the research. AI tools developed the mathematical
+arguments, wrote the article and software, and formalized the proofs.
+Separate AI reviews examined the literature, mathematics, formal
+statements and exposition. No human verification of the mathematics
+is claimed.
+
+\subsection{Lean formalization}
+The Lean library \cite{lean} defines independent offspring draws on
+lists and obtains the census law by iterating this process. It proves
+the equality in~\eqref{eq:tv}, the limiting criterion of
+Lemma~\ref{lem:testing}, the main theorem and
+Theorems~\ref{ext:profile} and~\ref{ext:classification}, including
+the pairwise formula~\eqref{eq:profile} and the erasure example.
+The proof includes the lattice construction, Fourier estimate,
+Gaussian comparison and extinction criterion.
+
+States are indexed by a finite ordinal. The spectral bound is
+expressed for each complex eigenvalue different from one on the
+irreducible class. A finite injection enumerates that class, and
+the complement block is padded with zeros. The formalization uses
+finite generation laws and limits of their distances. It does not
+construct a probability measure on infinite labelled trees.
+The numerical illustration in Example~\ref{ex:sparse} is outside
+the formalization.
+
+\begin{thebibliography}{99}
+
+\bibitem{cl}
+E.~Coupechoux and M.~Lelarge, \emph{Contagions in random networks
+with overlapping communities}, Adv. Appl. Probab. \textbf{47}
+(2015), 973--988. \doi{10.1239/aap/1449859796}.
+
+\bibitem{lean}
+Formal Phylogenetics, \emph{The census reconstruction conjecture of
+Mossel and Peres}, Lean formalization, 2027.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/faf6ee69fb4cf207a9fb5b34ab7a5104e3e3e8b6/answers/packages/mossel2003.1-critical-census/lean}{GitHub, commit \texttt{faf6ee69fb}}.
+
+\bibitem{gkl}
+J.~Garnier-Brun, F.~Kulka and C.~Lucibello, \emph{Statistical mechanics
+of linear classification on hierarchical tree data}, preprint (2026).
+\arxiv{2611.28824}.
+
+\bibitem{ks}
+H.~Kesten and B.~P. Stigum, \emph{Additional limit theorems for
+indecomposable multidimensional Galton--Watson processes},
+Ann. Math. Statist. \textbf{37} (1966), 1463--1481.
+\doi{10.1214/aoms/1177699139}.
+
+\bibitem{ksh}
+K.~Kolesko and E.~Sava-Huss, \emph{Limit theorems for discrete
+multitype branching processes counted with a characteristic},
+Stochastic Process. Appl. \textbf{162} (2023), 49--75.
+\doi{10.1016/j.spa.2023.04.009}.
+
+\bibitem{m01}
+E.~Mossel, \emph{Reconstruction on trees: beating the second
+eigenvalue}, Ann. Appl. Probab. \textbf{11} (2001), 285--300.
+\doi{10.1214/aoap/998926994}.
+
+\bibitem{survey}
+E.~Mossel, \emph{Survey: Information flow on trees}, in
+\emph{Graphs, Morphisms and Statistical Physics}, DIMACS Ser.
+Discrete Math. Theoret. Comput. Sci. \textbf{63}, Amer. Math. Soc.,
+Providence, RI, 2004, 155--170. \doi{10.1090/dimacs/063/12}.
+
+\bibitem{mp}
+E.~Mossel and Y.~Peres, \emph{Information flow on trees},
+Ann. Appl. Probab. \textbf{13} (2003), 817--844.
+\doi{10.1214/aoap/1060202828}. Preprint (2001),
+\arxiv{math/0107033v1}.
+
+\bibitem{sev}
+B.~A. Sevast'yanov, \emph{Vetvyashchiesya protsessy}
+[Branching processes], Nauka, Moscow, 1971 (Russian).
+
+\end{thebibliography}
+\end{document}
