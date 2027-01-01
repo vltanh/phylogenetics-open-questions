@@ -497,4 +497,38 @@ def inst (W : Word) : ℕ → List Slot → List ℕ → Word
 def motif (W : Word) (r k : ℕ) :=
   sl W (edge W r k) (edge W r k + cycleLen W r k)
 
+/-! ### Pure powers in unprescribed slots -/
+
+def freeAt (J : Finset Start) (k : ℕ) (s : Slot) :=
+  s.mobile = true ∧ ∀ x, (k,x) ∉ J
+
+open scoped Classical in
+def periodAt (W : Word) (r : ℕ) (J : Finset Start) (k : ℕ) (s : Slot) : Word :=
+  if freeAt J k s then motif W r s.address else [0]
+
+open scoped Classical in
+def valueAt (J : Finset Start) (k : ℕ) (s : Slot) : Word :=
+  if freeAt J k s then s.value else []
+
+open scoped Classical in
+def pureSlot (W : Word) (r : ℕ) (J : Finset Start) (k : ℕ) (s : Slot) (c : ℕ) :=
+  copies (periodAt W r J k s) c ++ if freeAt J k s then [] else s.value
+
+def draw (W : Word) (r : ℕ) (J : Finset Start) (c : ℕ → ℕ) :
+    ℕ → List Slot → List ℕ → Word
+  | i, [], _ => W.drop i
+  | i, s::ss, x::xs => sl W i x ++ pureSlot W r J ss.length s (c ss.length) ++
+      draw W r J c (x+s.width) ss xs
+  | _, _, _ => []
+
+def lookupSlot (ss : List Slot) (k : ℕ) := ss.reverse[k]?.getD default
+def extendCounts {q : ℕ} (c : Fin q → ℕ) (k : ℕ) := if h : k < q then c ⟨k,h⟩ else 0
+
+def nodeFor {I : Type} (W : Word) (r : ℕ) (z : I → List Event)
+    (ss : List Slot) (J : Finset Start) : Node I Start :=
+  let xs := (greedy W r J 0 ss).getD []
+  ⟨ss.length, fun i => periodAt W r J i.val (lookupSlot ss i.val),
+    fun i => valueAt J i.val (lookupSlot ss i.val),
+    fun c => draw W r J (extendCounts c) 0 ss xs, inst W 0 ss xs, fun i => hitsAt r (z i)⟩
+
 end EditRadius

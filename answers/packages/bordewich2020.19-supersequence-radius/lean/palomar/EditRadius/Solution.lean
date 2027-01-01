@@ -92,6 +92,10 @@ public import EditRadius.Tiling
 public import EditRadius.Mobile
 public import EditRadius.Interior
 public import EditRadius.Cover
+public import EditRadius.Draw
+public import EditRadius.Index
+public import EditRadius.LayoutOf
+public import EditRadius.Fits
 
 @[expose] public noncomputable section
 
