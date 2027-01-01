@@ -114,7 +114,29 @@ theorem slow {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ} {w : Distributi
     (hn : ∀ y ∈ B, Real.log (w y) + g ≤ Real.log (w u))
     (hz : Real.log (w u) + g ≤ Real.log (w z)) (t : ℕ) :
     1 - (2 * (n:ℝ) * t + 1) * Real.exp (-g) ≤ tv (run P u t) (normalized w) := by
-  sorry
+  have : Nonempty Ω := ⟨u⟩
+  have hsum : 0 < ∑ x, w x := sum_pos (fun x _ => hw x) univ_nonempty
+  have hπ : pmf (normalized w) := by
+    refine ⟨fun x => (div_pos (hw x) hsum).le,?_⟩
+    simp only [normalized, ← sum_div, div_self hsum.ne']
+  have ratio {a b : Ω} (h : Real.log (w a) + g ≤ Real.log (w b)) :
+      normalized w a ≤ Real.exp (-g) * normalized w b := by
+    have h' := Real.exp_le_exp.mpr (show Real.log (w a) ≤ -g + Real.log (w b) by linarith)
+    rw [Real.exp_log (hw a), Real.exp_add, Real.exp_log (hw b)] at h'
+    unfold normalized
+    rw [← mul_div_assoc]
+    exact div_le_div_of_nonneg_right h' hsum.le
+  have hesc := stationary_local_escape_bound P _ hP hπ hs u (div_pos (hw u) hsum)
+    B hu _ hl (fun y hy => ratio (hn y hy))
+  have hcard : (B.card:ℝ) ≤ 2*n := by exact_mod_cast hb
+  have hstay : 1 - 2*(n:ℝ)*Real.exp (-g) ≤ P u u := by
+    linarith [mul_le_mul_of_nonneg_right hcard (Real.exp_pos (-g)).le]
+  have h0 : normalized w z ≤ 1 :=
+    (single_le_sum (s := univ) (fun y _ => hπ.1 y) (mem_univ z)).trans_eq hπ.2
+  have hu' : normalized w u ≤ Real.exp (-g) :=
+    (ratio hz).trans (mul_le_of_le_one_right (Real.exp_pos (-g)).le h0)
+  apply le_trans _ (singleton_trap_distance P _ hP hπ u _ hstay t)
+  linarith
 
 
 end NNISPRGap

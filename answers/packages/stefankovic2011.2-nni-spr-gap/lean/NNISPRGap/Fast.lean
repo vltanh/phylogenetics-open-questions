@@ -17,7 +17,18 @@ theorem fast {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n D : ℕ}
     (hi : improves w z k g) (hr : ∀ x, potential w z x ≤ D * (n:ℝ)^2 * g) :
     stochastic (heat w k) ∧ stationary (heat w k) (normalized w) ∧
     ∀ x, tv (run (heat w k) x (64*D*n^3)) (normalized w) ≤ 1/8 := by
-  sorry
+  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hp : 0 < g := lt_of_lt_of_le (by positivity) hg
+  obtain ⟨hP, hs⟩ := heat_chain hw hk
+  obtain ⟨hV, hd⟩ := log_drift hn hw hk hp hi
+  refine ⟨hP,hs,?_⟩
+  intro x
+  apply average_mixes hP (normalized_pmf hw z) hs (fun y => ⟨hV y,hr y⟩)
+    (by positivity : 0 < g / (4*n)) hd _ (by positivity) _ x
+  push_cast
+  have hd' : 0 < (D:ℝ) := by exact_mod_cast hD
+  field_simp
+  nlinarith
 
 
 end NNISPRGap
