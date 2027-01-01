@@ -1,13 +1,17 @@
 module
 
 public meta import Lean.Elab.Command
+import all EditRadius.Advice
 import all EditRadius.Align
+import all EditRadius.Center
 import all EditRadius.Clique
 import all EditRadius.Cuts
 import all EditRadius.Densities
 import all EditRadius.Discard
 import all EditRadius.Distance
+import all EditRadius.Explore
 import all EditRadius.Extreme
+import all EditRadius.Feasible
 import all EditRadius.Floor
 import all EditRadius.Grant
 import all EditRadius.Independent
@@ -91,3 +95,11 @@ end Audit
 #print axioms EditRadiusChallenge.query_count
 #print axioms EditRadiusChallenge.scs_cap
 #print axioms EditRadiusChallenge.lcs_cap
+#print axioms EditRadiusChallenge.reach
+#print axioms EditRadiusChallenge.visits_bound
+#print axioms EditRadiusChallenge.codes_bound
+#print axioms EditRadiusChallenge.advice_count
+#print axioms EditRadiusChallenge.preserves_budget
+#print axioms EditRadiusChallenge.finds_profile
+#print axioms EditRadiusChallenge.center_search
+#print axioms EditRadiusChallenge.center_any

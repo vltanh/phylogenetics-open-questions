@@ -17,6 +17,10 @@ public import EditRadius.Scripts
 public import EditRadius.Layer
 public import EditRadius.Sizes
 public import EditRadius.Length
+public import EditRadius.Explore
+public import EditRadius.Advice
+public import EditRadius.Feasible
+public import EditRadius.Center
 
 @[expose] public noncomputable section
 
@@ -233,5 +237,61 @@ theorem lcs_cap (F : List Word) (L : ℕ) (h : ∀ v ∈ F, L ≤ v.length) :
     (∃ y : Word, L ≤ y.length ∧ ∀ v ∈ F, y.Sublist v) ↔
       ∃ y : Word, y.length = L ∧ ∀ v ∈ F, lev v y ≤ v.length-L := by
   exact @EditRadius.lcs_cap F L h
+
+theorem reach {κ : Type} [DecidableEq κ] (moves : Finset κ → Finset κ)
+    (K : Finset κ) (ok : Finset κ → Prop) (d : ℕ) (bound : K.card ≤ d)
+    (progress : ∀ J ⊆ K, ok J ∨ ∃ a ∈ moves J, a ∈ K ∧ a ∉ J) :
+    ∃ J ∈ visits moves d ∅, ok J := by
+  exact @EditRadius.reach κ _ moves K ok d bound progress
+
+theorem visits_bound {κ : Type} [DecidableEq κ] (moves : Finset κ → Finset κ)
+    (B : ℕ) (arity : ∀ J, (moves J).card ≤ B) (d : ℕ) (J : Finset κ) :
+    (visits moves d J).card ≤ (B+1)^d := by
+  exact @EditRadius.visits_bound κ _ moves B arity d J
+
+theorem codes_bound (α : Type) [Fintype α] [DecidableEq α] (d : ℕ) :
+    (codes α d).card ≤ (Fintype.card α + 1)^d := by
+  exact @EditRadius.codes_bound α _ _ d
+
+theorem advice_count {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
+    (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (xs : List (Shape r)) (J : Finset Key) :
+    (advice T b t P r W A xs J).card ≤ (t+1)*querySize r := by
+  exact @EditRadius.advice_count I _ T b t P r W A xs J
+
+theorem preserves_budget (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ)
+    (X : Word) (hx : inside A X) (hc : cuts P r W A X) (s y : List Event)
+    (hs : legal W.length A 0 s) (hopt : s.length = lev W (write 0 W s)) (hlen : s.length ≤ r)
+    (hy : legal W.length A 0 y) (hp : profile P r W none s = profile P r W none y)
+    (hk : traceKeys P 0 s ∩ view P r W A X ⊆ traceKeys P 0 y)
+    (d : ℕ) (hd : d ≤ r) (he : lev (write 0 W s) X ≤ d) :
+    lev (write 0 W y) X ≤ d := by
+  exact @EditRadius.preserves_budget P r W A X hx hc s y hs hopt hlen hy hp hk d hd he
+
+theorem finds_profile {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
+    (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (lengthOK : ℕ → Prop)
+    (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))
+    (hc : ∀ i, cuts P r W A (T i))
+    (s : List Event) (hs : legal W.length A 0 s) (hopt : s.length = lev W (write 0 W s))
+    (hlen : s.length ≤ r) (hl : lengthOK (write 0 W s).length)
+    (he : (failed T b (write 0 W s)).card ≤ t) :
+    accepts T b t P r W A lengthOK := by
+  exact @EditRadius.finds_profile I _ T b t P r W A lengthOK bounds alphabet hc s hs hopt hlen hl he
+
+theorem center_search {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
+    (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (lengthOK : ℕ → Prop)
+    (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))
+    (ha : A.Nonempty) (hw : inside A W) (hc : ∀ i, cuts P r W A (T i)) :
+    accepts T b t P r W A lengthOK ↔
+      ∃ X, lev W X ≤ r ∧ lengthOK X.length ∧ (failed T b X).card ≤ t := by
+  exact @EditRadius.center_search I _ T b t P r W A lengthOK bounds alphabet ha hw hc
+
+theorem center_any {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
+    (A : Finset ℕ) (P : I → Grid) (lengthOK : ℕ → Prop)
+    (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))
+    (ha : A.Nonempty) (hc : ∀ i j, cuts (P i) r (T i) A (T j))
+    (C : Finset I) (hcand : t < C.card) :
+    (∃ i ∈ C, accepts T b t (P i) r (T i) A lengthOK) ↔
+      ∃ X, lengthOK X.length ∧ (failed T b X).card ≤ t := by
+  exact @EditRadius.center_any I _ T b t r A P lengthOK bounds alphabet ha hc C hcand
 
 end EditRadiusChallenge

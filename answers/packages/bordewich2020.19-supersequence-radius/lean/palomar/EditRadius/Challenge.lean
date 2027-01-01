@@ -273,6 +273,63 @@ def layer (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (K : Finset Key) :
       (∀ z ∈ K, z.1 = j → z ∈ labelKeys P j a) ∧
       layer P r W A K (j+1) (some a) xs
 
+/-! ### Branching on positive information -/
+
+variable {κ : Type} [DecidableEq κ] in
+def visits (moves : Finset κ → Finset κ) : ℕ → Finset κ → Finset (Finset κ)
+  | 0, J => {J}
+  | d+1, J => insert J ((moves J).biUnion fun a => visits moves d (insert a J))
+
+def codes (α : Type) [Fintype α] [DecidableEq α] : ℕ → Finset (List α)
+  | 0 => {[]}
+  | d+1 => insert [] ((univ ×ˢ codes α d).image fun (a,x) => a :: x)
+
+def sampleRows {I : Type} (t : ℕ) (S : Finset I) : Finset I :=
+  if h : t < S.card then (Finset.exists_subset_card_eq (show t+1 ≤ S.card from h)).choose
+  else ∅
+
+def failed {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (X : Word) :=
+  univ.filter fun i => b i < lev X (T i)
+
+def optimumScript (W X : Word) (A : Finset ℕ) (s : List Event) :=
+  legal W.length A 0 s ∧ write 0 W s = X ∧ s.length = lev W X
+
+open scoped Classical in
+def view (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (X : Word) : Finset Key :=
+  if h : ∃ s, optimumScript W X A s then query P r (h.choose.take (2*r)) else ∅
+
+def realizes (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (xs : List (Shape r))
+    (J : Finset Key) (s : List Event) :=
+  legal W.length A 0 s ∧ profile P r W none s = xs ∧ J ⊆ traceKeys P 0 s
+
+open scoped Classical in
+def trial (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (xs : List (Shape r))
+    (J : Finset Key) : Option (List Event) :=
+  if h : ∃ s, realizes P r W A xs J s then some h.choose else none
+
+def advice {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
+    (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (xs : List (Shape r))
+    (J : Finset Key) : Finset Key :=
+  match trial P r W A xs J with
+  | none => ∅
+  | some y =>
+    (sampleRows t (failed T b (write 0 W y))).biUnion fun i =>
+      view P r W A (T i) \ traceKeys P 0 y
+
+def cuts (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (X : Word) :=
+  ∀ s t z, legal W.length A 0 s → s.length = lev W (write 0 W s) → s.length ≤ r →
+    legal W.length A 0 t → optimumScript W X A z → z.length ≤ 2*r →
+    profile P r W none s = profile P r W none t →
+    traceKeys P 0 s ∩ query P r z ⊆ traceKeys P 0 t →
+    ∀ b ≤ r, Path b (write 0 W s) X → transport b (write 0 W s) (write 0 W t) X
+
+def accepts {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
+    (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (lengthOK : ℕ → Prop) :=
+  ∃ xs ∈ codes (Shape r) r,
+    ∃ J ∈ visits (advice T b t P r W A xs) (3*r) ∅,
+      ∃ s, trial P r W A xs J = some s ∧ lengthOK (write 0 W s).length ∧
+        (failed T b (write 0 W s)).card ≤ t
+
 end EditRadius
 
 open EditRadius
@@ -487,6 +544,62 @@ theorem scs_cap (F : List Word) (L : ℕ) (h : ∀ v ∈ F, v.length ≤ L) :
 theorem lcs_cap (F : List Word) (L : ℕ) (h : ∀ v ∈ F, L ≤ v.length) :
     (∃ y : Word, L ≤ y.length ∧ ∀ v ∈ F, y.Sublist v) ↔
       ∃ y : Word, y.length = L ∧ ∀ v ∈ F, lev v y ≤ v.length-L := by
+  sorry
+
+theorem reach {κ : Type} [DecidableEq κ] (moves : Finset κ → Finset κ)
+    (K : Finset κ) (ok : Finset κ → Prop) (d : ℕ) (bound : K.card ≤ d)
+    (progress : ∀ J ⊆ K, ok J ∨ ∃ a ∈ moves J, a ∈ K ∧ a ∉ J) :
+    ∃ J ∈ visits moves d ∅, ok J := by
+  sorry
+
+theorem visits_bound {κ : Type} [DecidableEq κ] (moves : Finset κ → Finset κ)
+    (B : ℕ) (arity : ∀ J, (moves J).card ≤ B) (d : ℕ) (J : Finset κ) :
+    (visits moves d J).card ≤ (B+1)^d := by
+  sorry
+
+theorem codes_bound (α : Type) [Fintype α] [DecidableEq α] (d : ℕ) :
+    (codes α d).card ≤ (Fintype.card α + 1)^d := by
+  sorry
+
+theorem advice_count {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
+    (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (xs : List (Shape r)) (J : Finset Key) :
+    (advice T b t P r W A xs J).card ≤ (t+1)*querySize r := by
+  sorry
+
+theorem preserves_budget (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ)
+    (X : Word) (hx : inside A X) (hc : cuts P r W A X) (s y : List Event)
+    (hs : legal W.length A 0 s) (hopt : s.length = lev W (write 0 W s)) (hlen : s.length ≤ r)
+    (hy : legal W.length A 0 y) (hp : profile P r W none s = profile P r W none y)
+    (hk : traceKeys P 0 s ∩ view P r W A X ⊆ traceKeys P 0 y)
+    (d : ℕ) (hd : d ≤ r) (he : lev (write 0 W s) X ≤ d) :
+    lev (write 0 W y) X ≤ d := by
+  sorry
+
+theorem finds_profile {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
+    (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (lengthOK : ℕ → Prop)
+    (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))
+    (hc : ∀ i, cuts P r W A (T i))
+    (s : List Event) (hs : legal W.length A 0 s) (hopt : s.length = lev W (write 0 W s))
+    (hlen : s.length ≤ r) (hl : lengthOK (write 0 W s).length)
+    (he : (failed T b (write 0 W s)).card ≤ t) :
+    accepts T b t P r W A lengthOK := by
+  sorry
+
+theorem center_search {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
+    (P : Grid) (r : ℕ) (W : Word) (A : Finset ℕ) (lengthOK : ℕ → Prop)
+    (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))
+    (ha : A.Nonempty) (hw : inside A W) (hc : ∀ i, cuts P r W A (T i)) :
+    accepts T b t P r W A lengthOK ↔
+      ∃ X, lev W X ≤ r ∧ lengthOK X.length ∧ (failed T b X).card ≤ t := by
+  sorry
+
+theorem center_any {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r : ℕ)
+    (A : Finset ℕ) (P : I → Grid) (lengthOK : ℕ → Prop)
+    (bounds : ∀ i, b i ≤ r) (alphabet : ∀ i, inside A (T i))
+    (ha : A.Nonempty) (hc : ∀ i j, cuts (P i) r (T i) A (T j))
+    (C : Finset I) (hcand : t < C.card) :
+    (∃ i ∈ C, accepts T b t (P i) r (T i) A lengthOK) ↔
+      ∃ X, lengthOK X.length ∧ (failed T b X).card ≤ t := by
   sorry
 
 end EditRadiusChallenge
