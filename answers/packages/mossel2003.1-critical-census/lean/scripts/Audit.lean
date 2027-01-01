@@ -11,6 +11,8 @@ import all CriticalCensus.Energy
 import all CriticalCensus.Expansion
 import all CriticalCensus.Extinction
 import all CriticalCensus.Forest
+import all CriticalCensus.Homogeneous
+import all CriticalCensus.Lattice
 import all CriticalCensus.Main
 import all CriticalCensus.Mixing
 import all CriticalCensus.Modulus
@@ -18,10 +20,12 @@ import all CriticalCensus.Moments
 import all CriticalCensus.Noise
 import all CriticalCensus.Normal
 import all CriticalCensus.Profile
+import all CriticalCensus.Reach
 import all CriticalCensus.Replacement
 import all CriticalCensus.Rotation
 import all CriticalCensus.Sharp
 import all CriticalCensus.Solution
+import all CriticalCensus.Span
 import all CriticalCensus.Spectrum
 import all CriticalCensus.Stride
 import all CriticalCensus.Survival
