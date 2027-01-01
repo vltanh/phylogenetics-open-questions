@@ -494,4 +494,7 @@ def inst (W : Word) : ℕ → List Slot → List ℕ → Word
   | i, s::ss, x::xs => sl W i x ++ s.value ++ inst W (x+s.width) ss xs
   | _, _, _ => []
 
+def motif (W : Word) (r k : ℕ) :=
+  sl W (edge W r k) (edge W r k + cycleLen W r k)
+
 end EditRadius

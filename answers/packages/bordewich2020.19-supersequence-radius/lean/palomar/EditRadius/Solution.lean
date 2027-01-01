@@ -84,6 +84,10 @@ public import EditRadius.Lists
 public import EditRadius.Space
 public import EditRadius.Starts
 public import EditRadius.Placement
+public import EditRadius.Occurrence
+public import EditRadius.Atoms
+public import EditRadius.Explicit
+public import EditRadius.Margins
 
 @[expose] public noncomputable section
 
