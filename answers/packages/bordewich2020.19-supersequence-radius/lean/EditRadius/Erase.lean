@@ -20,6 +20,18 @@ theorem erase_span {W : Word} {A : Finset ℕ} {l m u z : List Event} {r a b : �
     (size : (l++m++u).length ≤ r) (d : lev (write 0 W (l++m++u)) (write 0 W z) ≤ r) :
     lev (write 0 W (l++u)) (write 0 W z) + m.length ≤
     lev (write 0 W (l++m++u)) (write 0 W z) := by
-  sorry
+  obtain ⟨y,o⟩ := exterior hs hz sz ab last left mid right away
+  obtain ⟨t⟩ := path_track ((lev_iff (write 0 W (l++m++u)) (write 0 W z) _).mp le_rfl)
+  obtain ⟨h,h1,h2,hl⟩ := o.left_cut t size d
+  obtain ⟨k,k1,k2,hr⟩ := o.right_cut t size d
+  have hk := h2.trans (o.f.ab.trans k1)
+  have kw := k2.trans o.f.jw
+  have bound := o.f.replace t h1 h2 k1 k2 hl hr
+  obtain ⟨pl,pm,pu⟩ := o.f.widen h1 h2 k1 k2
+  rw [o.copy.slice h1 hk k2, shortest_middle hk kw pl pm pu opt] at bound
+  have whole := output_three hk kw pl (m:=[]) (by trivial) pu
+  rw [List.append_nil] at whole
+  rw [whole]
+  exact bound
 
 end EditRadius
