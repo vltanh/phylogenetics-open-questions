@@ -1,6 +1,6 @@
 # The census reconstruction conjecture of Mossel and Peres
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00532v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00532v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Does a generation still reveal its ancestor when all we know is how often each state occurs? Mossel and Peres asked about spectral equality on a regular branching tree. With a finite irreducible channel, the total variation distance between any pair of root-conditioned census laws tends to zero. At equality the maximum distance has order $n^{-1/2}$ at depth $n$.
 
@@ -8,7 +8,7 @@ For an arbitrary finite channel, take any nonempty closed irreducible class $R$.
 
 ## Formal statements
 
-[Broadcast process](lean/CriticalCensus/Model.lean) · [Limiting criterion](lean/CriticalCensus/Criterion.lean) · [Distance profile](lean/CriticalCensus/Application.lean) · [Finite channels](lean/CriticalCensus/Classification.lean) · [Challenge](lean/palomar/CriticalCensus/Challenge.lean) · [Solution](lean/palomar/CriticalCensus/Solution.lean) · [Comparator](lean/palomar/CriticalCensus/comparator.json) · [Metadata](lean/palomar/CriticalCensus/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/a85169106595c9627bc4cda5041c791fdd4ae6d3)
+[Broadcast process](lean/CriticalCensus/Model.lean) · [Limiting criterion](lean/CriticalCensus/Criterion.lean) · [Distance profile](lean/CriticalCensus/Application.lean) · [Finite channels](lean/CriticalCensus/Classification.lean) · [Challenge](lean/palomar/CriticalCensus/Challenge.lean) · [Solution](lean/palomar/CriticalCensus/Solution.lean) · [Comparator](lean/palomar/CriticalCensus/comparator.json) · [Metadata](lean/palomar/CriticalCensus/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/203422ad4b810a2eec98ad6b48a171a8fda1b607)
 
 The proof starts with independent draws from the rows of a stochastic matrix. Its analytic argument includes the lattice estimate, Gaussian smoothing and the fixed-pair lower bound. The [formal audit](docs/REPORT.md) explains the representation of the spectral and limiting conditions.
 
