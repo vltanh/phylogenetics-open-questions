@@ -1,0 +1,1041 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\tr}{\top}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\hypersetup{
+ pdftitle={Slow interchange and rapid regrafting on the same phylogenetic posterior},
+ pdfauthor={Formal Phylogenetics},
+ pdfsubject={Mixing times of Markov chains on evolutionary trees},
+ pdfkeywords={phylogenetics, nearest-neighbor interchange, subtree pruning and regrafting, Markov chain mixing}
+}
+\title[Slow interchange and rapid regrafting]{Slow interchange and rapid regrafting\\
+on the same phylogenetic posterior}
+\author{Formal Phylogenetics}
+\subjclass[2020]{Primary 60J10. Secondary 62F15, 92D15, 68W20}
+\keywords{Phylogenetic inference, Markov chain mixing, nearest-neighbor interchange,
+subtree pruning and regrafting, Jukes--Cantor model}
+\date{}
+
+\begin{document}
+\begin{abstract}
+Štefankovič and Vigoda asked whether nearest-neighbor interchange
+can mix slowly on a phylogenetic posterior where subtree pruning
+and regrafting mixes rapidly. For each fixed $n\ge5$ we give a
+mixture on $n$ taxa that chooses between two Jukes--Cantor trees
+anew at each site. Fix sufficiently short branches.
+With high probability as the alignment grows, every interchange
+chain targeting the single-tree posterior has worst-case mixing
+time at least exponential in alignment length, while the
+regrafting heat bath mixes in $O(n^3)$ steps.
+
+On five taxa a tree of small posterior mass beats every
+interchange neighbor. One leaf move takes it to the mode.
+A shared subtree preserves this obstruction on larger trees.
+
+As extensions, we show that polynomially many sites suffice
+for a suitable inverse-power branch scale and independent
+exponential length priors of rate $4/3$. On the same event a
+Metropolis chain proposing one regraft mixes in $O(n^4)$ steps.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection{The question}
+Suppose that we want to sample a tree describing the ancestry of
+species from an alignment of their DNA sequences. A common approach
+is to run a Markov chain whose stationary distribution is the posterior
+on trees. Starting at one possible tree, the chain repeatedly rearranges
+branches. The time it takes to approach the posterior can depend on
+which rearrangements are allowed.
+
+A nearest-neighbor interchange (NNI) changes the pairing of the
+four subtrees around one internal edge. Subtree pruning and regrafting
+(SPR) detaches a subtree and reattaches it anywhere on what
+remains. For example, one SPR can move a leaf from one end of a long
+path to the other. A sequence of interchanges can accomplish this
+move, but the intermediate trees may be unlikely.
+
+Štefankovič and Vigoda \cite[\S4, p.~1210]{sv} asked whether chains
+using NNI can mix slowly in a setting where an SPR chain provably
+mixes rapidly. We answer that existence question. We use a mixture
+to generate the data. The same paragraph asks whether their rapid
+mixing theorem for data from a single tree extends to NNI.
+That question remains open.
+
+\subsection{The answer}
+A low-probability tree can beat every interchange neighbor
+while one regraft takes it to the most probable tree. We give
+an example on unrooted binary trees with $n$ labelled leaves.
+We fit a single Jukes--Cantor (JC) tree to the DNA alignment.
+Use a uniform topology prior and any fixed branch length law
+on each tree giving positive probability to every open box of
+positive lengths. The SPR heat bath \cite[\S1.2]{sv} chooses a
+cut at random and resamples the attachment in proportion to
+the resulting trees' posterior weights.
+
+Mixing time is the first time at which every starting tree gives
+total variation distance at most $1/(2e)$ from the target.
+We assign mixing time infinity if there is no such time.
+
+\begin{mainanswer}\label{thm:main}
+For every $n\ge5$ there are two topologies with a choice of
+JC branch lengths in $[s,3s]$ for each sufficiently small $s>0$
+such that the following holds. Fix such an $s$ and draw $N$
+independent sites, choosing the tree afresh
+with equal probabilities at each site. For all sufficiently large
+$N$, with probability at least $1-e^{-cN}$, the following mixing
+bounds hold for the same posterior.
+\begin{itemize}
+\item Every Markov chain on topologies with this stationary law
+and only NNI moves and self-loops has mixing time at least $e^{c'N}$.
+\item The SPR heat bath has mixing time at most $C n^3$.
+\end{itemize}
+Here $c,c'>0$ can depend on $n,s$ and $C$ is absolute.
+On the same event the bounds hold for the normalized profile
+likelihood, obtained by taking the supremum over positive branch lengths on
+each tree.
+\end{mainanswer}
+
+The uniformity over NNI chains includes nonreversible rules for
+choosing a neighbor. The lower bound comes from the time to leave a
+particular tree, even if the chain always tries to move. Its stationary
+probability is small, so the result concerns the worst starting tree.
+We count transitions. Computing an integrated weight exactly can be
+expensive.
+
+\subsection{Extensions}
+\emph{Growing trees.}
+For a fixed taxon count, a statement about all sufficiently large
+alignments gives little guidance about the data size required as the
+tree grows. The next result puts the branch scale and sample size in
+a common regime.
+
+\begin{extension}\label{ext:joint}
+There are absolute constants $c,C,K>0$ such that for $n\ge5$,
+$0<s\le n^{-K}$ and $N\ge Cn^2/s$, the same pair of generating
+trees obeys the following bounds with probability at least $1-\exp(-cNs/n)$.
+\[
+  \tau_{\rm NNI}\ge \exp\big(cNs\log(1/s)\big),\qquad
+  \tau_{\rm SPR}\le Cn^3 .
+\]
+The targets are the posterior with independent exponential branch
+lengths of rate $4/3$ and the normalized profile likelihood.
+The NNI bound holds for every chain specified in the main theorem.
+\end{extension}
+
+In particular, $s=n^{-K}$ gives a polynomial alignment length at
+which the lower bound is exponential in $n^2\log n$. The proof uses a large $K$ and gives no practical threshold.
+
+\smallskip
+\noindent\emph{One proposed tree.}
+The heat bath computes the weight of every possible reattachment.
+Does rapid mixing require this much work per step? The same
+separation holds for a Metropolis chain that evaluates at most
+one new tree per proposal.
+
+\begin{extension}\label{ext:metropolis}
+Under the hypotheses of the main theorem or of
+Theorem~\ref{ext:joint}, choose the same cut as the SPR heat
+bath, propose a uniformly random reattachment, and accept the
+move with probability equal to the proposed weight divided by
+the current weight, capped at one. On the same data event
+this chain has the specified stationary distribution and
+mixes in $O(n^4)$ transitions, for either target.
+\end{extension}
+
+\subsection{Prior work}
+Mossel and Vigoda \cite[Theorem~7]{mv} proved slow mixing
+for mixtures of two tree topologies, including examples for
+the JC model. Their obstruction survives SPR and even tree
+bisection and reconnection. Štefankovič and Vigoda
+\cite[\S9, Theorem~32]{heterogeneous} proved slow mixing for NNI
+with heterogeneity in branch lengths on a common generating
+topology. Their paper leaves open how much larger moves help in
+that example.
+
+For a single generating tree with sufficiently short branches,
+Štefankovič and Vigoda \cite[Theorem~1.1 and \S3]{sv} proved
+rapid mixing for the SPR heat bath. They related likelihood
+to a weighted sum of cuts and found improving moves by bringing
+subtrees together. A related argument gives SPR improvement for
+binary characters compatible with a unique binary tree
+\cite[Theorem~2]{urheim}. Here some of the splits in the data
+are incompatible. Their relative frequencies
+certify the strict improvements that we use.
+
+Empirical studies have found separated regions of high posterior
+density \cite{whidden}. In particular, Gao et al.\ \cite[pp.~4--5 and Fig.~4]{gao}
+observed peaks one SPR move apart with lower densities along
+a connecting NNI path. A direct move between two peaks helps
+only if the chain makes it often enough. Moreover, rapid mixing
+requires control from every starting tree.
+
+\subsection{Proof strategy}
+We choose split frequencies on five taxa so that one tree beats
+every interchange neighbor and loses to a tree one leaf move
+away. We enlarge the example by replacing a leaf by a subtree
+common to both generating trees. From any tree that breaks
+this subtree an SPR move can restore one missing split.
+
+On short branches, a site showing a split usually comes
+from one change. A candidate tree needing an extra change
+pays about $\log(1/s)$ in log likelihood for that site.
+The main estimate compares the likelihood on each pair
+of trees related by these moves. It keeps most fitted branch lengths
+and accounts
+for the probability of all sites whose observed letters agree
+on the clade being restored. This avoids a separate approximation
+for every topology. The data need only satisfy simultaneous
+bounds on the counts of the generating splits and on the
+remaining nonconstant columns.
+
+Finally, stationarity bounds the probability of leaving the
+interchange trap. For the heat bath we estimate the expected
+increase in log weight and sum the estimate over time. Section~2
+proves the main theorem. Section~3 bounds the cost of integrating
+branch lengths uniformly as $n$ grows. Section~4 treats the
+Metropolis proposal.
+
+\section{Proof of the main theorem}\label{sec:proof}
+
+\subsection{A tree that beats all its interchange neighbors}
+An edge divides the leaves into two sets, giving a \emph{split}.
+A tree displays a split if one of its edges gives that split.
+Call a pair of leaves incident to the same internal vertex a
+\emph{cherry}. On five leaves the two cherries determine the tree.
+Write $04,12$ for the tree with cherries $\{0,4\}$ and
+$\{1,2\}$. Use the trees
+\[
+ T_0=04,12,\qquad T_1=03,14.
+\]
+For a split $R$, the \emph{cut} $k_T(R)$ is the minimum number
+of changes on edges of $T$ needed to produce one fixed letter
+on one side of $R$ and a different fixed letter on the other.
+On five leaves a pair split has cut one if displayed, two
+otherwise. Changing both pendant edges of the pair always works.
+
+Give the pair splits the integer weights
+\[
+ \begin{array}{c|rrrr}
+ R &12&04&14&03\\ \hline
+ b_R&1&2&3&1
+ \end{array}
+\]
+and set $C(T)=\sum_R b_R k_T(R)$. Equivalently, $C(T)$ is
+$14$ minus the sum of the weights on the cherries of $T$, with
+unlisted cherries worth zero.
+
+\begin{lemma}\label{lem:core}
+The unique minimum is $C(T_1)=10$. The tree $T_0$ has score $11$
+and all its NNI neighbors have score at least $12$. A leaf SPR
+takes $T_0$ to $T_1$. Every tree different from $T_1$ has a
+strictly improving leaf SPR.
+\end{lemma}
+\begin{proof}
+The only way to collect weight four with disjoint cherries is
+to take $03,14$. An interchange keeps one cherry and replaces
+the other. The neighbors of $T_0$ are $03,12$, $04,13$,
+$04,23$ and $12,34$, with scores $12,12,12,13$.
+Pruning leaf $4$ of $T_0$ and attaching it to the pendant
+edge at $1$ gives $T_1$.
+
+Two trees are one leaf move apart if deleting the leaf gives the
+same quartet. A cherry avoiding the removed leaf specifies one
+side of the quartet split. This test gives the following moves
+directly to $T_1$.
+\[
+\begin{array}{c|rrrrrr}
+ T &02,14&04,12&14,23&03,12&04,23&03,24\\
+ \text{leaf}&0&4&0&1&0&1\\[3pt]
+ T &12,34&01,23&01,24&02,13&02,34&13,24\\
+ \text{leaf}&4&0&1&3&3&1
+\end{array}
+\]
+From $04,13$ move leaf $4$ to obtain $02,14$.
+From $01,34$ move leaf $1$ to obtain the same tree.
+These moves decrease scores $12$ and $14$ to $11$.
+This exhausts the pairs of disjoint cherries.
+\end{proof}
+
+\subsection{The generating trees and the data}
+Replace leaf $2$ of both trees by the same rooted binary tree $G$
+on leaves $2,5,6,\ldots,n-1$. Start at leaf $2$ and attach the
+new leaves in order, making the new leaf and the current tree
+children of a new root at each step. Each nonsingleton clade
+of this comb has a leaf as one child. The edge that entered leaf
+$2$ enters $G$. For $n=5$ there is just the original leaf.
+Call the resulting pair $U_0,U_1$.
+
+A core split puts all of $G$ on the side formerly containing
+leaf $2$. Use the four core pair splits above and give each
+of their edges length $s b_R$ on the tree that displays it.
+All other edges, including pendant edges, are shared and
+have length $s$. The \emph{extra splits} correspond to the
+nonsingleton clades of $G$, including $G$ itself if it has
+more than one leaf. The set $\mathcal R$ of all splits of
+the generating trees includes all pendant splits and has
+size $2n-1$. Put
+\[
+ w_R=\begin{cases}
+  b_R/2 &\text{for the core pair splits},\\
+  1 &\text{for shared splits}.
+ \end{cases}
+\]
+Thus $s w_R$ is the mean length of the edge for $R$ over
+the generating pair, counting a missing edge as zero.
+
+\subsection{Relative site probabilities}
+In the Jukes--Cantor (JC) model the ancestral letter is uniform
+on four letters. Along a branch of length $t$ a letter changes
+with probability
+\[
+ J(t)=\tfrac34(1-e^{-4t/3}).
+\]
+A change leads to each of the other letters with equal probability.
+Different branches evolve independently given their starting letters.
+The model gives the same distribution at the leaves for any choice
+of root.
+
+Identify the letters with the elements of $(\mathbb Z/2)^2$.
+Root the candidate tree $T$ at leaf $0$ and subtract its letter
+from each other leaf letter. Call the resulting vector $x$ a
+relative pattern, and write $o$ for the all-zero vector. With
+$m=2n-3$ edges, let $v_e$ be the indicator vector for the
+side of edge $e$ away from the root. Edge $e$ adds an independent
+increment $z_e$, zero with probability $1-a_e$ and each other
+letter with probability $a_e/3$, where $a_e=J(t_e)$. Thus
+\[
+ x=\sum_e v_e z_e,\qquad
+ f_T(x;a)=\Prob_a\Big\{\sum_e v_e z_e=x\Big\}.
+\]
+The root letter is uniform independently of the increments. Hence
+the full pattern probability is $f_T(x;a)/4$. We drop the common
+factor $4^{-N}$ from the likelihood and use
+\[
+ F_T(a)=\prod_{j=1}^N f_T(x_j;a),\qquad
+ M_T=\max_{a\in[0,3/4]^m} F_T(a).
+\]
+These polynomials are continuous. The maximum on the closed cube
+equals the supremum over finite positive lengths.
+
+When reading states and splits from a relative pattern we
+adjoin the anchor coordinate $x_0=0$. In particular the vector
+with all other entries equal to the same nonzero letter
+represents the pendant split at $0$. For any split $R$, let
+$A_R$ consist of the patterns with two letters specifying $R$.
+Write $A_*$ for the nonconstant patterns outside the classes
+$A_R$ with $R\in\mathcal R$.
+The columns $v_e$ are distinct and nonzero. With one change, on
+edge $e$, the pattern lies in the class of that edge's split.
+Each such pattern has a unique one-change realization. With
+$A=\sum_e a_e$, the probability of any change is at most $A$
+and the probability of at least two is at most $A^2$, by
+summing over edges and over pairs of edges.
+
+\begin{lemma}\label{lem:site}
+For every $x$ and every edge $i$, $f_T(x;a)\le 1-a_i$. Also
+\begin{align*}
+  1-A &\le f_T(o;a)\le 1-A+2A^2,\\
+  (a_i/3)(1-A)&\le f_T(x;a)\le a_i/3+A^2
+    \qquad\text{if $i$ displays the split of $x$}.
+\end{align*}
+An assignment realizing $x$ by $k$ changes on edges with
+$a_e\ge b\ge0$ gives $f_T(x;a)\ge (b/3)^k(1-A)$.
+If every increment probability at a second fit is at least $r$
+times the corresponding probability at the first, $r\ge0$,
+then every pattern probability at the second is at least
+$r^m$ times its value at the first.
+\end{lemma}
+\begin{proof}
+Fix the increments off $i$. At most one value at $i$ gives $x$,
+since $v_i$ has a nonzero entry. The largest atom of its law
+is $1-a_i$. To bound the constant pattern, use
+\[
+  1-A\le\prod_e(1-a_e)\le1-A+A^2 .
+\]
+The lower bound follows from the union bound and the upper bound
+from the first two terms of inclusion-exclusion for the union.
+One change cannot produce $o$, so the remaining mass is at most
+$A^2$. The same remainder bound applies to a pattern with a unique
+one-change realization. An individual assignment gives the stated
+lower bound by requiring no changes on all remaining edges.
+The last assertion follows by multiplying over edges and summing
+over assignments.
+\end{proof}
+
+\subsection{The scale and the frequency event}
+The following choices will let us use the same proof at fixed
+and growing $n$. Write $L=\log(1/s)$, $u=L/10^4$ and put
+\[
+ \delta=se^{-u},\qquad T_* = se^{u/2},\qquad H=se^u.
+\]
+Here $\delta$ is a floor for fitted coordinates, $T_*$ bounds
+the coordinates at any maximizer, and $H$ bounds their sum
+even after a local move.
+
+\begin{lemma}\label{lem:scale}
+If $L\ge10^6$ and $n\le e^{u/10}$, then
+\begin{align}
+  n\delta&\le s,\qquad 16n^2sL\le T_*,
+  \qquad 4n T_*\le H\le1/4,\label{eq:coords}\\
+  10^5 n H^2&\le s,\qquad 2n(H+3H^2/\delta)\le1,
+  \qquad e^{-2L}\le\delta/3.\label{eq:err}
+\end{align}
+\end{lemma}
+\begin{proof}
+Since $L\le10^5 e^{u/10}$ and $u\ge100$, we have
+$16n^2L\le16\cdot10^5 e^{3u/10}\le e^{u/2}$.
+This and $4n\le e^{u/2}$ give \eqref{eq:coords}. For
+\eqref{eq:err}, $10^5 n H^2/s\le e^{20+21u/10-L}\le1$ and
+$2n(H+3H^2/\delta)\le8e^{-L+31u/10}\le1$. The last
+bound follows from $L\ge u+\log3$.
+\end{proof}
+
+Assume the hypotheses of Lemma~\ref{lem:scale} for the rest of
+the proof. For a class $A$ write $C_A$ for its observed count.
+Let $\mathcal E$ be the event
+\begin{equation}\label{eq:counts}
+  |C_{A_R}-Nsw_R|\le Ns/10^4\quad(R\in\mathcal R),\qquad
+  C_{A_*}\le Ns/(10^4n).
+\end{equation}
+On $\mathcal E$ there are at most $4nNs$ nonconstant columns,
+since each split contributes at most $1.6Ns$.
+
+\begin{lemma}\label{lem:counts}
+If $Ns\ge10^{11} n^2$, then
+$\Prob(\mathcal E^c)\le\exp(-Ns/(2\cdot10^{10}n))$.
+\end{lemma}
+\begin{proof}
+On either generating tree, the sum of all change probabilities
+is at most $6ns\le H$. For each $R$, the event $A_R$ agrees
+with a change on the corresponding edge whenever fewer than
+two changes occur. For a missing edge take the empty event.
+The two event probabilities therefore differ by at most $H^2$.
+For $0\le t\le3/4$, $J(t)\le t$ and $|J(t)-t|\le2t^2$
+by the exponential series. Averaging over the generating pair
+gives, for the one-site law $p$,
+\[
+ |p(A_R)-sw_R|\le3H^2\le s/20000,\qquad
+ p(A_*)\le H^2\le s/(20000n).
+\]
+
+If $p(A)=a$ and $|t|\le1$, independence gives
+\[
+ \E e^{tC_A}=(1+a(e^t-1))^N\le \exp(Na(t+t^2)),
+\]
+using $|e^t-1-t|\le t^2$.
+Apply Markov's inequality with $t=10^{-5}$ for the upper
+deviation of $C_{A_R}$ and $t=-10^{-5}$ for the lower.
+Since $p(A_R)\le2s$, each tail has probability at most
+\[
+ \exp\big(N(-|t|s/20000+2st^2)\big)\le e^{-Ns/10^{10}} .
+\]
+Taking $t=1/2$ for $C_{A_*}$ gives the bound
+$\exp(-Ns/(80000n))$. Summing these probabilities gives
+at most $(4n+1)\exp(-Ns/(10^{10}n))$. The size assumption
+allows us to absorb $4n+1\le e^{4n}$ in half the exponent.
+\end{proof}
+
+\subsection{Localizing the maximum}
+All remaining comparisons in this section are deterministic on
+$\mathcal E$. Write $g=NsL/8$ and assume $Ns\ge10^{11}n^2$.
+
+\begin{lemma}\label{lem:fit}
+On every tree $M_T\ge e^{-128n^2g}$. Every maximizing coordinate
+is at most $T_*$. There is a fit $a\in[\delta,T_*]^m$ with
+$F_T(a)\ge e^{-4Ns} M_T$.
+\end{lemma}
+\begin{proof}
+We use $1-h\ge e^{-2h}$ for $0\le h\le1/2$, which follows
+by multiplying $e^{2h}\ge1+2h$ by $1-h$. At any fit with
+coordinates at least $\delta$ and total at most $H$, a pattern
+can be realized by changing just the pendant edges of leaves
+whose letters differ from the anchor. Thus
+\begin{equation}\label{eq:universal}
+ f_T(x;a)\ge(\delta/3)^n(1-H)\ge e^{-3nL}.
+\end{equation}
+Set every coordinate to $s$. The total is at most $2ns\le H$,
+and the constant pattern has probability at least
+$1-2ns\ge e^{-4ns}$. Multiplying over the data gives
+\[
+ M_T\ge\exp(-4nNs-3nL\cdot4nNs)\ge \exp(-16n^2NsL).
+\]
+At a maximizer, Lemma~\ref{lem:site} gives
+$M_T\le(1-a_i)^N\le e^{-Na_i}$ for each $i$, so
+$a_i\le16n^2sL\le T_*$. Replace each $a_i$ by
+$\max\{a_i,\delta\}$. Only the zero-increment probabilities
+can decrease. Each remains at least $1-\delta$ times its former
+value, so the likelihood ratio is at least
+$(1-\delta)^{mN}\ge e^{-2mN\delta}\ge e^{-4Ns}$.
+\end{proof}
+
+\subsection{A comparison for local moves}
+Consider a move from a tree $T$ to a tree $V$. Start with the
+fit $a$ of Lemma~\ref{lem:fit}. We will specify a fit $b$ on
+$V$, with all coordinates at least $\delta$, satisfying
+\begin{equation}\label{eq:sum}
+ A=\sum_e a_e\le H,\quad B=\sum_e b_e\le H,\quad B\le A+8s.
+\end{equation}
+Write $f(x)=f_T(x;a)$ and $h(x)=f_V(x;b)$. The following estimates
+explain which costs can be incurred on many split classes and
+which must be confined to a few.
+
+\begin{lemma}\label{lem:ratios}
+Under \eqref{eq:sum} the log ratio $\log(h(x)/f(x))$ admits the
+following lower bounds.
+\begin{enumerate}
+\item For the constant pattern the bound is $-18s$.
+\item For any split pattern whose displaying edge is retained
+with equal or larger coordinate the bound is $-1/n$.
+\item Suppose $k,l\in\{1,2\}$, any realization on $T$ takes at
+least $k$ changes, and a realization on $V$ uses $l$ changes
+on edges of coordinate at least $s$. The bound is
+$(k-l-1/1000)L$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:site},
+$f(o)-h(o)\le B-A+2H^2\le9s$ and $h(o)\ge1-H\ge1/2$.
+Hence $f(o)/h(o)\le1+18s$. For an edge with old coordinate
+$p\ge\delta$, the same lemma gives
+\[
+ \frac{f(x)}{h(x)}\le\frac{p/3+H^2}{(p/3)(1-H)}
+ \le1+2(H+3H^2/\delta)\le1+1/n .
+\]
+For the last assertion, $f(x)\le H^k$ by the change count
+bounds, and $h(x)\ge(s/3)^l(1-H)$. Thus
+\[
+ \log\frac{h(x)}{f(x)}
+ \ge(k-l)L-ku-l\log 3-1
+ \ge (k-l-1/1000)L.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:gain}
+Suppose \eqref{eq:sum} holds and there is a set
+$I\subseteq\mathcal R$ with $|I|\le10$ such that
+Lemma~\ref{lem:ratios}(3) applies to each $R\in I$ with
+$k_R,l_R$ satisfying
+\begin{equation}\label{eq:score}
+  \sum_{R\in I}w_R(k_R-l_R)\ge 1/2.
+\end{equation}
+If the log ratio is at least $-1/n$ for every pattern of a
+split outside $I$ in $\mathcal R$, then $M_V\ge e^{2g} M_T$.
+\end{lemma}
+\begin{proof}
+Set $d_R=k_R-l_R$. By \eqref{eq:counts}, $|d_R|\le1$
+and $C_{A_R}\le1.6Ns$,
+\[
+ (d_R-1/1000)C_{A_R}\ge Ns(d_Rw_R-1/500).
+\]
+Hence the classes in $I$ contribute at least $0.48NsL$ to the
+log likelihood ratio. Other split classes cost at most $4Ns$
+in total, and constant sites cost at most $18Ns$. Each exceptional
+site costs at most $3nL$ by \eqref{eq:universal}, so these cost
+at most $3NsL/10^4$. Subtracting $4Ns$ for the floor in
+Lemma~\ref{lem:fit} leaves at least $NsL/4=2g$.
+\end{proof}
+
+\subsection{Installing a missing clade}
+We first treat the move for which some of the generating
+splits can have large cut values on both trees.
+
+\begin{lemma}\label{lem:repair}
+If $T$ lacks an extra split, an SPR move to some $V$ gives
+$M_V\ge e^{2g}M_T$.
+\end{lemma}
+\begin{proof}
+Take a smallest missing clade $D$ of the comb. Its children
+are a single leaf $\ell$ and a displayed clade $P$, possibly
+another leaf. Prune $P$ and suppress its exposed attachment,
+then reattach $P$ beside $\ell$. Its old attachment could not
+have been the parent of $\ell$, since $D$ was missing. So the
+edge at $\ell$ is available for this regraft.
+
+When suppressing the attachment, merge its two remaining edges
+of coordinates $p,r$ into one with coordinate
+\begin{equation}\label{eq:merge}
+ d=p+r-4pr/3 .
+\end{equation}
+The sum of the two old increments is a JC increment with this
+coordinate. Its mass at zero is $(1-p)(1-r)+pr/3$ and the
+three other masses are equal. In particular
+$\max(p,r)\le d\le p+r$ and $d\le3/4$.
+Use the former pendant edge at $\ell$ as the stem of $D$, raising
+its coordinate to $s$ if smaller. Give the two new child
+edges coordinate $s$. Keep all other coordinates, including
+those internal to $P$. The sum increases by at most $3s$,
+and all coordinates lie between $\delta$ and $2T_*$, which
+gives \eqref{eq:sum}.
+
+\smallskip
+\noindent\emph{Patterns constant on $D$.}
+For any such pattern $x$ the probability of its restriction
+to the leaves outside $P$ on the suppressed tree is at least
+$f(x)$. Indeed, dropping the observations in $P$ takes a
+marginal and \eqref{eq:merge} preserves that marginal. Every
+assignment on this remaining tree giving the restriction
+realizes $x$ on $V$ if there are no changes on the child edges
+or inside $P$. The letter at $\ell$ then extends to all of $D$.
+The anchor is outside $G$. The possible increase on the stem
+retains at least a fraction $1-s$ of each increment probability,
+and the added no-change conditions have probability at least
+$1-H$. Thus
+\begin{equation}\label{eq:projection}
+ h(x)\ge (1-s)^m(1-H)f(x)\ge (1-2H)f(x)\ge e^{-1/n}f(x).
+\end{equation}
+Here $(1-s)^m\ge 1-ms\ge 1-H$. For the last inequality, \eqref{eq:err} and $H\ge\delta$
+give $4nH\le1$. This comparison applies even if many changes
+are needed to realize $x$ on the remaining tree.
+
+\smallskip
+\noindent\emph{Splits for the score comparison.}
+Use $I$ consisting of $D$ and its two children, meaning the
+splits at their entering edges. For $D$ take $k_D=2$ and
+$l_D=1$. The split was missing, and its new edge has coordinate
+at least $s$. For each child take $k=l=1$. Hence the sum
+in \eqref{eq:score} is $w_D=1$. A generating split within $P$
+retains its displaying edge by minimality of $D$. Every other
+generating split outside $I$ gives patterns constant on $D$,
+since the clades of $G$ are nested or disjoint and all core
+pair splits keep $G$ together. Lemma~\ref{lem:ratios}(2) and
+\eqref{eq:projection} give the remaining comparisons in
+Lemma~\ref{lem:gain}.
+\end{proof}
+
+\subsection{Moves involving the core}
+Call a tree displaying all extra splits a lifted core. Indeed,
+these splits specify all of $G$, so contracting it to leaf $2$
+recovers a five-leaf tree. On a lifted core, a core pair split
+has exactly the cut of its five-leaf version. A realization on
+the core extends to $G$ with no changes inside it. Conversely
+one can restrict to one representative of $G$ and suppress
+degree-two vertices, which cannot increase the number of changes.
+
+\begin{proposition}\label{prop:moves}
+Each of the following comparisons $T\to V$ has
+$M_V\ge e^{2g}M_T$.
+\begin{enumerate}
+\item $U_0\to U_1$.
+\item $T\to U_0$ for every NNI neighbor $T$ of $U_0$.
+\item For every $T\ne U_1$, at least one SPR move $T\to V$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Between lifted cores, suppose the integer core score falls.
+Set all seven core coordinates of the new tree to $s$,
+including the edge entering $G$. Keep every coordinate
+strictly inside $G$. These choices satisfy \eqref{eq:sum}.
+Use $I$ consisting of the four pair splits and the five
+pendant splits of the contracted core. For the pairs take
+the actual cuts and realize them on the core. For the other
+splits in $I$ take $k=l=1$. The sum in \eqref{eq:score}
+is half the drop in integer score. All remaining generating
+splits retain their edges, so Lemma~\ref{lem:gain} applies.
+
+This proves the first comparison and the third for lifted cores
+by Lemma~\ref{lem:core}. A move of leaf $2$ moves all of $G$
+in the lift. Lemma~\ref{lem:repair} gives the third comparison
+for all other trees.
+
+An NNI on either internal edge of the contracted core of $U_0$ preserves $G$ and changes the
+core to an NNI neighbor, so the preceding argument applies
+toward $U_0$. An NNI on an extra edge destroys just its split
+$R$. On restricting to a representative of $G$, one of the
+branches around that edge disappears, so the restricted tree is
+still $T_0$. Thus every old core pair cut is at least its value
+on $T_0$. Reset the seven core coordinates of $U_0$ to $s$,
+set the restored edge to $s$ if it is outside the core, and
+retain all remaining common coordinates. This raises the sum
+by at most $8s$. Take the preceding set $I$ together with $R$.
+For $R$ take $k=2,l=1$, including when $R$ is the stem split
+of $G$. For each pair take $k=l$ equal to its cut on $T_0$,
+and for every other split in $I$ take $k=l=1$. This gives
+\eqref{eq:score} with left side one, proving the second
+comparison.
+\end{proof}
+
+\subsection{Integrating over branch lengths}
+Write $W_T$ for the integral of $F_T$ under the specified prior
+in change coordinates. For $0<r<1$ and a legal fit $a$ define
+\[
+ Q(a,r)=\prod_e[ra_e,ra_e+(1-r)3/4].
+\]
+
+\begin{lemma}\label{lem:integrate}
+If every box $Q(a,r)$ has prior mass at least $v_T(r)$, then
+\begin{equation}\label{eq:box}
+ v_T(r) r^{mN} M_T \le W_T \le M_T.
+\end{equation}
+At fixed $n,s$, for all sufficiently large $N$,
+\begin{equation}\label{eq:coverage}
+  e^{-g}M_T\le W_T\le M_T
+\end{equation}
+simultaneously for all trees and all data.
+\end{lemma}
+\begin{proof}
+Every fit in $Q(a,r)$ gives each increment at least $r$ times
+its probability at $a$. Integrating over the box at a maximizer
+and using Lemma~\ref{lem:site} gives \eqref{eq:box}. The map
+$J$ carries positive finite lengths onto $(0,3/4)$, so each
+box has a middle third in every coordinate whose product has
+positive mass. It stays inside $Q(a',r)$ for $a'$ in a neighborhood
+of $a$. A finite cover of the cube gives a uniform positive
+$v_T(r)$ for each fixed $r<1$.
+
+Take $r=\exp(-sL/(32n))$. Then $r^{mN}\ge e^{-g/2}$, and
+$v_T(r)\ge e^{-g/2}$ for all sufficiently large $N$.
+There are finitely many topologies, so we may use the largest
+of their thresholds.
+\end{proof}
+
+Let $w(T)$ denote either choice of weight, $W_T$ or $M_T$.
+We use likelihood as a weight, equivalently the exponential
+of the optimized log likelihood in the profile case, as in
+\cite[(2.19) and \S3]{sv}. By \eqref{eq:coverage} and
+Proposition~\ref{prop:moves},
+\begin{equation}\label{eq:improve}
+ \log w(V)-\log w(T)\ge g
+\end{equation}
+for all the comparisons in that proposition. By
+Lemma~\ref{lem:fit}, $e^{-256n^2g}\le w(T)\le1$.
+We use this last bound for the range of the log weights.
+
+\subsection{Mixing on the same target}
+Let $\pi$ be the normalized weight and
+$\TV(p,q)=\frac12\sum_x |p(x)-q(x)|$.
+For a transition matrix $P$ write $P^t(x,\cdot)$ for the law
+at time $t$ from $x$.
+
+\begin{lemma}\label{lem:slow}
+For any NNI chain $P$ stationary for $\pi$ and any integer
+$t\le e^{g/2}$,
+\[
+ \TV(P^t(U_0,\cdot),\pi)\ge1/2 .
+\]
+\end{lemma}
+\begin{proof}
+The comparison with $U_1$ gives $\pi(U_0)\le e^{-g}$.
+For each NNI neighbor $y$ of $U_0$, stationarity and
+\eqref{eq:improve} give
+\[
+ \pi(U_0)P(U_0,y)\le \pi(y)\le e^{-g}\pi(U_0).
+\]
+There are $2(n-3)$ neighbors, two per internal edge. By a union
+bound on the first departure time, the distance at time $t$
+is at least
+\[
+  P^t(U_0,U_0)-\pi(U_0)\ge 1-(2nt+1)e^{-g}.
+\]
+This is at least $1/2$ since $g\ge256n^2$ and
+$e^{g/2}\ge1+g/2$.
+\end{proof}
+
+In the SPR heat bath of \cite[\S1.2]{sv}, choose an edge uniformly.
+At a pendant edge detach the leaf. At an internal edge choose either
+side with equal probability. Suppress the exposed degree-two
+vertex of the remaining tree. Choose an edge of this tree for
+reattachment with probability proportional to the weight of the
+resulting topology, including the original position.
+
+A cut for the heat bath specifies a detached subtree and a remaining
+tree. All reattachments for this cut form a block $B$. The cut
+has the same probability from each member of $B$. The partition
+of leaves on the two sides determines an edge, and the detached
+side determines the orientation. In particular, restoring the cut
+from another member detaches the same rooted subtree. The distinct
+attachment edges give distinct labelled trees, and the block includes
+the starting tree. Add probabilities of cuts with identical blocks
+and denote the result by $k(B)$. For each state $x$,
+\[
+  \sum_{B\ni x} k(B)=1,\qquad
+  k(B)>0\quad\Longrightarrow\quad
+     k(B)\ge1/(4n),\quad |B|\le 2n.
+\]
+Indeed any one cut has probability at least $1/(2m)$ and there
+are fewer than $2n$ attachment edges.
+
+For example, on five taxa each leaf deletion gives a block
+of five trees with probability $1/7$. Detaching a cherry gives
+a block of three trees with probability $1/14$. Choosing the
+opposite orientation of either internal edge leaves just one
+possible attachment. These orientations together contribute
+$1/7$ to the singleton block.
+
+\begin{lemma}\label{lem:drift}
+The SPR heat bath $P$ is stationary for $\pi$. For
+$V(x)=\log w(U_1)-\log w(x)$,
+\begin{equation}\label{eq:drift}
+ \sum_y P(x,y)V(y)\le V(x)+2n-\frac{g}{4n}\ind_{x\ne U_1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Within $B$ draw $y$ with probability $p_B(y)=w(y)/\sum_{v\in B}w(v)$.
+For $x,y\in B$ the flow $\pi(x)k(B)p_B(y)$ is symmetric in
+$x,y$, giving detailed balance after summation.
+For any $v\in B$, the inequality $\log t\le t-1$ gives
+\[
+ \sum_{y\in B}p_B(y)\log\frac{w(v)}{w(y)}
+ \le \sum_{y\in B}p_B(y)\left(\frac{w(v)}{w(y)}-1\right)
+ = |B|p_B(v)-1\le2n.
+\]
+Thus the mean log weight in the block is at least $\log w(v)-2n$.
+Use $v=x$ except on one block containing an improving move if
+$x\ne U_1$. Such a block exists by Proposition~\ref{prop:moves}.
+Use that move's destination for $v$ there and apply
+\eqref{eq:improve}. Averaging over the cuts gives \eqref{eq:drift}.
+\end{proof}
+
+\begin{lemma}\label{lem:fast}
+For every initial tree $x$ the heat bath satisfies
+$\TV(P^t(x,\cdot),\pi)\le1/8$ at $t=64\cdot256n^3$.
+\end{lemma}
+\begin{proof}
+Write $a=2n$, $h=g/(4n)$ and $z=U_1$.
+The strict improvement from every state other than $z$ implies
+that $z$ uniquely maximizes $w$. Thus $0\le V\le256n^2 g$.
+Averaging \eqref{eq:drift} against a law $p$ gives
+\[
+ h(1-p(z))+\E_{pP}V\le\E_p V+a.
+\]
+In particular $h(1-\pi(z))\le a$. The distance from a law $p$
+to the point mass at $z$ is $1-p(z)$. The triangle inequality
+therefore gives
+\begin{equation}\label{eq:average}
+ h\TV(p,\pi)+\E_{pP}V\le\E_pV+2a.
+\end{equation}
+Total variation contracts under a Markov transition by the
+triangle inequality and unit row sums. Hence the distance to
+$\pi$ at time $t$ is no greater than the average over the first
+$t$ times, starting at time zero. Summing \eqref{eq:average}
+over these times gives
+\[
+ \TV(P^t(x,\cdot),\pi)
+ \le\frac{256n^2g}{th}+\frac{2a}{h}
+ =\frac{4\cdot256n^3}{t}+\frac{16n^2}{g}\le\frac18.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of the main theorem]
+For fixed $n$ choose $s$ as in Lemma~\ref{lem:scale} and then
+$N$ large enough for Lemmas~\ref{lem:counts} and
+\ref{lem:integrate}. On $\mathcal E$, Lemmas~\ref{lem:slow}
+and \ref{lem:fast} put the distances on opposite sides of
+$1/(2e)$ for the stated times. For instance, we may take
+$c=s/(2\cdot10^{10}n)$ and $c'=sL/16$.
+\end{proof}
+
+\section{A polynomial sample size}\label{sec:growing}
+
+\begin{proof}[Proof of Theorem~\ref{ext:joint}]
+If $t$ has the exponential distribution of rate $4/3$,
+then $J(t)$ is uniform on $[0,3/4]$. Independence gives
+$Q(a,r)$ mass $(1-r)^m$ at every center $a$. Take
+$r=e^{-1/N}$. Since $e^{1/N}\ge1+1/N$, we have
+$1-r\ge1/(N+1)$. Thus \eqref{eq:box} gives
+\[
+ W_T\ge\exp\big(-m(1+\log(N+1))\big)M_T.
+\]
+For arbitrarily large $N$ we need to absorb the logarithm at
+the given sample threshold. Since $s=e^{-L}\le1$,
+\[
+ \log(N+1)\le L+\log(Ns+1)
+ \le L+n+(Ns+1)/n,
+\]
+where the second inequality follows by writing $Ns+1$ as
+$n\cdot((Ns+1)/n)$ and bounding each logarithm by its argument.
+For $Ns\ge10^{11}n^2$ we have $2n+2n^2+2\le Ns$ and
+$2nL\le NsL/16$. Hence
+\begin{equation}\label{eq:budget}
+ m(1+\log(N+1))\le 2nL+3Ns\le NsL/8=g .
+\end{equation}
+This proves \eqref{eq:coverage} throughout the stated range.
+
+Take $K=10^6$ and $C=10^{11}$. Since $\log n\ge1$, the
+assumption $s\le n^{-K}$ ensures the hypotheses of
+Lemma~\ref{lem:scale}. The frequency estimate in
+Lemma~\ref{lem:counts} and the mixing bounds of
+Lemmas~\ref{lem:slow} and \ref{lem:fast} therefore apply
+with $c=1/(2\cdot10^{10})$.
+\end{proof}
+
+\section{One proposed regraft per step}\label{sec:metropolis}
+\begin{proof}[Proof of Theorem~\ref{ext:metropolis}]
+Choose the cut as in the heat bath and propose a uniformly random
+attachment on the remaining tree, including the original position.
+The proposal kernel is
+\[
+ Q(x,y)=\sum_{B\ni x,y} k(B)/|B|.
+\]
+This is the heat bath at unit weights, hence stochastic, and is
+symmetric. With acceptance probability
+$\alpha(x,y)=\min\{1,w(y)/w(x)\}$ and rejection resulting in
+a self-loop, off-diagonal flows are symmetric because
+$w(x)\alpha(x,y)=\min\{w(x),w(y)\}$.
+Thus the target is stationary. The proposal uses no information
+about the generating pair.
+
+As in Lemma~\ref{lem:drift} use
+$V(x)=\log w(U_1)-\log w(x)$. For a proposed $y$, the conditional
+mean increase in $V$ is
+\[
+  \alpha(x,y)\log\frac{w(x)}{w(y)}\le 1.
+\]
+Indeed the expression is nonpositive for an upward move in weight.
+For a downward move, put $r=w(y)/w(x)$ and use
+$r\log(1/r)\le1-r$. At $x\ne U_1$ there is an improving
+attachment $y$ as in \eqref{eq:improve}. Its block has probability
+at least $1/(4n)$ and size at most $2n$, so $Q(x,y)\ge1/(8n^2)$.
+This proposal is accepted and decreases $V$ by at least $g$.
+Consequently the Metropolis kernel $P$ obeys
+\begin{equation}\label{eq:metrodrift}
+ \sum_y P(x,y)V(y)\le V(x)+1-
+   \frac{g}{8n^2}\ind_{x\ne U_1}.
+\end{equation}
+Repeat the averaging argument in Lemma~\ref{lem:fast} with
+$a=1$ and $h=g/(8n^2)$. From any start,
+\[
+ \TV(P^t(x,\cdot),\pi)\le
+ \frac{8\cdot256n^4}{t}+\frac{16n^2}{g}\le1/8
+ \quad\text{at }t=128\cdot256n^4,
+\]
+since $g\ge256n^2$. The data event and the NNI lower bound are
+unchanged.
+\end{proof}
+
+\section{Discussion}
+
+\subsection{Mathematical implications and limitations}
+The slow chain can spend exponentially long at a tree that carries
+an exponentially small fraction of the target mass. Every NNI neighbor
+has still less mass. A cut chosen with probability
+of order $1/n$ gives the heat bath access to a much more probable
+tree. The drift estimate compares the guaranteed gain in log weight
+from such a move with the cost of choosing among the attachments.
+The range of the log weights then bounds the time the chain can
+spend away from the mode.
+
+\subsection{Open questions and promising directions}
+For data from one short-edge JC tree, must an NNI chain with
+a natural choice of proposal mix rapidly? All the generating
+splits are then compatible. A tree with no strictly improving
+interchange may still admit a sequence of ties in the weighted cut
+score leading to an improvement. One approach is to study which minimum-change
+assignments survive those ties and then compare the next terms
+of the likelihood.
+
+For the uniform Metropolis proposal, can one bound the mixing
+time by $O(n^3)$? The proof charges for finding a particular
+improving cut and then for finding one attachment within it.
+Counting the other improving moves at trees missing many clades
+might give a better drift estimate. A related question concerns
+initialization. It would be useful to determine how often common
+starting procedures place an NNI chain in the region of $U_0$.
+
+\subsection{AI usage}
+The-Anh Vu-Le directed the research. AI tools developed the
+mathematical arguments, prepared the paper and software, and
+formalized the proofs. Separate AI reviews examined priority,
+the proof, the formal statements and the exposition. No human
+verification of the mathematics is claimed.
+
+\subsection{Lean formalization}
+The formalization \cite{lean} proves the separation on five
+taxa from the explicit cherries, split columns, generating lengths,
+block probabilities and NNI neighborhood. It defines JC sites by
+independent increments and works with the relative patterns. Its
+conclusions bound total variation for every starting state of either SPR chain and from the specified trap for any chain stationary
+for the target and obeying the NNI support restriction there.
+
+For general $n$, Lean proves the sampling, likelihood, integration
+and mixing estimates given the block law, the boundary of the
+trap and witnesses for the core comparisons and repairs. The
+paper supplies those geometric data for the comb in
+Proposition~\ref{prop:moves} and the block calculation preceding
+Lemma~\ref{lem:drift}. The edge indices
+in the formal projection can be chosen consistently by fixing one
+repair per incomplete tree and numbering backwards from the lifted
+cores. The smallest missing clade grows at each repair. Keep the
+indices on the retained edges, give one suppressed edge the merged
+edge's index and the other the index of the new child edge at the
+singleton. This determines an indexing without conflict.
+
+The uniform anchor argument, the interpretation of the closed
+cube maximum as a supremum over positive finite lengths, and the
+change of variables for the exponential prior are given here.
+Lean uses the cube coordinates directly.
+
+\begin{thebibliography}{99}
+
+\bibitem{lean}
+Formal Phylogenetics, \emph{Slow interchange and rapid regrafting
+on the same phylogenetic posterior}, Lean formalization, 2027.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/f28f128bae185f6956f4152f69996e1942545d66/answers/packages/stefankovic2011.2-nni-spr-gap/lean}{GitHub, commit \texttt{f28f128bae}}.
+
+\bibitem{gao}
+J.~Gao, M.~Brusselmans, L.~M.~Carvalho, M.~A.~Suchard, G.~Baele
+and F.~A.~Matsen IV, \emph{Biological causes and impacts of rugged
+tree landscapes in phylodynamic inference}, Proc. Natl. Acad. Sci.
+USA \textbf{123} (2026), e2510938123. \doi{10.1073/pnas.2510938123}.
+
+\bibitem{mv}
+E.~Mossel and E.~Vigoda, \emph{Limitations of Markov chain Monte
+Carlo algorithms for Bayesian inference of phylogeny}, Ann.
+Appl. Probab. \textbf{16} (2006), 2215--2234.
+\doi{10.1214/105051600000000538}.
+
+\bibitem{heterogeneous}
+D.~Štefankovič and E.~Vigoda, \emph{Phylogeny of mixture models:
+robustness of maximum likelihood and non-identifiable distributions},
+J. Comput. Biol. \textbf{14} (2007), 156--189.
+\doi{10.1089/cmb.2006.0126}.
+
+\bibitem{sv}
+D.~Štefankovič and E.~Vigoda, \emph{Fast convergence of Markov
+chain Monte Carlo algorithms for phylogenetic reconstruction with
+homogeneous data on closely related species}, SIAM J. Discrete Math.
+\textbf{25} (2011), 1194--1211. \doi{10.1137/100790550}.
+
+\bibitem{urheim}
+E.~Urheim, E.~Ford and K.~St.~John, \emph{Characterizing local
+optima for maximum parsimony}, Bull. Math. Biol. \textbf{78}
+(2016), 1058--1075. \doi{10.1007/s11538-016-0174-0}.
+
+\bibitem{whidden}
+C.~Whidden and F.~A.~Matsen IV, \emph{Quantifying MCMC exploration
+of phylogenetic tree space}, Syst. Biol. \textbf{64} (2015), 472--491.
+\doi{10.1093/sysbio/syv006}.
+
+\end{thebibliography}
+\end{document}
