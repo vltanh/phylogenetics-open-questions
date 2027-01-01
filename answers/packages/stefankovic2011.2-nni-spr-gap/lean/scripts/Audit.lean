@@ -7,6 +7,7 @@ import all NNISPRGap.Balance
 import all NNISPRGap.BasicEstimates
 import all NNISPRGap.Bath
 import all NNISPRGap.Boxes
+import all NNISPRGap.Budget
 import all NNISPRGap.Chernoff
 import all NNISPRGap.Concentration
 import all NNISPRGap.Convolution
@@ -21,6 +22,7 @@ import all NNISPRGap.Fit
 import all NNISPRGap.Frequencies
 import all NNISPRGap.Generator
 import all NNISPRGap.LocalGain
+import all NNISPRGap.LongRun
 import all NNISPRGap.Main
 import all NNISPRGap.Model
 import all NNISPRGap.Observations
@@ -47,8 +49,10 @@ import all NNISPRGap.Suppress
 import all NNISPRGap.Transfer
 import all NNISPRGap.Trap
 import all NNISPRGap.Trial
+import all NNISPRGap.Uniform
 import all NNISPRGap.Union
 import all NNISPRGap.Volume
+import all NNISPRGap.Weights
 import all NNISPRGap.Zero
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/
@@ -124,3 +128,6 @@ end Audit
 #print axioms NNISPRGapChallenge.split_tail
 #print axioms NNISPRGapChallenge.other_tail
 #print axioms NNISPRGapChallenge.good_sample
+#print axioms NNISPRGapChallenge.log_budget
+#print axioms NNISPRGapChallenge.eventual_integral
+#print axioms NNISPRGapChallenge.uniform_covered

@@ -291,4 +291,21 @@ theorem good_sample {X R : Type} [Fintype X] [Fintype R] {D : Classes X R} {n N 
     chance (iid p N) (fun d => ¬ good D q d) ≤ failureBound q N := by
   exact @NNISPRGap.good_sample X R _ _ D n N q hr hN p hp
 
+theorem log_budget {n N m : ℕ} (q : Scale n) (h : q.s = Real.exp (-q.L))
+    (hm : m ≤ 2*n) (hN : abundant q N) :
+    (m:ℝ)*(1 + Real.log ((N:ℝ)+1)) ≤ gap q N := by
+  exact @NNISPRGap.log_budget n N m q h hm hN
+
+theorem eventual_integral {E X : Type} [Fintype E] [Fintype X] {n : ℕ} (q : Scale n)
+    (hm : Fintype.card E ≤ 2*n) {μ : Measure (E → ℝ)} (hμ : prior μ) :
+    ∀ᶠ N : ℕ in Filter.atTop, ∀ (f : Report E X) (d : Fin N → X),
+      covered q f d (integrated f d μ) := by
+  exact @NNISPRGap.eventual_integral E X _ _ n q hm μ hμ
+
+theorem uniform_covered {E X : Type} [Fintype E] [Fintype X] {n N : ℕ} (q : Scale n)
+    (h : q.s = Real.exp (-q.L)) (hm : Fintype.card E ≤ 2*n) (hN : abundant q N)
+    (f : Report E X) (d : Fin N → X) :
+    covered q f d (integrated f d (uniformJC E)) := by
+  exact @NNISPRGap.uniform_covered E X _ _ n N q h hm hN f d
+
 end NNISPRGapChallenge

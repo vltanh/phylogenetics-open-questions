@@ -362,6 +362,22 @@ def singleTail {n : ℕ} (q : Scale n) (N : ℕ) : ℝ :=
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+open scoped Classical
+
+def covered {n N : ℕ} {E X : Type} [Fintype E] (q : Scale n)
+    (f : Report E X) (d : Fin N → X) (w : ℝ) : Prop :=
+  Real.exp (-gap q N) * peak f d ≤ w ∧ w ≤ peak f d
+
+def prior {E : Type} (μ : Measure (E → ℝ)) : Prop :=
+  IsProbabilityMeasure μ ∧ (∀ᵐ a ∂μ, legal a) ∧ fullSupport μ
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
@@ -647,6 +663,23 @@ theorem good_sample {X R : Type} [Fintype X] [Fintype R] {D : Classes X R} {n N 
     (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hN : abundant q N)
     {p : Distribution X} (hp : centered D q p) :
     chance (iid p N) (fun d => ¬ good D q d) ≤ failureBound q N := by
+  sorry
+
+theorem log_budget {n N m : ℕ} (q : Scale n) (h : q.s = Real.exp (-q.L))
+    (hm : m ≤ 2*n) (hN : abundant q N) :
+    (m:ℝ)*(1 + Real.log ((N:ℝ)+1)) ≤ gap q N := by
+  sorry
+
+theorem eventual_integral {E X : Type} [Fintype E] [Fintype X] {n : ℕ} (q : Scale n)
+    (hm : Fintype.card E ≤ 2*n) {μ : Measure (E → ℝ)} (hμ : prior μ) :
+    ∀ᶠ N : ℕ in Filter.atTop, ∀ (f : Report E X) (d : Fin N → X),
+      covered q f d (integrated f d μ) := by
+  sorry
+
+theorem uniform_covered {E X : Type} [Fintype E] [Fintype X] {n N : ℕ} (q : Scale n)
+    (h : q.s = Real.exp (-q.L)) (hm : Fintype.card E ≤ 2*n) (hN : abundant q N)
+    (f : Report E X) (d : Fin N → X) :
+    covered q f d (integrated f d (uniformJC E)) := by
   sorry
 
 end NNISPRGapChallenge
