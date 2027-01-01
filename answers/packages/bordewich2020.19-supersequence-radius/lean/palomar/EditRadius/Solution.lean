@@ -108,6 +108,10 @@ public import EditRadius.MedCost
 public import EditRadius.Alphabet
 public import EditRadius.Realize
 public import EditRadius.Median
+public import EditRadius.Coding
+public import EditRadius.Corpus
+public import EditRadius.HardRadius
+public import EditRadius.Hardness
 
 @[expose] public noncomputable section
 
@@ -475,5 +479,34 @@ theorem find_median {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i�
     (diam : ∀ i j, lev (T i) (T j) ≤ d) :
     ∃ X ∈ medCandidates (T i₀) T A (2*d), inside A X ∧ minimumSum T X := by
   exact @EditRadius.find_median I _ T A i₀ d ha insideT diam
+
+theorem budget_fits (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
+    enoughRows k V G ≤ (instanceRows k V G).card := by
+  exact @EditRadius.budget_fits k V G hv
+
+theorem hard_shape (k : ℕ) (V : Finset ℕ) (G : Edges) (hk : 2 ≤ k) :
+    Function.Injective (inputWords k V G) ∧ (∀ i, (inputWords k V G i).length = k+1) ∧
+    (∀ i j, lev (inputWords k V G i) (inputWords k V G j) ≤ k+1) ∧
+    ∃ i j, lev (inputWords k V G i) (inputWords k V G j) = k+1 := by
+  exact @EditRadius.hard_shape k V G hk
+
+theorem all_medians (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty)
+    (X : Word) (opt : minimumSum (inputWords k V G) X) :
+    X.length = k+1 ∧ (∀ i, lev X (inputWords k V G i) ≤ k+1) ∧
+      ∃ i, lev X (inputWords k V G i) = k+1 := by
+  exact @EditRadius.all_medians k V G hv X opt
+
+theorem clique_median (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
+    picked k V G ↔ ∃ X, ∑ i, lev (inputWords k V G i) X ≤ costBound k V G := by
+  exact @EditRadius.clique_median k V G hv
+
+theorem clique_constrained (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
+    picked k V G ↔ ∃ X, (∀ i, lev X (inputWords k V G i) ≤ k+1) ∧
+      ∑ i, lev (inputWords k V G i) X ≤ costBound k V G := by
+  exact @EditRadius.clique_constrained k V G hv
+
+theorem clique_outliers (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) (hk : 2 ≤ k) :
+    picked k V G ↔ ∃ X, (failed (inputWords k V G) (fun _ => k) X).card ≤ omissions k V G := by
+  exact @EditRadius.clique_outliers k V G hv hk
 
 end EditRadiusChallenge

@@ -551,6 +551,19 @@ def medWork {I : Type} [Fintype I] (W : Word) (T : I → Word) (A : Finset ℕ) 
 def medBound (r a : ℕ) :=
   templateBound r a * (divisor (D r) (exponentLimit r) r * hitBound r + 1)^r
 
+/-! ### Clique instances as words -/
+
+def number := Denumerable.eqv Letter
+
+def inputWords (k : ℕ) (V : Finset ℕ) (G : Edges) (i : instanceRows k V G) :=
+  spell number (k+1) (rowText i.val)
+
+def costBound (k : ℕ) (V : Finset ℕ) (G : Edges) :=
+  (instanceRows k V G).card*(k+1) - enoughRows k V G
+
+def omissions (k : ℕ) (V : Finset ℕ) (G : Edges) :=
+  (instanceRows k V G).card - enoughRows k V G
+
 end EditRadius
 
 open EditRadius
@@ -916,6 +929,35 @@ theorem find_median {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i�
     (ha : A.Nonempty) (insideT : ∀ i, inside A (T i))
     (diam : ∀ i j, lev (T i) (T j) ≤ d) :
     ∃ X ∈ medCandidates (T i₀) T A (2*d), inside A X ∧ minimumSum T X := by
+  sorry
+
+theorem budget_fits (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
+    enoughRows k V G ≤ (instanceRows k V G).card := by
+  sorry
+
+theorem hard_shape (k : ℕ) (V : Finset ℕ) (G : Edges) (hk : 2 ≤ k) :
+    Function.Injective (inputWords k V G) ∧ (∀ i, (inputWords k V G i).length = k+1) ∧
+    (∀ i j, lev (inputWords k V G i) (inputWords k V G j) ≤ k+1) ∧
+    ∃ i j, lev (inputWords k V G i) (inputWords k V G j) = k+1 := by
+  sorry
+
+theorem all_medians (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty)
+    (X : Word) (opt : minimumSum (inputWords k V G) X) :
+    X.length = k+1 ∧ (∀ i, lev X (inputWords k V G i) ≤ k+1) ∧
+      ∃ i, lev X (inputWords k V G i) = k+1 := by
+  sorry
+
+theorem clique_median (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
+    picked k V G ↔ ∃ X, ∑ i, lev (inputWords k V G i) X ≤ costBound k V G := by
+  sorry
+
+theorem clique_constrained (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) :
+    picked k V G ↔ ∃ X, (∀ i, lev X (inputWords k V G i) ≤ k+1) ∧
+      ∑ i, lev (inputWords k V G i) X ≤ costBound k V G := by
+  sorry
+
+theorem clique_outliers (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) (hk : 2 ≤ k) :
+    picked k V G ↔ ∃ X, (failed (inputWords k V G) (fun _ => k) X).card ≤ omissions k V G := by
   sorry
 
 end EditRadiusChallenge

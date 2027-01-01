@@ -551,4 +551,17 @@ def medWork {I : Type} [Fintype I] (W : Word) (T : I → Word) (A : Finset ℕ) 
 def medBound (r a : ℕ) :=
   templateBound r a * (divisor (D r) (exponentLimit r) r * hitBound r + 1)^r
 
+/-! ### Clique instances as words -/
+
+def number := Denumerable.eqv Letter
+
+def inputWords (k : ℕ) (V : Finset ℕ) (G : Edges) (i : instanceRows k V G) :=
+  spell number (k+1) (rowText i.val)
+
+def costBound (k : ℕ) (V : Finset ℕ) (G : Edges) :=
+  (instanceRows k V G).card*(k+1) - enoughRows k V G
+
+def omissions (k : ℕ) (V : Finset ℕ) (G : Edges) :=
+  (instanceRows k V G).card - enoughRows k V G
+
 end EditRadius

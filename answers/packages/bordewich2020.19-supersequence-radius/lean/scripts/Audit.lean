@@ -23,9 +23,11 @@ import all EditRadius.Charge
 import all EditRadius.Clean
 import all EditRadius.Clear
 import all EditRadius.Clique
+import all EditRadius.Coding
 import all EditRadius.Colors
 import all EditRadius.Common
 import all EditRadius.Copies
+import all EditRadius.Corpus
 import all EditRadius.Coupled
 import all EditRadius.Cover
 import all EditRadius.Cuts
@@ -50,6 +52,8 @@ import all EditRadius.Framing
 import all EditRadius.FullSplit
 import all EditRadius.Gaps
 import all EditRadius.Grant
+import all EditRadius.HardRadius
+import all EditRadius.Hardness
 import all EditRadius.Independent
 import all EditRadius.Index
 import all EditRadius.Interior
@@ -207,3 +211,9 @@ end Audit
 #print axioms EditRadiusChallenge.median_nodes
 #print axioms EditRadiusChallenge.candidates_inside
 #print axioms EditRadiusChallenge.find_median
+#print axioms EditRadiusChallenge.budget_fits
+#print axioms EditRadiusChallenge.hard_shape
+#print axioms EditRadiusChallenge.all_medians
+#print axioms EditRadiusChallenge.clique_median
+#print axioms EditRadiusChallenge.clique_constrained
+#print axioms EditRadiusChallenge.clique_outliers
