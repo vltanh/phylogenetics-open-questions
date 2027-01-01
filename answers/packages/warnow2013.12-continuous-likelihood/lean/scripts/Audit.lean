@@ -1,10 +1,14 @@
 module
 
 public meta import Lean.Elab.Command
+import all ContinuousLikelihood.Branches
 import all ContinuousLikelihood.Change
 import all ContinuousLikelihood.Concentration
+import all ContinuousLikelihood.Connect
 import all ContinuousLikelihood.Defs
+import all ContinuousLikelihood.Depth
 import all ContinuousLikelihood.Determinant
+import all ContinuousLikelihood.Edge
 import all ContinuousLikelihood.Frequencies
 import all ContinuousLikelihood.Grid
 import all ContinuousLikelihood.Inequalities
@@ -46,20 +50,14 @@ end Audit
 
 #audit
 
-#print axioms ContinuousLikelihoodChallenge.rounded_row_dominates
-#print axioms ContinuousLikelihoodChallenge.affinity_upper_bound
-#print axioms ContinuousLikelihoodChallenge.probability_determinant_lipschitz
-#print axioms ContinuousLikelihoodChallenge.continuous_likelihood_supremum_union_bound
 #print axioms ContinuousLikelihoodChallenge.linked_split
-#print axioms ContinuousLikelihoodChallenge.pair_perturbation
-#print axioms ContinuousLikelihoodChallenge.cross_identity
 #print axioms ContinuousLikelihoodChallenge.quartet_separation
 #print axioms ContinuousLikelihoodChallenge.output_probability
 #print axioms ContinuousLikelihoodChallenge.grid_envelope
-#print axioms ContinuousLikelihoodChallenge.split_separation
-#print axioms ContinuousLikelihoodChallenge.upper_tail
 #print axioms ContinuousLikelihoodChallenge.continuous_recovery
 #print axioms ContinuousLikelihoodChallenge.reliable_consensus
 #print axioms ContinuousLikelihoodChallenge.local_alternative
-#print axioms ContinuousLikelihoodChallenge.polynomial_budget
 #print axioms ContinuousLikelihoodChallenge.polynomial_consensus
+#print axioms ContinuousLikelihoodChallenge.representative
+#print axioms ContinuousLikelihoodChallenge.clade_links
+#print axioms ContinuousLikelihoodChallenge.edge_links

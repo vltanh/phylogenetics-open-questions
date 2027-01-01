@@ -10,7 +10,7 @@ TARGET = ROOT / "palomar/ContinuousLikelihood/Challenge.lean"
 
 def definitions():
     source = (LIB / "Defs.lean").read_text()
-    for module in ('Model',):
+    for module in ('Model', 'Branches'):
         text = (LIB / (module + ".lean")).read_text()
         source += "\n" + text.split("@[expose] public noncomputable section\n\n", 1)[1]
     return source + "\n"
