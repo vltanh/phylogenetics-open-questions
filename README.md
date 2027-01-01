@@ -1,6 +1,6 @@
 # Approximating phylogenetic likelihood by Steiner trees
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00468v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00468v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Chor and Tuller asked for a constant approximation to the minimum negative log likelihood over phylogenies and branch probabilities. Foroughmand-Araabi and Goliaei gave a constant via ancestral assignments. A direct reduction for marginal likelihood transfers a deterministic graph Steiner factor $\beta$ with arbitrarily small additive error in that factor. In particular, the published graph algorithm of Byrka, Grandoni, Rothvoß and Sanità gives $\log 4+\varepsilon$.
 
