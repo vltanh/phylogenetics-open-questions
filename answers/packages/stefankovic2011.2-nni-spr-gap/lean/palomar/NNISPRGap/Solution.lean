@@ -221,4 +221,24 @@ theorem floored_peak {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Cla
       Real.exp (-4*(N:ℝ)*q.s) * peak f d ≤ likelihood f d a := by
   exact @NNISPRGap.floored_peak E X R _ _ n N D q hr hm hN d hd f hf
 
+theorem charge_sum {X R : Type} [Fintype R] {D : Classes X R} {n N : ℕ}
+    (q : Scale n) (hr : Fintype.card R ≤ 2*n) {d : Fin N → X} (hd : good D q d)
+    (C : Plan D) :
+    2*gap q N + 4*(N:ℝ)*q.s ≤ ∑ j, charge C q (d j) := by
+  exact @NNISPRGap.charge_sum X R _ D n N q hr d hd C
+
+theorem charge_site {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R}
+    {n : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n)
+    {f g : Report E X} (hf : regular n D f) (hg : regular n D g)
+    {C : Plan D} {a b : E → ℝ} (ha : shortFit q a) (hb : realizes C q f g a b) (x : X) :
+    Real.exp (charge C q x) * site f a x ≤ site g b x := by
+  exact @NNISPRGap.charge_site E X R _ _ D n q hm f g hf hg C a b ha hb x
+
+theorem edit_profile {E X R : Type} [Fintype E] [Fintype X] [Fintype R] {D : Classes X R}
+    {n N : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n) (hr : Fintype.card R ≤ 2*n)
+    (hN : 0 < N) {d : Fin N → X} (hd : good D q d)
+    {f g : Report E X} (hf : regular n D f) (hg : regular n D g) (he : edit D q f g) :
+    Real.exp (2*gap q N) * peak f d ≤ peak g d := by
+  exact @NNISPRGap.edit_profile E X R _ _ _ D n N q hm hr hN d hd f g hf hg he
+
 end NNISPRGapChallenge

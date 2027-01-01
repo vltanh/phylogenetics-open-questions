@@ -2,6 +2,7 @@ module
 
 public meta import Lean.Elab.Command
 import all NNISPRGap.Average
+import all NNISPRGap.Balance
 import all NNISPRGap.BasicEstimates
 import all NNISPRGap.Bath
 import all NNISPRGap.Boxes
@@ -9,10 +10,12 @@ import all NNISPRGap.Chernoff
 import all NNISPRGap.Convolution
 import all NNISPRGap.Core
 import all NNISPRGap.Drift
+import all NNISPRGap.Edits
 import all NNISPRGap.Factors
 import all NNISPRGap.Fast
 import all NNISPRGap.Fit
 import all NNISPRGap.Frequencies
+import all NNISPRGap.LocalGain
 import all NNISPRGap.Main
 import all NNISPRGap.Model
 import all NNISPRGap.Observations
@@ -33,6 +36,7 @@ import all NNISPRGap.Solution
 import all NNISPRGap.Stable
 import all NNISPRGap.Support
 import all NNISPRGap.Suppress
+import all NNISPRGap.Transfer
 import all NNISPRGap.Trap
 import all NNISPRGap.Trial
 import all NNISPRGap.Volume
@@ -99,3 +103,6 @@ end Audit
 #print axioms NNISPRGapChallenge.trial_peak
 #print axioms NNISPRGapChallenge.optimizer_bound
 #print axioms NNISPRGapChallenge.floored_peak
+#print axioms NNISPRGapChallenge.charge_sum
+#print axioms NNISPRGapChallenge.charge_site
+#print axioms NNISPRGapChallenge.edit_profile
