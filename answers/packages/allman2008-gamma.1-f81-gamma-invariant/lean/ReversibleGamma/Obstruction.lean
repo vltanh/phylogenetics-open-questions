@@ -1,0 +1,22 @@
+module
+
+public import ReversibleGamma.Spectra
+public import ReversibleGamma.Gamma
+
+@[expose] public noncomputable section
+
+namespace ReversibleGamma
+
+/-- Distinct rate laws have identical pattern probabilities on equilateral tripods. -/
+theorem tripod_collision {Ω : Type*} [DecidableEq Ω] (π : Ω → ℝ) :
+    tripodCell π ⟨31/76, 1, by norm_num, by norm_num, by norm_num⟩ (19/7) =
+    tripodCell π ⟨7/16, 2, by norm_num, by norm_num, by norm_num⟩ 1 := by
+  sorry
+
+/-- The resolved symmetric binary quartet fails to identify the invariant fraction. -/
+theorem binary_collision :
+    signs ⟨3/11, 1, by norm_num, by norm_num, by norm_num⟩ (11/5) =
+    signs ⟨1/3, 2, by norm_num, by norm_num, by norm_num⟩ 1 := by
+  sorry
+
+end ReversibleGamma
