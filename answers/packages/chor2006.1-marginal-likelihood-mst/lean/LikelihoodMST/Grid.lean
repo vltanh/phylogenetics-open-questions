@@ -6,6 +6,7 @@ public import LikelihoodMST.Defs
 
 namespace LikelihoodMST
 
+/-- Pointwise bound after flooring a transition entry. Paper `lem:matrix`. -/
 theorem mesh_entry (a b η : ℝ) (hb : 0 ≤ b) (hba : b ≤ a) (ha : a ≤ 1)
     (hη : 0 ≤ η) (hsmall : η ≤ 1) (hgap : a - b ≤ η / 2 * min b (1-b)) :
     a * (1 - 2 * η * (1-a)) ≤ b := by
@@ -86,6 +87,7 @@ private theorem grid_log_loss {φ ψ r : ℝ} (hp : 0 < φ) (h1 : φ ≤ 1)
   rw [Real.log_mul hp.ne' ht1.ne'] at hmono
   linarith only [hmono, hlog, hbound, mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos hp) hr]
 
+/-- Loss control from edge deletion and the entry estimates. Paper `lem:matrix`. -/
 theorem rounded_column {E U : Type} [Fintype E] [Fintype U]
     (a b : U → E → ℝ) (η : ℝ) (hη : 0 ≤ η) (hD : 4 * η * Fintype.card E ≤ 1)
     (ha : ∀ u e, 0 ≤ a u e ∧ a u e ≤ 1)

@@ -175,6 +175,7 @@ private theorem recursion (hK : Balanced K) (t : Tree I E) (a : A)
 
 end Recursion
 
+/-- Allocation of a single observed column on a rooted tree. Paper `lem:allocation`. -/
 theorem column_allocation {I E A : Type} [Fintype I] [Fintype E] [Fintype A]
     [DecidableEq I] [DecidableEq E] [DecidableEq A]
     (K : E → A → A → ℝ) (hK : Balanced K) (x : I → A) (i : I) (u : Tree I E)
@@ -192,6 +193,7 @@ theorem column_allocation {I E A : Type} [Fintype I] [Fintype E] [Fintype A]
   exact ⟨w, fun s => ((hw.2.2 s).1).trans_le (belowSum hK s t _), hw.1,
     hw.2.1.trans (congrArg (fun z => -Real.log z) eq.symm), fun s => (hw.2.2 s).2.2⟩
 
+/-- Simultaneous span bounds for an alignment. Paper `lem:allocation`. -/
 theorem allocate {I E A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
     [DecidableEq I] [DecidableEq E] [DecidableEq A]
     (K : E → A → A → ℝ) (hK : Balanced K) (X : J → I → A) (i : I) (u : Tree I E)
@@ -206,6 +208,7 @@ theorem allocate {I E A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J
     rw [Finset.sum_comm]
     exact Finset.sum_le_sum fun j _ => (hw j).2.2.2 s
 
+/-- Allocation with integer pattern multiplicities. Paper `lem:allocation`. -/
 theorem counted_allocation {I E A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
     [DecidableEq I] [DecidableEq E] [DecidableEq A]
     (K : E → A → A → ℝ) (hK : Balanced K) (X : J → I → A) (i : I) (u : Tree I E)

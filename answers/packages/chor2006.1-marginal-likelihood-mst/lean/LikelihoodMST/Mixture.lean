@@ -6,6 +6,7 @@ public import LikelihoodMST.Defs
 
 namespace LikelihoodMST
 
+/-- Conditional log loss with simultaneous majorants. Paper `lem:mixture`. -/
 theorem log_mixture {A : Type} [Fintype A] (p f : A → ℝ) (hp : Law p)
     (hf : ∀ b, 0 ≤ f b) (h : 0 < ∑ b, p b * f b) :
     ∃ (q : A → ℝ) (c : ℝ), Law q ∧ (∀ b, 0 < q b → 0 < f b) ∧

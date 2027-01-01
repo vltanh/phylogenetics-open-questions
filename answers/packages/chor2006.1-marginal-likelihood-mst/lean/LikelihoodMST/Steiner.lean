@@ -6,6 +6,7 @@ public import LikelihoodMST.Defs
 
 namespace LikelihoodMST
 
+/-- Connecting a cover by a union of graph edge sets. Paper `lem:graph`. -/
 theorem graph_transfer {I E G V : Type} [Fintype I] [Fintype E]
     [DecidableEq I] [DecidableEq E] [DecidableEq G] (t : Tree I E) (L : Finset I → ℝ)
     (w : E → ℝ) (ha : Allocated t L w) (q : ℕ) (ξ β : ℝ) (hξ : 0 ≤ ξ) (hβ : 0 ≤ β)
@@ -51,6 +52,7 @@ theorem graph_transfer {I E G V : Type} [Fintype I] [Fintype E]
         sq, mul_assoc]
       exact add_le_add (mul_le_mul_of_nonneg_left htotal (by positivity)) herror
 
+/-- Additivity and cost bound for disjoint purchased parts. Paper `lem:decode`. -/
 theorem decode_parts {G B J : Type} [DecidableEq G] [Fintype B] [Fintype J]
     (price : G → ℝ) (out : Finset G) (part : B → Finset G)
     (split : out = Finset.univ.biUnion part)
@@ -67,6 +69,7 @@ theorem decode_parts {G B J : Type} [DecidableEq G] [Fintype B] [Fintype J]
     _ = ∑ g ∈ out, price g := by
       rw [split, Finset.sum_biUnion (fun b _ c _ hbc ↦ hd b c hbc)]
 
+/-- Real feasibility of the price program. Paper `lem:prices`. -/
 theorem budget_feasible {I E : Type} [Fintype I] [Fintype E]
     [DecidableEq I] [DecidableEq E] (t : Tree I E) (L b : Finset I → ℝ)
     (w : E → ℝ) (ha : Allocated t L w) (δ : ℝ) (hδ : 0 < δ)

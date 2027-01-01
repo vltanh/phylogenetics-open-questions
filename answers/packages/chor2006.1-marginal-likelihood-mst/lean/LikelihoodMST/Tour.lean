@@ -6,6 +6,7 @@ public import LikelihoodMST.Allocation
 
 namespace LikelihoodMST
 
+/-- Bound for blocks of load at most two. Paper `eq:tourcost`. -/
 theorem tour_bound {I E A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
     [DecidableEq I] [DecidableEq E] [DecidableEq A]
     (K : E → A → A → ℝ) (hK : Balanced K) (X : J → I → A) (i : I) (u : Tree I E)

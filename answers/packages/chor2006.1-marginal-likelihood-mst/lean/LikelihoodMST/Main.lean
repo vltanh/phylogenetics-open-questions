@@ -11,6 +11,7 @@ public import LikelihoodMST.Steiner
 
 namespace LikelihoodMST
 
+/-- Marginal guarantee under cover, graph and decoding certificates. Paper `prop:transfer`. -/
 theorem marginal_transfer {I E A J G V B F : Type} [Fintype I] [Fintype E] [Fintype A]
     [Fintype J] [Fintype B] [DecidableEq I] [DecidableEq E] [DecidableEq A] [DecidableEq G]
     (K : E → A → A → ℝ) (hK : Balanced K) (X : J → I → A) (i : I) (u : Tree I E)
@@ -64,6 +65,7 @@ theorem marginal_transfer {I E A J G V B F : Type} [Fintype I] [Fintype E] [Fint
   rw [mul_add]
   exact add_le_add total (le_mul_of_one_le_left hroot hrootScale)
 
+/-- Fitted spanning tree bound for symmetric tree messages. Paper `ext:mst`. -/
 theorem symmetric_spanning {I E F A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
     [DecidableEq I] [DecidableEq E] [DecidableEq A]
     (hm : 2 ≤ Fintype.card I) (hr : 2 ≤ Fintype.card A) (hk : 0 < Fintype.card J)
@@ -85,6 +87,9 @@ theorem symmetric_spanning {I E F A J : Type} [Fintype I] [Fintype E] [Fintype A
     (∀ j, 0 < mass K' (X j) Finset.univ t') ∧
     loss K' X Finset.univ t' + root ≤ factor (Fintype.card I) *
       (loss (fun e => symmetric (θ e)) X Finset.univ (.join (.here i) u) + root) := by
-  sorry
+  obtain ⟨hK, hp⟩ := symmetric_pair hr θ hθ X i u ho h
+  obtain ⟨order, load⟩ := tour_exists (.join (.here i) u) ho (by simpa [branches] using he)
+  exact spanning_bound (fun e => symmetric (θ e)) hK X i u h _ _ _ hm hr hk rfl rfl
+    order load hp W hw D hlinks hmin t' K' hobs hbal hlift root hroot
 
 end LikelihoodMST

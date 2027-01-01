@@ -7,6 +7,7 @@ public import LikelihoodMST.Tour
 
 namespace LikelihoodMST
 
+/-- Connectivity after any deletion in the circular order. Paper `lem:delete`. -/
 theorem broken_tour {I : Type} [Fintype I] [DecidableEq I]
     (m : ℕ) (order : Fin m ≃ I) (j : Fin m) :
     Links id id ((Finset.univ.erase j).image (around order)) (Finset.univ : Finset I) := by
@@ -67,6 +68,7 @@ private theorem fittedEntry_loss {I A J : Type} [Fintype J] [DecidableEq A]
   unfold mismatches
   ring
 
+/-- Spanning tree comparison from the tour and path representations. Paper `ext:mst`. -/
 theorem spanning_bound {I E F A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
     [DecidableEq I] [DecidableEq E] [DecidableEq A]
     (K : E → A → A → ℝ) (hK : Balanced K) (X : J → I → A) (i : I) (u : Tree I E)

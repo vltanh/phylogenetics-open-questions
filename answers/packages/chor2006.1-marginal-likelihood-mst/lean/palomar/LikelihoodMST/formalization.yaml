@@ -1,0 +1,183 @@
+version: v0.4
+project:
+  name: Approximating phylogenetic likelihood by Steiner trees
+  description: A simultaneous allocation of marginal log loss to tree edges, with transfer of Steiner
+    approximation factors and a sharp comparison for pairwise spanning trees.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68W25
+  - 92D15
+  - 05C05
+  - 62F10
+sources:
+- title: Approximating phylogenetic likelihood by Steiner trees
+  type: original-proof
+  relationship: other
+  location: Formal Phylogenetics, docs/paper.pdf
+- title: Finding a maximum likelihood tree is hard
+  authors:
+  - Benny Chor
+  - Tamir Tuller
+  id: doi:10.1145/1183907.1183909
+  type: article
+  relationship: background
+  location: Sections 3 and 6, pp. 726–728 and 743
+  author_endorsement: not-contacted
+- title: 'Small Maximum Likelihood on Fixed Cavender–Farris–Neyman Trees: An Approximation Scheme and
+    Limits to Fully Polynomial Approximation'
+  authors:
+  - Mohammad-Hadi Foroughmand-Araabi
+  - Sama Goliaei
+  id: arxiv:2611.15784
+  type: article
+  relationship: background
+  location: Lemma 3, Appendix B and Corollary 10
+  author_endorsement: not-contacted
+- title: Cyclic permutations and evolutionary trees
+  authors:
+  - Charles Semple
+  - Mike Steel
+  id: doi:10.1016/S0196-8858(03)00098-8
+  type: article
+  relationship: background
+  location: Theorem 3.2, circular leaf traversal
+  author_endorsement: not-contacted
+- title: Steiner tree approximation via iterative randomized rounding
+  authors:
+  - Jarosław Byrka
+  - Fabrizio Grandoni
+  - Thomas Rothvoß
+  - Laura Sanità
+  id: doi:10.1145/2432622.2432628
+  type: article
+  relationship: background
+  location: Theorems 1 and 3
+  author_endorsement: not-contacted
+status:
+  scope: Recursive Markov messages, allocation for doubly stochastic trees, component rounding estimates,
+    deficit completion, price feasibility, conditional graph transfer, construction of the circular order,
+    path composition, clipped fitting and order, the spanning bound under a minimum and realization certificate,
+    and the limit of the singleton comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - Codex (version unrecorded)
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Lean, Mathlib, formalize-math-paper 4.8.3 and Python checks
+    cost:
+      wall_time: not individually tracked
+      spend_usd: not tracked
+  spend_usd: not tracked
+  notes: The manuscript byline is Formal Phylogenetics. Roles are in docs/CREDITS.md.
+fidelity:
+  divergences: The graph transfer takes the weighted restricted cover, local connection bound, positive
+    loss gap, graph approximation, paid partition and output factorization as certificates. Rounding uses
+    explicit finite assignment arrays with the edge deletion bound. Component enumeration, rational optimization,
+    bit complexity, zero tests, the Steiner algorithm, binary realization and the singleton construction
+    are on paper. The spanning comparison requires a minimum connected edge set and the factorization
+    of its lifted likelihood.
+review:
+  status: agent-reviewed
+  notes: Separate checks concern the mathematical argument, the signatures, finite examples and the kernels.
+    No human verification is claimed.
+alignment:
+  namespace: LikelihoodMSTChallenge
+  statements:
+  - source: Conditional log loss with simultaneous majorants
+    lean: LikelihoodMSTChallenge.log_mixture
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Allocation of a single observed column on a rooted tree
+    lean: LikelihoodMSTChallenge.column_allocation
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Simultaneous span bounds for an alignment
+    lean: LikelihoodMSTChallenge.allocate
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Allocation with integer pattern multiplicities
+    lean: LikelihoodMSTChallenge.counted_allocation
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Pointwise bound after flooring a transition entry
+    lean: LikelihoodMSTChallenge.mesh_entry
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Loss control from edge deletion and the entry estimates
+    lean: LikelihoodMSTChallenge.rounded_column
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Connecting a cover by a union of graph edge sets
+    lean: LikelihoodMSTChallenge.graph_transfer
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Additivity and cost bound for disjoint purchased parts
+    lean: LikelihoodMSTChallenge.decode_parts
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Real feasibility of the price program
+    lean: LikelihoodMSTChallenge.budget_feasible
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Marginal guarantee under cover, graph and decoding certificates
+    lean: LikelihoodMSTChallenge.marginal_transfer
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Fitted spanning tree bound for symmetric tree messages
+    lean: LikelihoodMSTChallenge.symmetric_spanning
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Optimality of the clipped disagreement fraction
+    lean: LikelihoodMSTChallenge.clipped_minimum
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Exact order by integer keys, including ties
+    lean: LikelihoodMSTChallenge.key_order
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Limit of the singleton cost comparison
+    lean: LikelihoodMSTChallenge.singleton_limit
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Bound for blocks of load at most two
+    lean: LikelihoodMSTChallenge.tour_bound
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Connectivity after any deletion in the circular order
+    lean: LikelihoodMSTChallenge.broken_tour
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Spanning tree comparison from the tour and path representations
+    lean: LikelihoodMSTChallenge.spanning_bound
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Construction of the order with path load at most two
+    lean: LikelihoodMSTChallenge.tour_exists
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Symmetric pair law and loss derived by pruning
+    lean: LikelihoodMSTChallenge.symmetric_pair
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Doubly stochastic completion by row and column deficits
+    lean: LikelihoodMSTChallenge.fill_deficits
+    module: LikelihoodMST.Solution
+    status: proved
+  - source: Smoothing and mesh bound on the sum over assignments
+    lean: LikelihoodMSTChallenge.fit_component
+    module: LikelihoodMST.Solution
+    status: proved
+related_formalizations: []

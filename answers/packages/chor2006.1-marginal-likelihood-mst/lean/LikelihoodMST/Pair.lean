@@ -74,6 +74,7 @@ private theorem strict_minimum {r k d : ℕ} (hr : 2 ≤ r) (hk : 0 < k) (hd : d
   exact sub_pos.mp (lt_of_le_of_lt (div_nonneg hsign (mul_pos ha (sub_pos.mpr ha')).le)
     (tangent_bound hr hd (Nat.pos_of_ne_zero hd₀) (hdp hd₀) hp' ha ha' hne))
 
+/-- Optimality of the clipped disagreement fraction. Paper `lem:pair`. -/
 theorem clipped_minimum (r k d : ℕ) (hr : 2 ≤ r) (hk : 0 < k) (hd : d ≤ k)
     (p : ℝ) (hp : 0 ≤ p) (hu : p ≤ cutoff r) (hdp : d ≠ 0 → 0 < p) :
     weight r k d ≤ pairCost r k d p := by
@@ -148,6 +149,7 @@ private theorem cast_key {r k d : ℕ} (hr : 2 ≤ r) (hk : 0 < k) :
   · unfold cutoff
     field_simp
 
+/-- Exact order by integer keys, including ties. Paper `lem:pair`. -/
 theorem key_order (r k d l : ℕ) (hr : 2 ≤ r) (hk : 0 < k) (hd : d ≤ k) (hl : l ≤ k) :
     weight r k d ≤ weight r k l ↔ key r k d ≤ key r k l := by
   rw [← Nat.cast_le (α := ℝ), cast_key hr hk, cast_key hr hk,
@@ -212,6 +214,7 @@ private theorem weight_limit (r a : ℕ) (hr : 2 ≤ r) (ha : 0 < a) :
   have hk' : 0 < Real.log k := Real.log_pos (by exact_mod_cast (show 1 < k by omega))
   rw [weight_expansion hr ha hk, add_div, add_div, mul_div_cancel_right₀ _ hk'.ne']
 
+/-- Limit of the singleton cost comparison. Paper `eq:limit`. -/
 theorem singleton_limit (m r : ℕ) (hm : 2 ≤ m) (hr : 2 ≤ r) :
     Filter.Tendsto (fun k : ℕ =>
       ((m : ℝ)-1) * weight r k 2 / (m * weight r k 1)) Filter.atTop
