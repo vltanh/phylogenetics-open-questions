@@ -1,6 +1,6 @@
 # The census reconstruction conjecture of Mossel and Peres
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00532v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00532v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Does a generation still reveal its ancestor when all we know is how often each state occurs? Mossel and Peres asked about spectral equality on a regular branching tree. With a finite irreducible channel, the total variation distance between any pair of root-conditioned census laws tends to zero. At equality the maximum distance has order $n^{-1/2}$ at depth $n$.
 
