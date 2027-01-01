@@ -197,7 +197,7 @@ private theorem ordered_rates (r s : Rates) (g k : Geometry) (horder : s.p ≤ r
   exact ⟨by linarith, by linarith⟩
 
 /-- On a known split the seven nonconstant survivals identify both rate parameters
-and all five lengths, including the zero internal length of a star. -/
+and all five lengths, including the zero internal length of a star.  Paper `lem:overlap`. -/
 theorem readings_injective (r s : Rates) (g k : Geometry) (h : readings r g = readings s k) :
     r = s ∧ g = k := by
   have ⟨hp, hα⟩ : r.p = s.p ∧ r.shape = s.shape := by
@@ -281,7 +281,7 @@ private theorem spectral_ordered (r s : Rates) {x y X Y u v U V : ℝ}
   exact ⟨sub_eq_zero.mp hmass, by field_simp [s.shape_pos.ne'] at hb; linarith⟩
 
 /-- Two spectral modes with strictly ordered positive widths identify the invariant
-fraction and gamma shape, even when their widths in the competing model are unknown. -/
+fraction and gamma shape, even when their widths in the competing model are unknown.  Paper `lem:expand`. -/
 theorem spectral_rates (r s : Rates) {x y X Y u v U V : ℝ}
     (hx : 0 < x) (hy : 0 < y) (hX : x < X) (hY : y ≤ Y)
     (hu : 0 < u) (hv : 0 < v) (hU : u < U) (hV : v ≤ V)

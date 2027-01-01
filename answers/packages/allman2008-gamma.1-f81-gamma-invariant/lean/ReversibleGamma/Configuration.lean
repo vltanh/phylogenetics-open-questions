@@ -1,13 +1,13 @@
 module
 
-public import ReversibleGamma.Spectra
+public import ReversibleGamma.Defs
 
 @[expose] public noncomputable section
 
 namespace ReversibleGamma
 
 /-- With two distance levels on a resolved quartet, some tied cherry has the short
-distance. The longer opposite pendant then satisfies the bounds used in Fork. -/
+distance. The longer opposite pendant then satisfies the bounds used in Fork.  Paper `lem:tied`. -/
 theorem tied_cherry {a b c d e s l : ℝ}
     (hab : a ≤ b) (hcd : c ≤ d)
     (he : 0 < e) (hl : s < l)

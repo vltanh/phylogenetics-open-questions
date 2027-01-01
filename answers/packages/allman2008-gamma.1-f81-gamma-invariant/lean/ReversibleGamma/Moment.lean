@@ -1,6 +1,6 @@
 module
 
-public import ReversibleGamma.Operators
+public import ReversibleGamma.Defs
 public import ReversibleGamma.Calibration
 public import ReversibleGamma.Gamma
 
@@ -58,7 +58,7 @@ private lemma leaving {Ω I : Type*} [Fintype Ω] [Fintype I] {π : Ω → ℝ} 
   ring
 
 /-- The mixed fourth moment of an invariant and continuous gamma mixture,
-with the same random rate on every edge of the quartet. -/
+with the same random rate on every edge of the quartet.  Paper `eq:four`. -/
 theorem fourth_moment {Ω I : Type*} [Fintype Ω] [Fintype I]
     (π : Ω → ℝ) (U : I → Ω → ℝ) (v : I → ℝ)
     (hu : Modes π U) (hv : ∀ i, 0 ≤ v i)

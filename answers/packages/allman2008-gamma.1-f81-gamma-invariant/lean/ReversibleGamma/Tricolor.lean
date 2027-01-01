@@ -1,6 +1,6 @@
 module
 
-public import ReversibleGamma.Partitions
+public import ReversibleGamma.Defs
 
 @[expose] public noncomputable section
 
@@ -122,7 +122,7 @@ private theorem discrete_difference (hp : ∀ z, 0 < π z) (δ : Part → ℝ)
 
 end
 
-/-- A two-pair partition absent from both quartets allows inversion with three colors. -/
+/-- A two-pair partition absent from both quartets allows inversion with three colors.  Paper `lem:color`. -/
 theorem tricolor_mixture {S : Type*} [DecidableEq S]
     (colors : Fin 3 ↪ S) (π : S → ℝ) (hp : ∀ x, 0 < π x) (v w : Part → ℝ)
     (missing : ∃ s : Split, v (displayedPart s) = w (displayedPart s))

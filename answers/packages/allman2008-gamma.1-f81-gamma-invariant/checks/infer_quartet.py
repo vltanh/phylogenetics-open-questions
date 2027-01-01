@@ -1,7 +1,7 @@
 """Quartet calibration for the continuous-gamma F81 model with invariant sites.
 
 Input is a four-record aligned DNA FASTA or a CSV with columns pattern,count.
-A certificate uses interval arithmetic; a point fit alone has no coverage label.
+A certificate uses interval arithmetic. A point fit alone has no coverage label.
 """
 import argparse
 import csv
@@ -20,7 +20,7 @@ PATTERNS = list(itertools.product(range(4), repeat=4))
 PARTS = sorted((v for v in PATTERNS if all(b <= i and v[b] == b for i, b in enumerate(v))),
                key=lambda v: (-len(set(v)), v))
 SPLITS = [(0, 1, 2, 3), (0, 2, 1, 3), (0, 3, 2, 1)]
-# Parameter order is p, alpha, a, b, c, d, e. Rows follow the paper's table.
+# Parameter order is p, alpha, a, b, c, d, e. Rows give the path unions used for overlapping paths.
 SPAN = np.array([[1,1,0,0,0], [0,0,1,1,0], [1,1,1,1,0], [1,0,1,0,1],
                  [1,1,1,0,1], [1,0,1,1,1], [1,1,1,1,1]], dtype=int)
 LOCAL = [(0,0,2,3),(0,1,2,2),(0,0,2,2),(0,1,0,3),(0,0,0,3),(0,1,0,0),(0,0,0,0)]

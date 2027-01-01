@@ -13,13 +13,10 @@ import all ReversibleGamma.Main
 import all ReversibleGamma.Moment
 import all ReversibleGamma.Multiple
 import all ReversibleGamma.Obstruction
-import all ReversibleGamma.Operators
 import all ReversibleGamma.Pairs
-import all ReversibleGamma.Partitions
 import all ReversibleGamma.Patterns
 import all ReversibleGamma.Simple
 import all ReversibleGamma.Solution
-import all ReversibleGamma.Spectra
 import all ReversibleGamma.Table
 import all ReversibleGamma.Ternary
 import all ReversibleGamma.Tricolor
@@ -64,6 +61,7 @@ end Audit
 #print axioms ReversibleGammaChallenge.common_modes
 #print axioms ReversibleGammaChallenge.pair_grid_identification
 #print axioms ReversibleGammaChallenge.same_state_distance
+#print axioms ReversibleGammaChallenge.same_state_witness
 #print axioms ReversibleGammaChallenge.tricolor_mixture
 #print axioms ReversibleGammaChallenge.tied_cherry
 #print axioms ReversibleGammaChallenge.grid_rates

@@ -63,7 +63,7 @@ private theorem no_common_nonzero_coefficient {Ω I : Type*} [Fintype Ω] [Nontr
   exact hsi he
 
 /-- A simple zero-cubic mode and a repeated complementary space.
-The differences d, t, u correspond to no middle decay, simple decay and repeated decay. -/
+The differences d, t, u correspond to no middle decay, simple decay and repeated decay.  Paper `lem:simple`. -/
 theorem simple_separation {Ω I : Type*} [Fintype Ω] [Fintype I] [Nontrivial I]
     (π w : Ω → ℝ) (f : I → Ω → ℝ) (s b : I → ℝ) (d t u : ℝ)
     (hπ : ∀ x, 0 < π x) (hw : w ≠ 0)

@@ -1,7 +1,7 @@
 module
 
 public import ReversibleGamma.Analysis
-public import ReversibleGamma.Partitions
+public import ReversibleGamma.Defs
 public import ReversibleGamma.Tricolor
 
 @[expose] public noncomputable section
@@ -126,7 +126,7 @@ theorem law_marginal (π : S → ℝ) (hn : ∑ z, π z = 1) (r : Rates) (g : Ge
   simp [moments, h0, survival]
 
 /-- Global quartet identifiability directly from the full labeled pattern law
-on any finite alphabet containing three distinct states. -/
+on any finite alphabet containing three distinct states.  Paper `prop:equal`. -/
 theorem siteLaw_injective {S : Type*} [DecidableEq S] [Fintype S] (colors : Fin 3 ↪ S) (π ρ : S → ℝ) (hp : ∀ z, 0 < π z)
     (hπ : ∑ z, π z = 1) (hρ : ∑ z, ρ z = 1) (r k : Rates) (g h : Geometry) (s t : Split)
     (hs : Canonical g s) (ht : Canonical h t) (eq : siteLaw π r g s = siteLaw ρ k h t) :

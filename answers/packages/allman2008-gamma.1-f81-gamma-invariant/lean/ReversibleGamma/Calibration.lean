@@ -1,6 +1,6 @@
 module
 
-public import ReversibleGamma.Operators
+public import ReversibleGamma.Defs
 
 @[expose] public noncomputable section
 
@@ -88,7 +88,7 @@ private lemma scale_mean [DecidableEq Ω] (π : Ω → ℝ) (U : I → Ω → �
 
 end
 
-/-- Any two modes with nonzero overlap have equal pair eigenvalues. -/
+/-- Any two modes with nonzero overlap have equal pair eigenvalues.  Paper `lem:common`. -/
 theorem mode_overlap {Ω I J : Type*} [Fintype Ω] [Fintype I] [Fintype J]
     (π : Ω → ℝ) (U : I → Ω → ℝ) (V : J → Ω → ℝ) (v : I → ℝ) (w : J → ℝ)
     (hu : Modes π U) (hz : Modes π V)
@@ -100,7 +100,7 @@ theorem mode_overlap {Ω I J : Type*} [Fintype Ω] [Fintype I] [Fintype J]
   exact mul_right_cancel₀ hn h
 
 /-- A calibrated pair determines both its scaled distance and the normalized
-negative generator, allowing unrelated choices of orthonormal bases. -/
+negative generator, allowing unrelated choices of orthonormal bases.  Paper `lem:invert`. -/
 theorem pair_identification {Ω I J : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype I] [Fintype J]
     (π : Ω → ℝ) (U : I → Ω → ℝ) (V : J → Ω → ℝ) (v : I → ℝ) (w : J → ℝ)
     (r : Rates) (d e : ℝ) (hd : 0 < d) (he : 0 < e)

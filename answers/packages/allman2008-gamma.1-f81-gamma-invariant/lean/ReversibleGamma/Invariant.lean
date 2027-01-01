@@ -80,7 +80,7 @@ private theorem offset_marginal (π η : S → ℝ) (hn : ∑ z, π z = 1) (r : 
   simp [Fin.forall_fin_succ, ite_and]
 
 /-- Identifiability with a separate invariant-site composition, modulo the
-unobservable composition of a class of zero mass. -/
+unobservable composition of a class of zero mass.  Paper `prop:separate`. -/
 theorem separateLaw_injective {S : Type*} [Fintype S] [DecidableEq S] (colors : Fin 3 ↪ S) (π ρ η ξ : S → ℝ) (hp : ∀ x, 0 < π x)
     (hπ : ∑ z, π z = 1) (hρ : ∑ z, ρ z = 1) (r k : Rates) (g h : Geometry) (s t : Split)
     (hs : Canonical g s) (ht : Canonical h t) (eq : separateLaw π η r g s = separateLaw ρ ξ k h t) :
@@ -102,7 +102,7 @@ theorem separateLaw_injective {S : Type*} [Fintype S] [DecidableEq S] (colors : 
   intro hn; subst k; funext x; exact sub_left_inj.mp (mul_left_cancel₀ hn (eo x))
 
 /-- One quartet fixes the shared parameters. One discordant state-pair probability
-per taxon pair then fixes an arbitrary-size matrix of scaled path lengths. -/
+per taxon pair then fixes an arbitrary-size matrix of scaled path lengths.  Paper `prop:separate`. -/
 theorem quartet_and_pairs {S : Type*} [Fintype S] [DecidableEq S] {X : Type*} (colors : Fin 3 ↪ S) (π ρ η ξ : S → ℝ)
     (hp : ∀ x, 0 < π x) (hπ : ∑ z, π z = 1) (hρ : ∑ z, ρ z = 1)
     (r k : Rates) (g h : Geometry) (s t : Split) (hs : Canonical g s) (ht : Canonical h t)

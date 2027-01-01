@@ -104,6 +104,12 @@ theorem same_state_distance {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] [Fintyp
     d = e := by
   exact @ReversibleGamma.same_state_distance Ω I _ _ _ π U v r a d e ha hv hd he witness obs
 
+theorem same_state_witness {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] [Nontrivial Ω]
+    [Fintype I] {π : Ω → ℝ} {U : I → Ω → ℝ} {v : I → ℝ} (a : Ω)
+    (hu : Modes π U) (hv : ∀ i, 0 ≤ v i) (hz : ∀ i, v i = 0 → ∀ x y, U i x = U i y) :
+    ∃ i, 0 < v i ∧ U i a ≠ 0 := by
+  exact @ReversibleGamma.same_state_witness Ω I _ _ _ _ π U v a hu hv hz
+
 theorem tricolor_mixture {S : Type*} [DecidableEq S]
     (colors : Fin 3 ↪ S) (π : S → ℝ) (hp : ∀ x, 0 < π x) (v w : Part → ℝ)
     (missing : ∃ s : Split, v (displayedPart s) = w (displayedPart s))

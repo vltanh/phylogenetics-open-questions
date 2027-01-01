@@ -25,7 +25,7 @@ lemma pair_decreasing (r : Rates) {d : ℝ} (hd : 0 < d) :
 
 /-- A single pair with positive distance gives a common ordered spectral basis.
 The unknown rate list in the first basis represents the second generator and
-each of its spectral functions, including transitions on every edge. -/
+each of its spectral functions, including transitions on every edge.  Paper `lem:common`. -/
 theorem common_modes {Ω I J : Type*} [Fintype Ω] [Fintype I] [Fintype J]
     (π : Ω → ℝ) (U : I → Ω → ℝ) (V : J → Ω → ℝ) (v : I → ℝ) (w : J → ℝ)
     (r s : Rates) (d e : ℝ) (hd : 0 < d) (he : 0 < e)

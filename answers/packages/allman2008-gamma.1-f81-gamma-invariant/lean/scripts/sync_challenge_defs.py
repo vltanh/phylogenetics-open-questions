@@ -10,9 +10,6 @@ TARGET = ROOT / "palomar/ReversibleGamma/Challenge.lean"
 
 def definitions():
     source = (LIB / "Defs.lean").read_text()
-    for module in ('Partitions', 'Spectra', 'Operators'):
-        text = (LIB / (module + ".lean")).read_text()
-        source += "\n" + text.split("@[expose] public noncomputable section\n\n", 1)[1]
     return source + "\n"
 
 

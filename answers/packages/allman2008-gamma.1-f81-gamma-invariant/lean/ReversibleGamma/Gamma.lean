@@ -8,7 +8,7 @@ namespace ReversibleGamma
 
 open Set Real MeasureTheory ProbabilityTheory
 
-/-- Time is in gamma-scaled units: the positive latent rate has shape α and rate 1. -/
+/-- Time is in gamma-scaled units: the positive latent rate has shape α and rate 1.  Paper `eq:laplace`. -/
 theorem gamma_survival (p α t : ℝ) (ha : 0 < α) (ht : 0 ≤ t) :
     p + (1-p) * (∫ x : ℝ in Ioi 0, gammaPDFReal α 1 x * exp (-(t*x))) = survival p α t := by
   have hu : 0 < 1+t := by linarith

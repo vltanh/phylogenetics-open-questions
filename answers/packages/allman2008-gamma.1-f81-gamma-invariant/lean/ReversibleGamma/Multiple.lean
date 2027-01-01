@@ -1,6 +1,6 @@
 module
 
-public import ReversibleGamma.Spectra
+public import ReversibleGamma.Defs
 
 @[expose] public noncomputable section
 
@@ -40,7 +40,7 @@ private theorem nonzero_orthogonal_product {Ω : Type*} [Fintype Ω]
   · exact ⟨v, hv, w, hw, hvw, hp⟩
 
 /-- When the zero-cubic space F is repeated, its centered products lie in E.
-The pure and mixed fourth moments isolate the two terms with constant middle mode. -/
+The pure and mixed fourth moments isolate the two terms with constant middle mode.  Paper `lem:multiple`. -/
 theorem multiple_separation {Ω : Type*} [Fintype Ω]
     (π : Ω → ℝ) (E F : Submodule ℝ (Ω → ℝ)) (d t u q : ℝ)
     (hπ : ∀ x, 0 < π x)
