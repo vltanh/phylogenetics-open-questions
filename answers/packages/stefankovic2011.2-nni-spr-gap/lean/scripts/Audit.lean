@@ -2,6 +2,7 @@ module
 
 public meta import Lean.Elab.Command
 import all NNISPRGap.Average
+import all NNISPRGap.BasicEstimates
 import all NNISPRGap.Bath
 import all NNISPRGap.Boxes
 import all NNISPRGap.Chernoff
@@ -12,14 +13,18 @@ import all NNISPRGap.Fast
 import all NNISPRGap.Fit
 import all NNISPRGap.Main
 import all NNISPRGap.Model
+import all NNISPRGap.Parameters
 import all NNISPRGap.Product
 import all NNISPRGap.Profile
 import all NNISPRGap.Rare
 import all NNISPRGap.Resample
 import all NNISPRGap.Sampling
+import all NNISPRGap.Scale
+import all NNISPRGap.Scored
 import all NNISPRGap.Site
 import all NNISPRGap.Small
 import all NNISPRGap.Solution
+import all NNISPRGap.Stable
 import all NNISPRGap.Support
 import all NNISPRGap.Trap
 import all NNISPRGap.Volume
@@ -73,3 +78,8 @@ end Audit
 #print axioms NNISPRGapChallenge.uniform_integral
 #print axioms NNISPRGapChallenge.interior_boxes
 #print axioms NNISPRGapChallenge.chernoff
+#print axioms NNISPRGapChallenge.scale_exists
+#print axioms NNISPRGapChallenge.scored_site
+#print axioms NNISPRGapChallenge.constant_site
+#print axioms NNISPRGapChallenge.retained_site
+#print axioms NNISPRGapChallenge.universal_site

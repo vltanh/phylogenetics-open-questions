@@ -167,6 +167,53 @@ def tally {X : Type} {N : ℕ} (A : X → Prop) (d : Fin N → X) : ℝ :=
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+open scoped Classical
+
+structure Scale (n : ℕ) where
+  s : ℝ
+  L : ℝ
+  δ : ℝ
+  T : ℝ
+  H : ℝ
+  nodes : 5 ≤ n
+  large : 2000 ≤ L
+  spos : 0 < s
+  dpos : 0 < δ
+  ds : δ ≤ s
+  st : s ≤ T
+  th : 4 * (n:ℝ) * T ≤ H
+  small : H ≤ 1/4
+  floor : (n:ℝ) * δ ≤ s
+  ceiling : 16 * (n:ℝ)^2 * s * L ≤ T
+  square : 2 * H^2 ≤ s
+  error : 2 * (n:ℝ) * (H + 3 * H^2 / δ) ≤ 1
+  low : Real.exp (-2*L) ≤ δ/3
+  lower : Real.exp (-L-L/10000) ≤ s/3
+  upper : H ≤ Real.exp (-L+L/10000)
+
+def reachable {E X : Type} [Fintype E] (n : ℕ) (f : Report E X) : Prop :=
+  ∀ x, ∃ z, f z = x ∧ (flips z).card ≤ n
+
+def isolated {E X : Type} [Fintype E] (f : Report E X) (x : X) (z : E → Letter) : Prop :=
+  f z = x ∧ ∀ y, f y = x → (flips y).card < 2 → y = z
+
+def preserved {E X : Type} [Fintype E] (f g : Report E X)
+    (a b : E → ℝ) (x : X) : Prop :=
+  ∃ i j : E, ∃ z z' : E → Letter, isolated f x z ∧ flips z = {i} ∧
+    g z' = x ∧ flips z' = {j} ∧ a i ≤ b j
+
+def cutRealization {E X : Type} [Fintype E] (f g : Report E X)
+    (s : ℝ) (b : E → ℝ) (x : X) (k l : ℕ) : Prop :=
+  (∀ z, f z = x → k ≤ (flips z).card) ∧
+    ∃ z, g z = x ∧ (flips z).card = l ∧ ∀ e ∈ flips z, s ≤ b e
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
@@ -306,6 +353,41 @@ theorem chernoff {X : Type} [Fintype X] {p : Distribution X} (hp : pmf p) (N : �
     (A : X → Prop) {t : ℝ} (ht : |t| ≤ 1) (b : ℝ) :
     chance (iid p N) (fun d => (N:ℝ)*b ≤ t*tally A d) ≤
       Real.exp ((N:ℝ)*(chance p A * (t+t^2)-b)) := by
+  sorry
+
+theorem scale_exists {n : ℕ} (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L)
+    (h : (n:ℝ) ≤ Real.exp (L/100000)) :
+    ∃ q : Scale n, q.s = Real.exp (-L) ∧ q.L = L ∧
+      q.δ = Real.exp (-L-L/10000) ∧ q.T = Real.exp (-L+L/20000) ∧
+      q.H = Real.exp (-L+L/10000) := by
+  sorry
+
+theorem scored_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
+    {f g : Report E X} {x : X} {a b : E → ℝ} (ha : legal a) (hb : legal b)
+    (hA : total a ≤ q.H) (hB : total b ≤ q.H)
+    {k l : ℕ} (hk : k = 1 ∨ k = 2) (hl : l = 1 ∨ l = 2)
+    (h : cutRealization f g q.s b x k l) :
+    Real.exp (((k:ℝ)-l-1/1000)*q.L) * site f a x ≤ site g b x := by
+  sorry
+
+theorem constant_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
+    {f g : Report E X} {x : X} (hf : isolated f x 0) (hg : g 0 = x)
+    {a b : E → ℝ} (ha : legal a) (hb : legal b) (hA : total a ≤ q.H)
+    (hB : total b ≤ q.H) (h : total b ≤ total a + 8*q.s) :
+    Real.exp (-18*q.s) * site f a x ≤ site g b x := by
+  sorry
+
+theorem retained_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
+    {f g : Report E X} {x : X} {a b : E → ℝ} (ha : legal a) (hb : legal b)
+    (hl : ∀ e, q.δ ≤ a e) (hA : total a ≤ q.H) (hB : total b ≤ q.H)
+    (h : preserved f g a b x) :
+    Real.exp (-1/(n:ℝ)) * site f a x ≤ site g b x := by
+  sorry
+
+theorem universal_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
+    {f : Report E X} (hf : reachable n f) (x : X) {a : E → ℝ} (ha : legal a)
+    (hl : ∀ e, q.δ ≤ a e) (hu : total a ≤ q.H) :
+    Real.exp (-3*(n:ℝ)*q.L) ≤ site f a x := by
   sorry
 
 end NNISPRGapChallenge

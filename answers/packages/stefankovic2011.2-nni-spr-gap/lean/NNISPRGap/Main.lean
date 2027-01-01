@@ -7,4 +7,6 @@ public import NNISPRGap.Fast
 public import NNISPRGap.Volume
 public import NNISPRGap.Support
 public import NNISPRGap.Chernoff
-public import NNISPRGap.Factors
+public import NNISPRGap.Parameters
+public import NNISPRGap.Stable
+public import NNISPRGap.Scored

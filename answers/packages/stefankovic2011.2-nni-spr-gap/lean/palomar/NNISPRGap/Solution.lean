@@ -145,4 +145,39 @@ theorem chernoff {X : Type} [Fintype X] {p : Distribution X} (hp : pmf p) (N : �
       Real.exp ((N:ℝ)*(chance p A * (t+t^2)-b)) := by
   exact @NNISPRGap.chernoff X _ p hp N A t ht b
 
+theorem scale_exists {n : ℕ} (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L)
+    (h : (n:ℝ) ≤ Real.exp (L/100000)) :
+    ∃ q : Scale n, q.s = Real.exp (-L) ∧ q.L = L ∧
+      q.δ = Real.exp (-L-L/10000) ∧ q.T = Real.exp (-L+L/20000) ∧
+      q.H = Real.exp (-L+L/10000) := by
+  exact @NNISPRGap.scale_exists n hn L hL h
+
+theorem scored_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
+    {f g : Report E X} {x : X} {a b : E → ℝ} (ha : legal a) (hb : legal b)
+    (hA : total a ≤ q.H) (hB : total b ≤ q.H)
+    {k l : ℕ} (hk : k = 1 ∨ k = 2) (hl : l = 1 ∨ l = 2)
+    (h : cutRealization f g q.s b x k l) :
+    Real.exp (((k:ℝ)-l-1/1000)*q.L) * site f a x ≤ site g b x := by
+  exact @NNISPRGap.scored_site E X _ n q f g x a b ha hb hA hB k l hk hl h
+
+theorem constant_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
+    {f g : Report E X} {x : X} (hf : isolated f x 0) (hg : g 0 = x)
+    {a b : E → ℝ} (ha : legal a) (hb : legal b) (hA : total a ≤ q.H)
+    (hB : total b ≤ q.H) (h : total b ≤ total a + 8*q.s) :
+    Real.exp (-18*q.s) * site f a x ≤ site g b x := by
+  exact @NNISPRGap.constant_site E X _ n q f g x hf hg a b ha hb hA hB h
+
+theorem retained_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
+    {f g : Report E X} {x : X} {a b : E → ℝ} (ha : legal a) (hb : legal b)
+    (hl : ∀ e, q.δ ≤ a e) (hA : total a ≤ q.H) (hB : total b ≤ q.H)
+    (h : preserved f g a b x) :
+    Real.exp (-1/(n:ℝ)) * site f a x ≤ site g b x := by
+  exact @NNISPRGap.retained_site E X _ n q f g x a b ha hb hl hA hB h
+
+theorem universal_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
+    {f : Report E X} (hf : reachable n f) (x : X) {a : E → ℝ} (ha : legal a)
+    (hl : ∀ e, q.δ ≤ a e) (hu : total a ≤ q.H) :
+    Real.exp (-3*(n:ℝ)*q.L) ≤ site f a x := by
+  exact @NNISPRGap.universal_site E X _ n q f hf x a ha hl hu
+
 end NNISPRGapChallenge
