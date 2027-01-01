@@ -1,6 +1,6 @@
 # Two sites per locus suffice for CASTER under general time reversibility
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00921v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00921v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Zhang, Nielsen and Mirarab asked whether CASTER can weight sites or site pairs under general time reversibility without grouping nucleotides. On each quartet, compare the two letters on one side of a proposed split in the first column with those on the other side in the second column. Weight each double match by the reciprocal of the product of the equilibrium frequencies of its letters and average over orientations.
 
@@ -10,7 +10,7 @@ For single columns a hidden multiplier with unknown probabilities can make diffe
 
 ## Formal statements
 
-[Definitions](lean/CasterGTR/Defs.lean) · [Species trees](lean/CasterGTR/Global.lean) · [Caterpillar sampler](lean/CasterGTR/SamplerBridge.lean) · [Single-site laws](lean/CasterGTR/Concrete.lean) · [Challenge](lean/palomar/CasterGTR/Challenge.lean) · [Solution](lean/palomar/CasterGTR/Solution.lean) · [Comparator](lean/palomar/CasterGTR/comparator.json) · [Metadata](lean/palomar/CasterGTR/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/5315eb8d5b1ef6f05e4f729eaf79d92f9fca9d22)
+[Definitions](lean/CasterGTR/Defs.lean) · [Species trees](lean/CasterGTR/Global.lean) · [Caterpillar sampler](lean/CasterGTR/SamplerBridge.lean) · [Single-site laws](lean/CasterGTR/Concrete.lean) · [Challenge](lean/palomar/CasterGTR/Challenge.lean) · [Solution](lean/palomar/CasterGTR/Solution.lean) · [Comparator](lean/palomar/CasterGTR/comparator.json) · [Metadata](lean/palomar/CasterGTR/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/6dd88f0a1047b47ef1b4ab8ae6d2edb8a0b38b6e)
 
 The [formal audit](docs/REPORT.md) explains the model and the scope of the proofs. The [proof guide](CLAIM_MAP.md) maps the claims to comparison targets and library lemmas. The [Lake manifest](lean/lake-manifest.json) pins the coalescent and phylogenetic libraries used in the proofs.
 
