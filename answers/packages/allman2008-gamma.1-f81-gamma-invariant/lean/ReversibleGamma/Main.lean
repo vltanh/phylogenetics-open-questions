@@ -13,6 +13,7 @@ public import ReversibleGamma.Moment
 public import ReversibleGamma.Common
 public import ReversibleGamma.Tricolor
 public import ReversibleGamma.Configuration
+public import ReversibleGamma.Pairs
 
 @[expose] public noncomputable section
 

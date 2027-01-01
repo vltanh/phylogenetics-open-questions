@@ -397,6 +397,27 @@ theorem common_modes {Ω I J : Type*} [Fintype Ω] [Fintype I] [Fintype J]
       (∀ i, survival r.p r.shape (d * v i) = survival s.p s.shape (e * z i)) := by
   sorry
 
+theorem pair_grid_identification {Ω I J X : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype I] [Fintype J]
+    (π : Ω → ℝ) (U : I → Ω → ℝ) (V : J → Ω → ℝ) (v : I → ℝ) (w : J → ℝ)
+    (r s : Rates) (d e : X → ℝ) (hd : ∀ x, 0 < d x) (he : ∀ x, 0 < e x)
+    (hv : ∀ i, 0 ≤ v i) (hw : ∀ j, 0 ≤ w j)
+    (hu : Modes π U) (hz : Modes π V)
+    (nv : meanDiagonal π (action π U v) = 1) (nw : meanDiagonal π (action π V w) = 1)
+    (rich : ((∃ i j, 0 < v i ∧ v i < v j) ∧ (∃ x y z, d x < d y ∧ d y < d z)) ∨
+      ((∃ i j k, 0 < v i ∧ v i < v j ∧ v j < v k) ∧ (∃ x y, d x < d y)))
+    (obs : ∀ x, pairTransition π U v r (d x) = pairTransition π V w s (e x)) :
+    r = s ∧ action π U v = action π V w ∧ d = e := by
+  sorry
+
+theorem same_state_distance {Ω I : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype I]
+    (π : Ω → ℝ) (U : I → Ω → ℝ) (v : I → ℝ) (r : Rates) (a : Ω) (d e : ℝ)
+    (ha : 0 < π a) (hv : ∀ i, 0 ≤ v i) (hd : 0 ≤ d) (he : 0 ≤ e)
+    (witness : ∃ i, 0 < v i ∧ U i a ≠ 0)
+    (obs : π a * pairTransition π U v r d (fun x => if x = a then 1 else 0) a =
+      π a * pairTransition π U v r e (fun x => if x = a then 1 else 0) a) :
+    d = e := by
+  sorry
+
 theorem tricolor_mixture {S : Type*} [DecidableEq S]
     (colors : Fin 3 ↪ S) (π : S → ℝ) (hp : ∀ x, 0 < π x) (v w : Part → ℝ)
     (missing : ∃ s : Split, v (displayedPart s) = w (displayedPart s))
@@ -404,11 +425,11 @@ theorem tricolor_mixture {S : Type*} [DecidableEq S]
   sorry
 
 theorem tied_cherry {a b c d e s l : ℝ}
-    (ha : 0 ≤ a) (hc : 0 ≤ c) (hab : a ≤ b) (hcd : c ≤ d)
-    (he : 0 < e) (hs : 0 < s) (hl : s < l)
+    (hab : a ≤ b) (hcd : c ≤ d)
+    (he : 0 < e) (hl : s < l)
     (ab : a+b = s ∨ a+b = l) (cd : c+d = s ∨ c+d = l)
     (ac : a+c+e = s ∨ a+c+e = l) (ad : a+d+e = s ∨ a+d+e = l)
-    (bc : b+c+e = s ∨ b+c+e = l) (bd : b+d+e = s ∨ b+d+e = l) :
+    (bd : b+d+e = s ∨ b+d+e = l) :
     (c = d ∧ c+d = s ∧ d ≤ b ∧ b ≤ e+d ∧ b+e+d = l) ∨
     (a = b ∧ a+b = s ∧ b ≤ d ∧ d ≤ e+b ∧ d+e+b = l) := by
   sorry

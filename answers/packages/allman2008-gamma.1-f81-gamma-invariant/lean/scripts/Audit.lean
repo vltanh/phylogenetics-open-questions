@@ -14,6 +14,7 @@ import all ReversibleGamma.Moment
 import all ReversibleGamma.Multiple
 import all ReversibleGamma.Obstruction
 import all ReversibleGamma.Operators
+import all ReversibleGamma.Pairs
 import all ReversibleGamma.Partitions
 import all ReversibleGamma.Patterns
 import all ReversibleGamma.Simple
@@ -61,6 +62,8 @@ end Audit
 #print axioms ReversibleGammaChallenge.mode_overlap
 #print axioms ReversibleGammaChallenge.pair_identification
 #print axioms ReversibleGammaChallenge.common_modes
+#print axioms ReversibleGammaChallenge.pair_grid_identification
+#print axioms ReversibleGammaChallenge.same_state_distance
 #print axioms ReversibleGammaChallenge.tricolor_mixture
 #print axioms ReversibleGammaChallenge.tied_cherry
 #print axioms ReversibleGammaChallenge.grid_rates

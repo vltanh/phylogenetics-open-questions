@@ -15,7 +15,7 @@ private theorem exists_mode_overlap {Ω I : Type*} [Fintype Ω] [Fintype I]
     simpa [h] using (hu.expand f x).symm
   simp [hz, weight] at hf
 
-private theorem pair_decreasing (r : Rates) {d : ℝ} (hd : 0 < d) :
+lemma pair_decreasing (r : Rates) {d : ℝ} (hd : 0 < d) :
     StrictAntiOn (fun t => survival r.p r.shape (d*t)) (Set.Ici 0) := by
   intro x hx y _ hxy
   have hpos := add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hd.le (Set.mem_Ici.mp hx))
