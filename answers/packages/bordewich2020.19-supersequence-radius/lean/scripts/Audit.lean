@@ -4,6 +4,7 @@ public meta import Lean.Elab.Command
 import all EditRadius.Address
 import all EditRadius.Advice
 import all EditRadius.Align
+import all EditRadius.Alphabet
 import all EditRadius.Arrangement
 import all EditRadius.Assemble
 import all EditRadius.Atoms
@@ -60,6 +61,8 @@ import all EditRadius.Logging
 import all EditRadius.Main
 import all EditRadius.Margins
 import all EditRadius.Matching
+import all EditRadius.MedCost
+import all EditRadius.Median
 import all EditRadius.MedianSearch
 import all EditRadius.Metric
 import all EditRadius.Minimum
@@ -81,6 +84,7 @@ import all EditRadius.Placement
 import all EditRadius.Powers
 import all EditRadius.PrivateBlock
 import all EditRadius.Quiet
+import all EditRadius.Realize
 import all EditRadius.Reduce
 import all EditRadius.Relocate
 import all EditRadius.Repeat
@@ -200,3 +204,6 @@ end Audit
 #print axioms EditRadiusChallenge.hits_count
 #print axioms EditRadiusChallenge.greedy_sound
 #print axioms EditRadiusChallenge.greedy_complete
+#print axioms EditRadiusChallenge.median_nodes
+#print axioms EditRadiusChallenge.candidates_inside
+#print axioms EditRadiusChallenge.find_median

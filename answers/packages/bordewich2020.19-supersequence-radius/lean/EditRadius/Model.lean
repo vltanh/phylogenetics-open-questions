@@ -531,4 +531,24 @@ def nodeFor {I : Type} (W : Word) (r : ℕ) (z : I → List Event)
     fun i => valueAt J i.val (lookupSlot ss i.val),
     fun c => draw W r J (extendCounts c) 0 ss xs, inst W 0 ss xs, fun i => hitsAt r (z i)⟩
 
+/-! ### Search for a minimum sum word -/
+
+def templates {I : Type} [Fintype I] (W : Word) (T : I → Word) (A : Finset ℕ) (r : ℕ) :=
+  listsOf (slotsOf W r (eligibleSegments W r (fun i => shortTrace W A (T i))) A) r
+
+def medVisits {I : Type} [Fintype I] (W : Word) (T : I → Word) (A : Finset ℕ) (r : ℕ)
+    (ss : List Slot) :=
+  let N := nodeFor W r (fun i => shortTrace W A (T i)) ss
+  visits (locate N T (D r) (exponentLimit r) r) r ∅
+
+def medCandidates {I : Type} [Fintype I] (W : Word) (T : I → Word) (A : Finset ℕ) (r : ℕ) :=
+  (templates W T A r).biUnion fun ss => (medVisits W T A r ss).image fun J =>
+    (nodeFor W r (fun i => shortTrace W A (T i)) ss J).Y
+
+def medWork {I : Type} [Fintype I] (W : Word) (T : I → Word) (A : Finset ℕ) (r : ℕ) :=
+  ∑ ss ∈ templates W T A r, (medVisits W T A r ss).card
+
+def medBound (r a : ℕ) :=
+  templateBound r a * (divisor (D r) (exponentLimit r) r * hitBound r + 1)^r
+
 end EditRadius

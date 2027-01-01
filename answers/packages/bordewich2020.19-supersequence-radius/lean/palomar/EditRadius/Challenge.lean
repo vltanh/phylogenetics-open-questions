@@ -531,6 +531,26 @@ def nodeFor {I : Type} (W : Word) (r : ℕ) (z : I → List Event)
     fun i => valueAt J i.val (lookupSlot ss i.val),
     fun c => draw W r J (extendCounts c) 0 ss xs, inst W 0 ss xs, fun i => hitsAt r (z i)⟩
 
+/-! ### Search for a minimum sum word -/
+
+def templates {I : Type} [Fintype I] (W : Word) (T : I → Word) (A : Finset ℕ) (r : ℕ) :=
+  listsOf (slotsOf W r (eligibleSegments W r (fun i => shortTrace W A (T i))) A) r
+
+def medVisits {I : Type} [Fintype I] (W : Word) (T : I → Word) (A : Finset ℕ) (r : ℕ)
+    (ss : List Slot) :=
+  let N := nodeFor W r (fun i => shortTrace W A (T i)) ss
+  visits (locate N T (D r) (exponentLimit r) r) r ∅
+
+def medCandidates {I : Type} [Fintype I] (W : Word) (T : I → Word) (A : Finset ℕ) (r : ℕ) :=
+  (templates W T A r).biUnion fun ss => (medVisits W T A r ss).image fun J =>
+    (nodeFor W r (fun i => shortTrace W A (T i)) ss J).Y
+
+def medWork {I : Type} [Fintype I] (W : Word) (T : I → Word) (A : Finset ℕ) (r : ℕ) :=
+  ∑ ss ∈ templates W T A r, (medVisits W T A r ss).card
+
+def medBound (r a : ℕ) :=
+  templateBound r a * (divisor (D r) (exponentLimit r) r * hitBound r + 1)^r
+
 end EditRadius
 
 open EditRadius
@@ -879,6 +899,23 @@ theorem greedy_sound {W : Word} {r i : ℕ} {J : Finset Start} {ss : List Slot} 
 
 theorem greedy_complete {W : Word} {r i : ℕ} {J : Finset Start} {ss : List Slot} {xs : List ℕ}
     (h : placed W r J i ss xs) : ∃ ys, greedy W r J i ss = some ys := by
+  sorry
+
+theorem median_nodes {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i₀ : I) (d : ℕ)
+    (insideT : ∀ i, inside A (T i)) (diam : ∀ i j, lev (T i) (T j) ≤ d) :
+    (medCandidates (T i₀) T A (2*d)).card ≤ medWork (T i₀) T A (2*d) ∧
+    medWork (T i₀) T A (2*d) ≤ medBound (2*d) A.card := by
+  sorry
+
+theorem candidates_inside {I : Type} [Fintype I] {W : Word} {T : I → Word} {A : Finset ℕ}
+    {r : ℕ} {X : Word} (hw : inside A W) (mem : X ∈ medCandidates W T A r) :
+    inside A X := by
+  sorry
+
+theorem find_median {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i₀ : I) (d : ℕ)
+    (ha : A.Nonempty) (insideT : ∀ i, inside A (T i))
+    (diam : ∀ i j, lev (T i) (T j) ≤ d) :
+    ∃ X ∈ medCandidates (T i₀) T A (2*d), inside A X ∧ minimumSum T X := by
   sorry
 
 end EditRadiusChallenge

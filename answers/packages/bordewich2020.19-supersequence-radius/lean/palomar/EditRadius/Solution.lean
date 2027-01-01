@@ -104,6 +104,10 @@ public import EditRadius.Stitch
 public import EditRadius.Assemble
 public import EditRadius.FullSplit
 public import EditRadius.Away
+public import EditRadius.MedCost
+public import EditRadius.Alphabet
+public import EditRadius.Realize
+public import EditRadius.Median
 
 @[expose] public noncomputable section
 
@@ -454,5 +458,22 @@ theorem greedy_sound {W : Word} {r i : ℕ} {J : Finset Start} {ss : List Slot} 
 theorem greedy_complete {W : Word} {r i : ℕ} {J : Finset Start} {ss : List Slot} {xs : List ℕ}
     (h : placed W r J i ss xs) : ∃ ys, greedy W r J i ss = some ys := by
   exact @EditRadius.greedy_complete W r i J ss xs h
+
+theorem median_nodes {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i₀ : I) (d : ℕ)
+    (insideT : ∀ i, inside A (T i)) (diam : ∀ i j, lev (T i) (T j) ≤ d) :
+    (medCandidates (T i₀) T A (2*d)).card ≤ medWork (T i₀) T A (2*d) ∧
+    medWork (T i₀) T A (2*d) ≤ medBound (2*d) A.card := by
+  exact @EditRadius.median_nodes I _ T A i₀ d insideT diam
+
+theorem candidates_inside {I : Type} [Fintype I] {W : Word} {T : I → Word} {A : Finset ℕ}
+    {r : ℕ} {X : Word} (hw : inside A W) (mem : X ∈ medCandidates W T A r) :
+    inside A X := by
+  exact @EditRadius.candidates_inside I _ W T A r X hw mem
+
+theorem find_median {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i₀ : I) (d : ℕ)
+    (ha : A.Nonempty) (insideT : ∀ i, inside A (T i))
+    (diam : ∀ i j, lev (T i) (T j) ≤ d) :
+    ∃ X ∈ medCandidates (T i₀) T A (2*d), inside A X ∧ minimumSum T X := by
+  exact @EditRadius.find_median I _ T A i₀ d ha insideT diam
 
 end EditRadiusChallenge
