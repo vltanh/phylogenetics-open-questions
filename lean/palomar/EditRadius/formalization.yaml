@@ -1,0 +1,372 @@
+version: v0.4
+project:
+  name: Finding centers and medians of strings at small edit distance
+  description: A search using periodic alignments finds centers in fixed-parameter time in the maximum
+    edit distance over arbitrary alphabets. For medians this parameter gives tractability on fixed alphabets
+    and hardness when the alphabet may grow.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - cs.CC
+  msc2020:
+  - 68Q27
+  - 68W32
+  - 68R15
+sources:
+- title: Finding centers and medians of strings at small edit distance
+  type: original-proof
+  relationship: other
+  location: Formal Phylogenetics, docs/paper.pdf
+- title: Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data
+  authors:
+  - Jens Gramm
+  type: other
+  relationship: background
+  location: University of Tübingen, 2003, Section 5.3, Question 2, p. 84, https://d-nb.info/973911271/34
+  author_endorsement: not-contacted
+- title: Algorithms and Complexity in Phylogenetics
+  authors:
+  - Magnus Bordewich
+  - Britta Dorn
+  - Simone Linz
+  - Rolf Niedermeier
+  type: article
+  id: doi:10.4230/DagRep.9.10.134
+  relationship: background
+  location: Section 4.1, p. 146, working group of Laurent Bulteau, Mark E. L. Jones, Rolf Niedermeier
+    and Till Tantau
+  author_endorsement: not-contacted
+- title: An FPT-Algorithm for Longest Common Subsequence Parameterized by the Maximum Number of Deletions
+  authors:
+  - Laurent Bulteau
+  - Mark Jones
+  - Rolf Niedermeier
+  - Till Tantau
+  type: article
+  id: doi:10.4230/LIPIcs.CPM.2022.6
+  relationship: background
+  location: Page 6:10
+  author_endorsement: not-contacted
+status:
+  scope: Unit Levenshtein distance on lists. The proofs cover the center search and its state bound, the
+    insertion and deletion tests, the direct insertion search, sublists preserving truncated failure counts,
+    the binary obstruction, Clique reductions, and the median search and its state bound. The proofs construct
+    the partitions, scripts, templates and alignment witnesses from the words.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Lean, Mathlib, formalize-math-paper 4.8.3 and Python checks
+    cost:
+      wall_time: not individually tracked
+      spend_usd: not tracked
+  spend_usd: not tracked
+  notes: The manuscript byline is Formal Phylogenetics. Roles are in docs/CREDITS.md.
+fidelity:
+  divergences: The searches use classical choices and count distinct visited states. The explicit tie
+    rules, polynomial work per step, bit costs, asymptotic running times and polynomial encoding of the
+    reduction are on paper. The formal reduction starts from the graph selection problem and proves its
+    equivalence with Clique for symmetric loopless graphs. The complexity classification of Clique is
+    external. The operational interpretation of unit alignment cost is on paper.
+review:
+  status: agent-reviewed
+  notes: Separate checks concern the mathematical argument, the signatures, finite examples and the kernels.
+    No human verification is claimed.
+alignment:
+  namespace: EditRadiusChallenge
+  statements:
+  - source: A short shift matching an interval without short periods must be zero
+    lean: EditRadiusChallenge.zero_displacement
+    module: EditRadius.Solution
+    status: proved
+  - source: In equal runs of a primitive periodic word a common period boundary is available
+    lean: EditRadiusChallenge.period_cut
+    module: EditRadius.Solution
+    status: proved
+  - source: The cost threshold for matching expense is equivalent to a successful ordered selection
+    lean: EditRadiusChallenge.median_reduction
+    module: EditRadius.Solution
+    status: proved
+  - source: Every median in the matching formulation has the input length and at most that radius
+    lean: EditRadiusChallenge.median_radius
+    module: EditRadius.Solution
+    status: proved
+  - source: Different rows with private fillers have different texts at length at least three
+    lean: EditRadiusChallenge.distinct_rows
+    module: EditRadius.Solution
+    status: proved
+  - source: Every minimizing text has an input at full distance
+    lean: EditRadiusChallenge.exact_radius
+    module: EditRadius.Solution
+    status: proved
+  - source: A unit alignment of cost at most the budget exists exactly when the distance meets the budget
+    lean: EditRadiusChallenge.lev_iff
+    module: EditRadius.Solution
+    status: proved
+  - source: Equality in the oriented length bound is equivalent to subsequence containment
+    lean: EditRadiusChallenge.length_tight
+    module: EditRadius.Solution
+    status: proved
+  - source: Minimum increasing matching expense equals alignment distance under every injective coding
+    lean: EditRadiusChallenge.matching_distance
+    module: EditRadius.Solution
+    status: proved
+  - source: The number of successful tests on a choice word is the base reward plus the earned edge rewards
+    lean: EditRadiusChallenge.choice_count
+    module: EditRadius.Solution
+    status: proved
+  - source: A successful ordered selection is equivalent to reaching the required number of distance tests
+    lean: EditRadiusChallenge.discard_reduction
+    module: EditRadius.Solution
+    status: proved
+  - source: The radius of every median is at most twice any upper bound on the input diameter
+    lean: EditRadiusChallenge.diameter_bound
+    module: EditRadius.Solution
+    status: proved
+  - source: An edit saving its cost away from some rows must be supported by at least half the rows at
+      a median
+    lean: EditRadiusChallenge.group_support
+    module: EditRadius.Solution
+    status: proved
+  - source: Incidence bound for objects mentioned by a specified fraction of a list
+    lean: EditRadiusChallenge.heavy_bound
+    module: EditRadius.Solution
+    status: proved
+  - source: Rounding to neighboring integers attains the length difference in expectation
+    lean: EditRadiusChallenge.adjacent_weights
+    module: EditRadius.Solution
+    status: proved
+  - source: Auxiliary weights witness equality at the tight exponents
+    lean: EditRadiusChallenge.extreme_weights
+    module: EditRadius.Solution
+    status: proved
+  - source: Combined integer weights give the scalar inequality and its equality certificate with bounded
+      mass
+    lean: EditRadiusChallenge.combine_weights
+    module: EditRadius.Solution
+    status: proved
+  - source: Scalar rounding for distances from the output of a slot to powers of a nonempty period
+    lean: EditRadiusChallenge.power_weights
+    module: EditRadius.Solution
+    status: proved
+  - source: Number of unordered position pairs tested in the edge rows
+    lean: EditRadiusChallenge.pair_count
+    module: EditRadius.Solution
+    status: proved
+  - source: Successful ordered selections are equivalent to cliques for symmetric loopless graphs
+    lean: EditRadiusChallenge.clique_iff
+    module: EditRadius.Solution
+    status: proved
+  - source: Products preserve the rounding inequality and the equality witness
+    lean: EditRadiusChallenge.joint_weights
+    module: EditRadius.Solution
+    status: proved
+  - source: Equality of the weighted mean and the upper cost forces the same cost for every placement
+    lean: EditRadiusChallenge.same_cost
+    module: EditRadius.Solution
+    status: proved
+  - source: A nonempty list of strict rows contains a frequent correct start under the clean row bound
+    lean: EditRadiusChallenge.median_pivot
+    module: EditRadius.Solution
+    status: proved
+  - source: Without strict rows all admissible placements have the same distances
+    lean: EditRadiusChallenge.no_signal
+    module: EditRadius.Solution
+    status: proved
+  - source: A legal script gives an alignment within its length and preserves alphabet membership
+    lean: EditRadiusChallenge.legal_sound
+    module: EditRadius.Solution
+    status: proved
+  - source: A shortest legal script exists for every output in the alphabet
+    lean: EditRadiusChallenge.legal_complete
+    module: EditRadius.Solution
+    status: proved
+  - source: Output length from the read and emission counts
+    lean: EditRadiusChallenge.census_length
+    module: EditRadius.Solution
+    status: proved
+  - source: Layer feasibility is equivalent to realization of a prescribed profile and keys
+    lean: EditRadiusChallenge.layer_spec
+    module: EditRadius.Solution
+    status: proved
+  - source: All realizations of a profile have the same output length
+    lean: EditRadiusChallenge.equal_output_length
+    module: EditRadius.Solution
+    status: proved
+  - source: Size of the event label alphabet
+    lean: EditRadiusChallenge.profile_count
+    module: EditRadius.Solution
+    status: proved
+  - source: Upper bound on the number of tagged keys of a script
+    lean: EditRadiusChallenge.key_count
+    module: EditRadius.Solution
+    status: proved
+  - source: Upper bound on a query from a row script of length at most twice the radius
+    lean: EditRadiusChallenge.query_count
+    module: EditRadius.Solution
+    status: proved
+  - source: A search that always has a new correct key unless successful reaches a successful state
+    lean: EditRadiusChallenge.reach
+    module: EditRadius.Solution
+    status: proved
+  - source: Bound on distinct states for a search with bounded branching and depth
+    lean: EditRadiusChallenge.visits_bound
+    module: EditRadius.Solution
+    status: proved
+  - source: Bound on the number of lists of labels of bounded length
+    lean: EditRadiusChallenge.codes_bound
+    module: EditRadius.Solution
+    status: proved
+  - source: A selection of failed rows gives a bounded set of candidate keys
+    lean: EditRadiusChallenge.advice_count
+    module: EditRadius.Solution
+    status: proved
+  - source: Comparison words of a layout satisfy the placement and pairwise distance inequalities
+    lean: EditRadiusChallenge.arrange
+    module: EditRadius.Solution
+    status: proved
+  - source: For a row with simultaneous cuts the auxiliary upper cost is at most the true cost
+    lean: EditRadiusChallenge.clean_bound
+    module: EditRadius.Solution
+    status: proved
+  - source: Slot data of the stated sizes admit a weight law with bounded mass and bounded penalties
+    lean: EditRadiusChallenge.node_law
+    module: EditRadius.Solution
+    status: proved
+  - source: The greedy partition reaches the end of the anchor
+    lean: EditRadiusChallenge.edge_last
+    module: EditRadius.Solution
+    status: proved
+  - source: Every nonfinal segment has at least the base length
+    lean: EditRadiusChallenge.edge_step
+    module: EditRadius.Solution
+    status: proved
+  - source: Adjacent segments taken together have no short period
+    lean: EditRadiusChallenge.edge_pair
+    module: EditRadius.Solution
+    status: proved
+  - source: A segment longer than the base length has the selected short period
+    lean: EditRadiusChallenge.cycle_spec
+    module: EditRadius.Solution
+    status: proved
+  - source: Removing an isolated group from a shortest script saves at least its event count on a distant
+      row
+    lean: EditRadiusChallenge.erase_span
+    module: EditRadius.Solution
+    status: proved
+  - source: The observed keys and profile transfer an accepting comparison to a legal trial script
+    lean: EditRadiusChallenge.transfer_distance
+    module: EditRadius.Solution
+    status: proved
+  - source: Bound on the sum of visited states over anchors and profiles for the center search
+    lean: EditRadiusChallenge.center_nodes
+    module: EditRadius.Solution
+    status: proved
+  - source: Exact center search with row budgets, a length predicate and fewer exceptions than tried anchors
+    lean: EditRadiusChallenge.center_iff
+    module: EditRadius.Solution
+    status: proved
+  - source: An accepted center search gives a word in the chosen alphabet meeting the length and failure
+      bounds
+    lean: EditRadiusChallenge.center_alphabet
+    module: EditRadius.Solution
+    status: proved
+  - source: Bound on the number of segments mentioned by at least half the rows
+    lean: EditRadiusChallenge.eligible_count
+    module: EditRadius.Solution
+    status: proved
+  - source: Every event of a shortest script for a median within the distance bounds lies in an eligible
+      segment
+    lean: EditRadiusChallenge.median_segments
+    module: EditRadius.Solution
+    status: proved
+  - source: Bound on the number of templates built from eligible segments
+    lean: EditRadiusChallenge.template_bound
+    module: EditRadius.Solution
+    status: proved
+  - source: Bound on the number of tagged starts mentioned by one row
+    lean: EditRadiusChallenge.hits_count
+    module: EditRadius.Solution
+    status: proved
+  - source: The greedy placement meets all conditions whenever it returns starts
+    lean: EditRadiusChallenge.greedy_sound
+    module: EditRadius.Solution
+    status: proved
+  - source: A feasible placement guarantees success of the greedy rule
+    lean: EditRadiusChallenge.greedy_complete
+    module: EditRadius.Solution
+    status: proved
+  - source: Bounds on distinct candidates and visited states in the template search
+    lean: EditRadiusChallenge.median_nodes
+    module: EditRadius.Solution
+    status: proved
+  - source: Every median candidate uses only the specified alphabet
+    lean: EditRadiusChallenge.candidates_inside
+    module: EditRadius.Solution
+    status: proved
+  - source: For a nonempty alphabet the template search contains a minimum over all words
+    lean: EditRadiusChallenge.find_median
+    module: EditRadius.Solution
+    status: proved
+  - source: The required number of successes fits in the constructed row family
+    lean: EditRadiusChallenge.budget_fits
+    module: EditRadius.Solution
+    status: proved
+  - source: The encoded words are distinct, with common length equal to the diameter
+    lean: EditRadiusChallenge.hard_shape
+    module: EditRadius.Solution
+    status: proved
+  - source: Every median of the encoded words has the prescribed length and radius
+    lean: EditRadiusChallenge.all_medians
+    module: EditRadius.Solution
+    status: proved
+  - source: The unrestricted sum threshold on words is equivalent to the selection problem
+    lean: EditRadiusChallenge.clique_median
+    module: EditRadius.Solution
+    status: proved
+  - source: Requiring the same sum bound and a radius no greater than the input length gives the same
+      selection problem
+    lean: EditRadiusChallenge.clique_constrained
+    module: EditRadius.Solution
+    status: proved
+  - source: Passing the required number of tests at radius one less than the input length is equivalent
+      to the selection problem
+    lean: EditRadiusChallenge.clique_outliers
+    module: EditRadius.Solution
+    status: proved
+  - source: The prescribed length search with insertion budgets decides bounded common supersequence
+    lean: EditRadiusChallenge.supersequence_search
+    module: EditRadius.Solution
+    status: proved
+  - source: The prescribed length search with deletion budgets decides common subsequence above a threshold
+    lean: EditRadiusChallenge.subsequence_search
+    module: EditRadius.Solution
+    status: proved
+  - source: Bounded representatives preserve avoidance of every query of bounded size
+    lean: EditRadiusChallenge.disjoint_reps
+    module: EditRadius.Solution
+    status: proved
+  - source: A bounded sublist preserves each truncated failure count simultaneously for all words
+    lean: EditRadiusChallenge.preserve_counts
+    module: EditRadius.Solution
+    status: proved
+  - source: A minimal infeasible list of equal length binary words attains the exponential lower bound
+      with multiplicity
+    lean: EditRadiusChallenge.binary_obstruction
+    module: EditRadius.Solution
+    status: proved
+  - source: A failed length cap has a failing sublist bounded by the direct insertion tree and its anchor
+    lean: EditRadiusChallenge.insertion_obstruction
+    module: EditRadius.Solution
+    status: proved
+related_formalizations: []
