@@ -9,6 +9,19 @@ open CriticalCensus
 namespace CriticalCensusChallenge
 
 open scoped Classical
+open Filter Topology
+
+theorem census_solvable_iff {q : ℕ} {M : Channel (q+1)} (hM : Stochastic M) (b : ℕ) :
+    (∃ (i j : Fin (q+1)) (ℓ : ℝ), 0 < ℓ ∧
+      Tendsto (fun n : ℕ => distance b M n i j) atTop (𝓝 ℓ)) ↔ ¬ Forgets b M Set.univ := by
+  exact @CriticalCensus.census_solvable_iff q M hM b
+
+theorem census_nonreconstruction {d b : ℕ} {M : Channel (d+1)}
+    (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hi : IrreducibleChannel M)
+    (hs : Below b M) :
+    ¬ ∃ (i j : Fin (d+1)) (ℓ : ℝ), 0 < ℓ ∧
+      Tendsto (fun n : ℕ => distance b M n i j) atTop (𝓝 ℓ) := by
+  exact @CriticalCensus.census_nonreconstruction d b M hd hb hM hi hs
 
 theorem irreducible_census {d b : ℕ} {M : Channel (d+1)}
     (hd : 0 < d) (hb : 2 ≤ b) (hM : Stochastic M) (hi : IrreducibleChannel M)
@@ -93,10 +106,22 @@ theorem transient_threshold {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)
     Forgets b M Set.univ ↔ spectralBound (transientMatrix b M R) := by
   exact @CriticalCensus.transient_threshold q b M R hb hM hne hR hF
 
-theorem critical_erasure {b : ℕ} (hb : 2 ≤ b) :
-    (b : ℝ) * ((1 / Real.sqrt b)^2) = 1 ∧
+theorem closed_class_exists {q : ℕ} {M : Channel q} (hq : 0 < q) (hM : Stochastic M) :
+    ∃ (d : ℕ) (e : Fin (d+1) ↪ Fin q), Closed M (Set.range e) ∧
+      IrreducibleChannel (restricted M e) := by
+  exact @CriticalCensus.closed_class_exists q M hq hM
+
+theorem erasure_threshold {b : ℕ} (hb : 2 ≤ b) :
+    Below b (erasure (1 / Real.sqrt b)) ∧ AtBoundary b (erasure (1 / Real.sqrt b)) ∧
     Stochastic (erasure (1 / Real.sqrt b)) ∧
     ¬ Forgets b (erasure (1 / Real.sqrt b)) Set.univ := by
-  exact @CriticalCensus.critical_erasure b hb
+  exact @CriticalCensus.erasure_threshold b hb
+
+theorem half_l1 {d : ℕ} {M : Channel (d+1)} (hM : Stochastic M)
+    (b n : ℕ) (i j : Fin (d+1)) :
+    distance b M n i j = (∑' c : Counts (d+1),
+      |law b M n i (fun x => if x = c then 1 else 0) -
+        law b M n j (fun x => if x = c then 1 else 0)|) / 2 := by
+  exact @CriticalCensus.half_l1 d M hM b n i j
 
 end CriticalCensusChallenge

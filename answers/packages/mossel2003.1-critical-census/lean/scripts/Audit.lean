@@ -21,10 +21,12 @@ import all CriticalCensus.CenterBlock
 import all CriticalCensus.Centering
 import all CriticalCensus.Characteristic
 import all CriticalCensus.Classification
+import all CriticalCensus.ClosedClass
 import all CriticalCensus.Coercive
 import all CriticalCensus.Columns
 import all CriticalCensus.Composition
 import all CriticalCensus.Coordinates
+import all CriticalCensus.Criterion
 import all CriticalCensus.Crossing
 import all CriticalCensus.Cubature
 import all CriticalCensus.Damping
@@ -38,6 +40,7 @@ import all CriticalCensus.DualFrame
 import all CriticalCensus.Duality
 import all CriticalCensus.Energy
 import all CriticalCensus.Envelope
+import all CriticalCensus.Erasure
 import all CriticalCensus.Expansion
 import all CriticalCensus.Expect
 import all CriticalCensus.Extinction
@@ -64,6 +67,7 @@ import all CriticalCensus.Mixture
 import all CriticalCensus.Model
 import all CriticalCensus.Modulus
 import all CriticalCensus.Moments
+import all CriticalCensus.Monotonicity
 import all CriticalCensus.Noise
 import all CriticalCensus.Normal
 import all CriticalCensus.NormalTails
@@ -104,6 +108,7 @@ import all CriticalCensus.Stationary
 import all CriticalCensus.Stride
 import all CriticalCensus.Subnetwork
 import all CriticalCensus.Survival
+import all CriticalCensus.TVDistance
 import all CriticalCensus.Tails
 import all CriticalCensus.TestIntegration
 import all CriticalCensus.TileIntegral
@@ -147,6 +152,8 @@ end Audit
 
 #audit
 
+#print axioms CriticalCensusChallenge.census_solvable_iff
+#print axioms CriticalCensusChallenge.census_nonreconstruction
 #print axioms CriticalCensusChallenge.irreducible_census
 #print axioms CriticalCensusChallenge.irreducible_profile
 #print axioms CriticalCensusChallenge.census_classification
@@ -161,4 +168,6 @@ end Audit
 #print axioms CriticalCensusChallenge.extinction_criterion
 #print axioms CriticalCensusChallenge.census_reduction
 #print axioms CriticalCensusChallenge.transient_threshold
-#print axioms CriticalCensusChallenge.critical_erasure
+#print axioms CriticalCensusChallenge.closed_class_exists
+#print axioms CriticalCensusChallenge.erasure_threshold
+#print axioms CriticalCensusChallenge.half_l1
