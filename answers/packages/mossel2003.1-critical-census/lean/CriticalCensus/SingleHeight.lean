@@ -21,6 +21,19 @@ theorem height_limit {d b H h : ℕ} {F : Family d} {π : Vec (d+1)}
     let μ := (A h).mulVec (centered b π j xs)
     let w := weighted (blend F (spread L b π) j h xs) (fun z => density (V h) (z-μ)) μ
     Integrable w ∧ (∫ z, w z) ≤ C * residual b π (1/b) j xs := by
-  sorry
+  obtain ⟨K, E, hK, hE, hpoint⟩ :=
+    pointwise_estimate hd hb hp hm hπ hπ' hh hh' hg hl hz hs
+  obtain ⟨B, hB, hfourth⟩ := uniform_fourth hb hp hm hh hh' L
+  obtain ⟨D, hD, hweight⟩ := weighted_error hd (hm h hh hh').1 hK hB
+  obtain ⟨C, hC, habsorb⟩ := absorb_error (d := d) hb hD hE
+  refine ⟨C, hC, ?_⟩
+  intro j xs hx μ w
+  obtain ⟨P, hP⟩ := finite_representation hp hh xs
+  obtain ⟨hn, hi, hmass⟩ := blend_probability (j := j) hP hb L π
+  obtain ⟨hi₄, h₄⟩ := hfourth j xs hx
+  have hR : 1 ≤ ((j:ℝ) + 1)^2 := one_le_pow₀ (le_add_of_nonneg_left (Nat.cast_nonneg _))
+  have herr := (abs_nonneg _).trans (hpoint j xs hx μ)
+  obtain ⟨iw, hw⟩ := hweight μ _ hn hi hmass hi₄ h₄ _ _ hR herr (hpoint j xs hx)
+  exact ⟨iw, hw.trans (habsorb j π xs)⟩
 
 end CriticalCensus
