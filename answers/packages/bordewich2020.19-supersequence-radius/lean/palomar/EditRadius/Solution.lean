@@ -126,6 +126,11 @@ public import EditRadius.BitCost
 public import EditRadius.BitWindow
 public import EditRadius.Oppose
 public import EditRadius.Obstruction
+public import EditRadius.Insertion
+public import EditRadius.Scan
+public import EditRadius.Traversal
+public import EditRadius.Certificate
+public import EditRadius.Direct
 
 @[expose] public noncomputable section
 
@@ -527,5 +532,13 @@ theorem binary_obstruction (r t : ℕ) :
       ∀ S : Finset I, S ⊂ univ → ∃ X, inside {0,1} X ∧ X.length = (r+1)*(4*r+1) ∧
         (violations T (fun _ => r) X S).card ≤ t := by
   exact @EditRadius.binary_obstruction r t
+
+theorem insertion_obstruction (f : List Word) (m M L : ℕ)
+    (bounds : ∀ w ∈ f, m ≤ w.length ∧ w.length ≤ M)
+    (lo : ∃ w ∈ f, w.length = m) (hi : ∃ w ∈ f, w.length = M) (fit : M ≤ L)
+    (no : ¬ ∃ X : Word, X.length ≤ L ∧ ∀ w ∈ f, w.Sublist X) :
+    ∃ g : List Word, g.Sublist f ∧ (¬ ∃ X : Word, X.length ≤ L ∧ ∀ w ∈ g, w.Sublist X) ∧
+      g.length ≤ 1 + ((List.range (L-M+1)).map fun i => (L-m+1)^i).sum := by
+  exact @EditRadius.insertion_obstruction f m M L bounds lo hi fit no
 
 end EditRadiusChallenge

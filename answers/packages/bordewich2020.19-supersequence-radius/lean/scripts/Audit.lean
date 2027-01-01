@@ -23,6 +23,7 @@ import all EditRadius.Caps
 import all EditRadius.Carve
 import all EditRadius.Center
 import all EditRadius.CenterCost
+import all EditRadius.Certificate
 import all EditRadius.Charge
 import all EditRadius.Clean
 import all EditRadius.Clear
@@ -36,6 +37,7 @@ import all EditRadius.Coupled
 import all EditRadius.Cover
 import all EditRadius.Cuts
 import all EditRadius.Densities
+import all EditRadius.Direct
 import all EditRadius.Discard
 import all EditRadius.Distance
 import all EditRadius.Draw
@@ -61,6 +63,7 @@ import all EditRadius.HardRadius
 import all EditRadius.Hardness
 import all EditRadius.Independent
 import all EditRadius.Index
+import all EditRadius.Insertion
 import all EditRadius.Interior
 import all EditRadius.Layer
 import all EditRadius.LayoutOf
@@ -108,6 +111,7 @@ import all EditRadius.RoundBox
 import all EditRadius.Rounds
 import all EditRadius.Run
 import all EditRadius.Saving
+import all EditRadius.Scan
 import all EditRadius.Schedule
 import all EditRadius.Scripts
 import all EditRadius.Sections
@@ -131,6 +135,7 @@ import all EditRadius.Ties
 import all EditRadius.Tiling
 import all EditRadius.Transfer
 import all EditRadius.Translated
+import all EditRadius.Traversal
 import all EditRadius.Types
 import all EditRadius.Universal
 import all EditRadius.Visibility
@@ -231,3 +236,4 @@ end Audit
 #print axioms EditRadiusChallenge.disjoint_reps
 #print axioms EditRadiusChallenge.preserve_counts
 #print axioms EditRadiusChallenge.binary_obstruction
+#print axioms EditRadiusChallenge.insertion_obstruction
