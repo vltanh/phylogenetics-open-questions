@@ -1,0 +1,1423 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+
+\newcommand{\E}{\mathbb E}
+\DeclareMathOperator{\tr}{tr}
+\hypersetup{
+  pdftitle={Two sites per locus suffice for CASTER under general time reversibility},
+  pdfauthor={Formal Phylogenetics},
+  pdfsubject={Species tree inference from site pairs under the multispecies coalescent},
+  pdfkeywords={CASTER, species tree, quartet, general time reversibility, coalescent}
+}
+
+\title[Two sites per locus for CASTER]{Two sites per locus suffice for CASTER under general time reversibility}
+\author{Formal Phylogenetics}
+\subjclass[2020]{Primary 92D15. Secondary 62F12, 60J27}
+\keywords{Species tree, multispecies coalescent, CASTER, time-reversible substitution, quartet inference}
+\date{}
+
+\begin{document}
+
+\begin{abstract}
+Zhang, Nielsen and Mirarab asked whether CASTER can recover a
+species tree under general time-reversible substitution without
+grouping nucleotides. Two sites per locus suffice under the
+multispecies coalescent without a molecular clock. Loci are
+independent and identically distributed. Sites evolve independently
+given their shared genealogy and substitution process. The score uses
+supplied equilibrium frequencies or estimates a common law.
+With one site per locus, changing the probabilities of the same
+mutation speeds can make all three quartet trees indistinguishable
+even for a known generator.
+
+Read opposite sides of a split in different columns and give
+rare matches more weight. The mean score decreases with total
+path length. Crossing the gene split counts the internal edge
+twice.
+
+As extensions, we show that fixed single-site weights work for
+an irreducible generator exactly when an eigenvalue repeats.
+Fitted weights work for any common generator and equilibrium law
+if rates vary independently across populations.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+A gene can have a different family tree from the species that carry it.
+Trace a copy from each of two sister species back in time.
+If the lineages reach a deeper population before merging, either
+one can merge with a third lineage first. How much of each gene
+do we need to read to recover the species tree?
+
+CASTER scores the three possible pairings on each quartet of
+taxa from the columns of a sequence alignment. The split
+$ab\mid cd$ means that the paths from $a$ to $b$ and from $c$ to $d$
+are disjoint in the unrooted tree. Sum the scores of a tree's
+displayed splits over all quartets and observations. Consistency
+means that the true tree wins with probability tending to one.
+
+In \textit{Science} in 2025, Zhang, Nielsen and Mirarab
+\cite[Discussion]{caster} asked whether one can assign statistically consistent weights
+to sites or site pairs under general time-reversible substitution
+(GTR) without lumping letters together, or whether there is a
+fundamental obstruction. Their site-pair guarantee uses a grouping of
+the nucleotides into two classes for which the grouped process remains
+Markovian. Some GTR generators allow no such grouping.
+
+Take independent, identically distributed loci under the
+multispecies coalescent (MSC). Within a locus the sites evolve
+independently given the gene tree and substitution process.
+The process is stationary with positive equilibrium frequencies
+$\pi$ and nonzero reversible generator $Q$ scaled by positive
+rates that may depend on the population and time. No molecular
+clock is assumed. By recovery we mean that for each fixed model
+the true unrooted tree is the unique maximizer eventually almost
+surely. Section~\ref{sec:main} specifies the model.
+
+\subsection{The answer}
+Two sites suffice. For $ab\mid cd$, compare the letters at $a,b$
+in one column with those at $c,d$ in the other. Give extra weight
+to matches of rare letters.
+
+\begin{mainanswer}\label{thm:main}
+The double match score~\eqref{eq:match} recovers the species tree
+from one pair per locus. It uses only the letters and the locus
+frequencies $\pi$. The generator, frequencies and rate functions
+may vary jointly across loci. For common $\pi$, empirical frequencies at any one taxon suffice.
+
+With one site per locus, no estimator is consistent throughout
+this model. For a known four-state GTR generator with positive
+off-diagonal entries and no nontrivial lumping, all three quartet
+splits can give identical alignment laws. A hidden speed multiplying
+all rates at a locus suffices. Its law can have common finite
+support and mean one across the trees.
+\end{mainanswer}
+
+The score uses the full alphabet with the frequency information
+of \cite[supplement, Base frequencies and Remark~2]{caster}.
+The obstruction for single sites comes from changing the
+probabilities of the speeds between trees. Speeds arbitrarily close
+to one can compensate exactly for a change of topology, even
+when the baseline rates are known.
+
+\subsection{Extensions}
+\label{sec:extensions}
+The failure with a single site leaves a more specific question.
+If we know the substitution generator and the equilibrium law,
+when can we use a fixed table of site weights? Fix $Q,\pi$ across
+loci. Each split on each quartet gets a real function of its four
+letters, fixed before seeing the sample. The tables may depend on
+$Q,\pi$ and on the taxon labels. They must work across species trees
+and rate functions. No symmetry under relabeling is required.
+
+\begin{extension}[Fixed site weights, Section~\ref{sec:fixed}]\label{ext:single}
+A fixed single-site score recovers every species tree if and only if
+the restriction of $Q$ to some communicating class has a repeated
+eigenvalue. In particular, for irreducible $Q$ the criterion is
+a repeated eigenvalue of $Q$.
+
+If $Q$ has simple spectrum, choose any open interval of positive
+rates. There exist constant terminal rates and one constant ancestral
+rate, all in that interval, with the following property. Even given
+these rates, any fixed comparison of two splits fails on a binary
+species quartet displaying one of them. The limiting upper
+probability of a strict win by the true split is at most $1/2$.
+If the contrast has nonzero expectation on any resolved gene
+quartet, the rival wins eventually almost surely on some such
+species quartet.
+\end{extension}
+
+Here the failing tree may depend on the comparison. The rates are
+chosen before the comparison. This obstruction needs no random
+variation in rates across loci, and applies arbitrarily close to a
+constant mutation rate.
+
+Can one keep a single column per locus by learning the table from
+the alignment? Choose any reference taxon. For each other taxon,
+estimate the conditional distribution of the reference letter given
+the letter at that taxon. The score in Section~\ref{sec:fit} uses
+these tables to correct for different amounts of evolution on the
+paths to the reference.
+
+\begin{extension}[Fitted site weights, Section~\ref{sec:fit}]\label{ext:fit}
+Fix a common, unknown $Q,\pi$. If the rate functions are independent
+across populations within a locus, the fitted score~\eqref{eq:site}
+recovers every species tree for any reference taxon. The same
+columns can be used to fit the tables and to score the trees.
+This includes arbitrary deterministic population rate functions.
+\end{extension}
+
+Independence here concerns entire functions. Rates at different
+times in the same population may be dependent. The main theorem
+rules out dropping all restrictions on dependence. The next result
+shows what happens to this particular rule with just two speeds.
+
+\begin{extension}[A shared speed, Section~\ref{sec:reverse}]\label{ext:reverse}
+Fix any $Q,\pi$. On the species quartet $ab\mid cd$, give the
+leaves age zero, both cherries age one and the root age $1+\delta$.
+Use terminal rates $L,H,L,H$ in taxon order, where $0<L<H$,
+and a common ancestral rate $u>0$. At each locus multiply all
+rates by one of two distinct positive numbers with equal probabilities.
+For all sufficiently small $\delta>0$, the fitted score has
+$ac\mid bd$ as its unique maximizer eventually almost surely,
+simultaneously for every reference.
+\end{extension}
+
+The multiplier law in Theorem~\ref{ext:reverse} is fixed. The
+failure concerns this particular score. In fact, in this example
+knowing the generator, ancestral rate and speed distribution lets
+us recover the tree from single sites by~\eqref{eq:known}.
+
+\subsection{Prior work}
+Zhang, Nielsen and Mirarab \cite[Theorem~1 and supplement,
+Propositions~1 and~2]{caster} prove consistency for single sites
+under JC69 and F84 and for pairs under their lumpable Markovian
+models. Their proof and Yu's JC69 comparison
+\cite[Theorem~4.2.3]{yu} transfer a gene quartet advantage to
+the species quartet by exchangeability. For a $k$-letter reversible
+model, Yu's determinant comparison uses $2k$ sites per locus and
+needs no equilibrium frequencies \cite[remark after (4.10) and
+Theorem~4.2.4]{yu}. The double match uses two sites for every $k$.
+Inverse frequency weights and traces occur in Allman, Rhodes and
+Sullivant's $k$-mer distances \cite[Theorem~2.1]{ars}. Here the
+trace combines different paths on one gene tree.
+
+\v{S}tefankovi\v{c} and Vigoda \cite[Section~7.2, Lemma~22]{sv}
+rule out linear tests on gene quartets for almost every fixed
+Kimura three-parameter rate matrix when edge lengths may vary.
+For Tamura--Nei, the coordinates of Casanellas, Homs and Torres
+\cite[Proposition~5.11 and (5.4)]{cht} distinguish fixed topologies
+even when fixed site scores fail on species trees. The MSC prescribes a particular distribution of gene quartets.
+Theorem~\ref{ext:single} determines exactly which generators
+allow a fixed comparison under this distribution.
+
+Steel, Sz\'ekely and Hendy \cite[Theorem~3(2)]{ssh} showed that
+unknown rate distributions can conceal the topology of a fixed tree
+in a binary model. We adapt the eigenfunction interpolation of
+\cite[Section~4]{rateSets} from fixed trees and smooth rate
+densities to random genealogies and a common finite set of speeds.
+Chifman and Kubatko's generic identifiability theorem
+\cite[Theorem~5.1 and Section~6]{ck} treats discrete gamma rate variation and invariant sites.
+
+For a fixed substitution class without a clock, Allman, Long and
+Rhodes \cite[Theorem~4]{alr} prove that log-det distances recover the
+species tree. Their Example~3 gives a failure for a mixture under
+JC69. Vu-Le \cite[Section~5]{metal} derives
+additivity of log-det distances for finite mixtures of independent
+population rates. Theorem~\ref{ext:fit} uses the corresponding
+factorization for random rate functions to obtain a site score.
+Dasarathy, Mossel, Nowak and Roch \cite[Section~3 of the
+preprint]{farris} use a stochastic Farris transform to modify
+sequences. Our reference taxon implements a Farris transform
+in each decay mode through inversion of frequency matrices.
+
+\subsection{Proof strategy}
+On a gene quartet the sum of the lengths of two disjoint paths
+counts each pendant edge once. The other pairings count the
+internal edge twice as well. The mean double match decreases with
+this sum. A merger inside a species
+cherry forces the gene quartet to favor the species split.
+Otherwise, exchanging lineages above their first shared
+population preserves the sum of pendant lengths.
+The competing advantages then cancel even when the leaves
+evolve at very different rates.
+
+For the converse, consider slow substitution on the ancestral
+branches of a species quartet. Its genealogy remains random, but
+its site probabilities approach those of a star. At the star a
+change of speed acts on each product of eigenfunctions by a single
+exponential. Suitable speeds give enough independent probability
+vectors that small changes in the tree can be offset exactly by
+changing the probabilities of the speeds.
+
+Fixed single-site tables allow a different use of the same
+exponentials. If a table works as a species branch shrinks to zero
+from either resolution, its expected contrast must vanish in the
+limit. Varying the times of entry into ancestral populations reveals
+which terms can cancel. Equal decay rates permit a cancellation
+that survives on every genealogy. For a fitted score it is instead
+the reference taxon that removes the effect of unequal terminal
+rates.
+
+\section{Proof of the main theorem}\label{sec:main}
+
+Two questions about the genealogy enter the proof. For a pair
+of columns we need to compare path lengths before averaging over
+gene trees. For a single column we need to compare complete
+distributions after that average.
+
+\subsection{Sampling and recovery}
+Take a rooted binary species tree on a finite set $X$ of at least
+four taxa. Give each branch a positive finite duration in coalescent
+units and extend an infinite ancestral population above the root.
+Trace one lineage per taxon backwards. In each population every
+pair of lineages merges at rate one under the MSC.
+We call heights in this time scale ages, choosing an arbitrary
+origin. When population sizes vary, contemporaneous samples in
+calendar time can have different heights in coalescent units.
+
+On a finite alphabet $\mathcal A$ with at least two letters, let $Q$
+have nonnegative off-diagonal entries and zero row sums. The root
+letter has a positive probability law $\pi$ satisfying
+$\pi_iQ_{ij}=\pi_jQ_{ji}$. We assume $Q\ne0$. In population $D$ at
+time $t$ the substitution generator is $\rho_D(t)Q$. The scalar rates
+are positive and integrable on every bounded interval. The integral
+along an edge is its substitution length $s$, so its transition matrix
+is $P(s)=\exp(sQ)$. The rate functions can differ both between
+populations and over time within a population.
+
+Loci are independent and identically distributed. At a locus the
+genealogy is independent of the substitution parameters
+$(Q,\pi,\rho)$. We take all parameters measurable, the rate functions
+jointly measurable in the draw and time. A site is one column of
+letters at the leaves. A pair consists of two independent columns
+conditional on the \emph{same} genealogy and parameters. These sampling conventions
+follow \cite[supplement, pp.~S2--S3 and Remark~2]{caster}, using
+the integrated coalescence rate as the time coordinate on each
+branch. The scalar rates include the corresponding change of
+units. We require neither a uniform upper bound on rates nor a
+common lower bound on letter frequencies across loci.
+
+For observations $Z_1,\ldots,Z_N$ and split weights $w$, the score
+of an unrooted binary tree $T$ is
+\[
+  \mathcal W_N(T)=\sum_{\substack{A\subseteq X\\|A|=4}}
+       \sum_{i=1}^N w_{T|_A}(Z_i).
+\]
+Here $T|_A$ is the split obtained by restriction. A tie for the maximum counts as a failure.
+
+\subsection{From a gene quartet to the species tree}
+Write $L$ for the sum of the pendant lengths of the unrooted gene
+quartet and $x$ for its internal length, both in substitution units.
+When we suppress a vertex, its two incident lengths add because
+$P(s)P(t)=P(s+t)$. Detailed balance lets us put the root at either
+end of the internal edge.
+
+\begin{lemma}[Quartet comparison]\label{lem:transfer}
+Suppose the scores are integrable. Conditional on the genealogy and
+substitution parameters, suppose the two alternatives to the
+displayed gene split have equal means and the displayed split has
+an excess $F(L,x)>0$ for $x>0$. The function $F$ may depend on the
+parameter draw. Then the expected score of the species split strictly
+exceeds both alternatives, and the scores give recovery.
+\end{lemma}
+
+\begin{proof}
+Fix the parameters. Restriction to a quartet preserves the MSC.
+Indeed, ignore lineages with no sampled descendants in the quartet.
+Mergers involving these lineages leave the retained ancestral
+partition unchanged, and each pair of retained lineages still
+merges at rate one when in the same population. Suppressing unused
+parts of the genealogy preserves the letter law by stochasticity
+and composition of transitions.
+
+Apply the exchangeability argument of
+\cite[Lemmas~4.2.2 and~4.2.3]{yu} and
+\cite[supplement, proof of Proposition~1]{caster}.
+On a caterpillar $(((a,b),c),d)$, call a merger of $a,b$ before
+$c$ joins early. On a balanced quartet with cherries $a,b$ and
+$c,d$, call a merger in either cherry before the root early.
+An early merger has positive probability. It forces the gene split
+$ab\mid cd$ with positive internal length almost surely.
+
+Otherwise the lineages of $a,b,c$ are distinct at their first
+meeting in one population. Exchange $b,c$ above that meeting.
+This preserves the conditional law and interchanges $ab\mid cd$
+and $ac\mid bd$. The path segments below the meeting may have
+different substitution lengths. Each contributes once to $L$ in
+either history, and the exchange changes neither $L$ nor $x$.
+The contrast of the two conditional means changes sign. It thus
+averages to zero on these histories. Exchange $a,c$ for the other
+comparison. The early histories give strict positivity, which
+persists on averaging over parameters.
+
+The strong law gives the strict order of the sample sums eventually
+almost surely for every quartet at once. Every different binary
+tree disagrees on at least one quartet. Indeed two leaves form a
+cherry precisely when every quartet containing both pairs them
+together. If they are not a cherry, a branch off each end of their
+connecting path supplies witnesses. Successively deleting one leaf
+of a common cherry proves determination by quartets. Summing the
+comparisons gives the unique maximum.
+\end{proof}
+
+\subsection{Two matches across columns}
+Denote the columns by $U,V$. For example, if $U_a=A$ and $U_b=G$,
+look for $V_c=A$ and $V_d=G$. A success counts $1/(\pi_A\pi_G)$.
+Average over the orientations by setting
+\begin{equation}\label{eq:match}
+ H_{abcd}=\frac{\mathbf1\{U_a=V_c,\ U_b=V_d\}}{\pi_{U_a}\pi_{U_b}},
+ \qquad
+ w_{ab\mid cd}=\frac{H_{abcd}+H_{abdc}+H_{cdab}+H_{cdba}}4 .
+\end{equation}
+This expression is unchanged by swapping the columns, exchanging
+the sides or reversing either pair.
+
+\begin{lemma}\label{lem:pair}
+The means in~\eqref{eq:match} conditional on a gene quartet
+$ab\mid cd$ and its parameters are $\tr P(L)$ for the displayed
+split and $\tr P(L+2x)$ for either rival. The former is strictly
+larger for $x>0$. Each score is integrable.
+\end{lemma}
+
+\begin{proof}
+Let $s$ and $t$ be the path lengths between the first two and
+between the last two taxa of an ordered term. The joint law on
+the first path is $\pi_iP(s)_{ij}$. The second path is read in
+an independent column. Thus the conditional mean of the term is
+\[
+ \sum_{i,j}\frac{\pi_iP(s)_{ij}\,\pi_iP(t)_{ij}}{\pi_i\pi_j}
+ =\sum_{i,j}P(s)_{ij}P(t)_{ji}=\tr P(s+t).
+\]
+Detailed balance gives the first equality. The disjoint paths have
+sum $L$. Both paths in either crossed pairing use the internal
+edge, giving $L+2x$.
+
+To see strict decrease, write $\langle f,g\rangle_\pi
+=\sum_i\pi_i f(i)g(i)$. The matrix $Q$ is self-adjoint in this
+inner product, and
+\[
+ -\langle f,Qf\rangle_\pi
+ =\tfrac12\sum_{i,j}\pi_iQ_{ij}(f(i)-f(j))^2 .
+\]
+Each diagonal entry $P(t)_{ii}$ is
+$\|P(t/2)\mathbf1_{\{i\}}\|_\pi^2/\pi_i$. Its derivative is
+nonpositive by this identity. At least one derivative is negative
+at each $t$, since $P(t/2)$ is invertible and $Q\ne0$.
+Finally the score is nonnegative and its conditional mean is at
+most $|\mathcal A|$, even if some frequencies can be arbitrarily
+small across loci.
+\end{proof}
+
+Lemmas~\ref{lem:transfer} and~\ref{lem:pair} give the recovery
+assertion for supplied frequencies. For common $\pi$, take letter
+frequencies in the first column at a fixed leaf. Stationarity and
+the strong law give convergence to $\pi$. Assign zero to a term
+with a zero denominator. Almost surely, eventually all denominators
+are positive and the weights converge uniformly over the finite
+pattern table. The error in the average score then tends to zero
+even when the same data supply the frequencies. This argument
+works for any strongly consistent estimate of the common law.
+
+\subsection{Products of eigenfunctions}
+To compare \emph{complete} single-column distributions, we use a
+basis of functions on the pattern space. Write $Qf_j=-\lambda_j f_j$
+for a real eigenbasis in the inner product above. The decay rates
+$\lambda_j$ are nonnegative by the displayed quadratic form.
+Choose $f_0=1$ and $\lambda_0=0$. A mode assignment $m$ chooses a
+basis index $m_i$ for each leaf $i$. Put $k_i=\lambda_{m_i}$ and set
+\[
+   Y_m(Z)=\prod_i f_{m_i}(Z_i),\qquad
+   c_m=\sum_u\pi_u\prod_i f_{m_i}(u).
+\]
+Here and below, products indexed by leaves refer to the four
+leaves of the quartet.
+
+\begin{lemma}\label{lem:tensor}
+The $Y_m$ form a basis. On a gene quartet $q=ab\mid cd$ with
+pendant lengths $s_i$ and internal length $x$,
+\begin{align}
+ \E_q Y_m &= \exp\bigl(-\textstyle\sum_i k_i s_i\bigr) B_{mq}(x),
+ \label{eq:tensor}\\
+ B_{mq}(x)&=\sum_{u,v}\pi_uP(x)_{uv}
+   f_{m_a}(u)f_{m_b}(u)f_{m_c}(v)f_{m_d}(v). \notag
+\end{align}
+In particular $B_{mq}(0)=c_m$.
+\end{lemma}
+
+\begin{proof}
+Expand each single-letter indicator in the eigenbasis, then
+multiply to obtain every pattern indicator. The number of products
+equals the dimension. Conditional on an internal endpoint, a pendant
+edge multiplies the eigenfunction by $e^{-k_i s_i}$. The endpoint
+pair has the joint law in~\eqref{eq:tensor}.
+\end{proof}
+
+\begin{lemma}\label{lem:separate}
+If the decay rates are distinct, any open interval in $(0,\infty)$
+contains constants $v_i$ for which
+$\beta_m=\sum_i \lambda_{m_i} v_i$ are distinct over all assignments.
+\end{lemma}
+\begin{proof}
+Each equality for two distinct assignments defines a proper
+hyperplane. For example, put $v_i=b t^i$ for leaves numbered
+$0,1,2,3$ and $b$ in the interval. Take $t$ near one outside the
+finite set of roots of the resulting nonzero polynomials.
+\end{proof}
+
+\subsection{A family of species quartets}
+Number the leaves $0,1,2,3$ and write $q_0=01\mid23$,
+$q_1=02\mid13$, $q_2=03\mid12$. Let $j(q,o)$ be the mate of
+$o$ in the pairing $q$. Consider a species caterpillar displaying
+$q$ with outgroup $o$. Take the leaves at age zero. The cherry is
+the pair excluding $o$ in $q$. Its lineages meet at age $\tau-h$, the third ingroup leaf joins
+at $\tau$, and $o$ joins at $\tau+T$, where $0<h<\tau$ and $T>0$.
+Let $D_i$ be the age at which the terminal population of leaf $i$
+ends. Give it constant rate $v_i$ and all ancestral populations
+constant rate $r$.
+
+\begin{lemma}\label{lem:clocks}
+The following construction samples the unrooted gene quartet and
+its substitution lengths. All waiting times and choices are independent.
+\begin{enumerate}
+\item Run a rate-one exponential clock in the cherry for time $h$.
+If it rings at $a<h$, the split is $q$ and the lineage from that
+merger contributes $r(h-a)$ to the internal edge before age $\tau$.
+\item With three ingroup lineages at $\tau$, wait a rate-three
+exponential time and choose a uniform pair to merge. With two
+ingroup lineages, wait a rate-one exponential time. Stop this
+procedure at $\tau+T$ and include the outgroup.
+\item Above the root, with $l$ lineages, wait an exponential
+time of rate $\binom l2$ and merge a uniform pair, until one remains.
+\end{enumerate}
+Add $v_iD_i$ to pendant edge $i$. In the rest of the construction,
+a lineage segment of duration $t$ contributes $rt$ to the edge
+separating its descendants from the other leaves, adding contributions
+for complementary sets. Evolving a column on this unrooted tree
+gives the same letter distribution as the full population model.
+\end{lemma}
+
+\begin{proof}
+The minimum of the pair clocks has the given rate, and its index
+is independent and uniform. Memorylessness permits a fresh draw
+when populations join. The first merged pair specifies the unrooted
+split. With three lineages, one represents this pair. Until the
+next merger, the pair contributes to the internal edge and the
+singletons to their pendant edges. If the ingroup merges to one
+lineage before the outgroup arrives, its remaining segment extends
+the outgroup pendant edge. The last two lineages always contribute
+to the same edge. This accounts for suppression of the root.
+
+In particular if leaves $i,j$ coalesce at age $m_{ij}$, the length
+between them is
+\[
+ v_iD_i+v_jD_j+r(2m_{ij}-D_i-D_j).
+\]
+These are exactly the path lengths in the rooted construction.
+Indexing the possible first pairs by their split and which side
+merges first permutes the uniform choices. This gives the same law of the six distances.
+
+For clarity, these distances determine the gene quartet almost
+surely. For split $ab\mid cd$ the sum $d_{ab}+d_{cd}$ is uniquely
+smallest because $x>0$ almost surely. Half the difference from a
+crossed sum is $x$, and $(d_{ab}+d_{ac}-d_{bc})/2$ is the pendant
+length at $a$, with analogous formulas at the other tips. Detailed
+balance and the semigroup identity therefore give the same conditional
+pattern probabilities on the two descriptions of the genealogy.
+Averaging gives equality of the column laws.
+\end{proof}
+
+\subsection{Why one column can lose the tree}
+We adapt the star construction of \cite[Section~4]{rateSets}.
+The first step is to make the contributions of the ancestral
+populations small in substitution units. Coalescences in those
+populations still have their usual probabilities.
+
+Assume the $\lambda_j$ are distinct and
+\begin{equation}\label{eq:fourth}
+     c_m\ne0\quad\text{whenever all four indices $m_i$ are nonzero}.
+\end{equation}
+Call $m$ active if $c_m\ne0$. Choose $0<\varepsilon<1$ and use
+Lemma~\ref{lem:separate} to choose $v_i$ in
+$(1-\varepsilon,1+\varepsilon)$. On any labeling of the caterpillar,
+take the three ages to be $n+1,n+2,n+3$. In the notation of
+Lemma~\ref{lem:clocks}, replace the terminal rates by
+$gv_i/(n+2)$ and set $r=g/(n+2)$, with speed $g>0$.
+The $v_i$ stay attached to their taxon labels.
+
+\begin{lemma}\label{lem:star}
+At speed $g$ the single-site expectation of $Y_m$ tends to
+$c_m e^{-g\beta_m}$ as $n\to\infty$ for every labeling. For inactive
+$m$ it is zero for every $n$.
+\end{lemma}
+\begin{proof}
+Use the same waiting times and pair choices for all $n$. The
+durations between population mergers are one. Thus the ancestral
+segments have finite durations independent of $n$ almost surely.
+Their substitution lengths tend to zero, whereas each terminal
+length tends to $g v_i$. Apply~\eqref{eq:tensor} and bounded
+convergence. If $c_m=0$, some factor is constant
+by~\eqref{eq:fourth}. On its side of any split the product is then
+an eigenfunction. Move the internal transition onto that side by
+reversibility. The factor $B_{mq}(x)$ is a single exponential times
+$c_m$ and vanishes identically.
+\end{proof}
+
+It remains to pass from a common limit to \emph{exact} agreement
+at finite $n$. We arrange for all speed laws to have mean one.
+
+\begin{lemma}\label{lem:interpolate}
+For all sufficiently large $n$, one can match all active expectations
+across all labelings using mean-one laws with a common finite support
+in $(1-\varepsilon,1+\varepsilon)$.
+\end{lemma}
+\begin{proof}
+Let $M$ be the number of active assignments. Fix $0<\eta<\varepsilon/M$.
+For $j=0,\ldots,M-1$, let law $j$ be the distribution of
+\[
+   g=1+\eta\sum_{\ell=1}^j \xi_\ell,
+   \qquad \Pr(\xi_\ell=1)=\Pr(\xi_\ell=-1)=1/2
+\]
+with independent signs. Each law has the required mean and range.
+For a labeling $\sigma$, let column $j$ of $A_{n,\sigma}$ be the
+vector of active expectations averaged under law $j$. By
+Lemma~\ref{lem:star} these matrices have common limit
+\[
+    A_{mj}=c_m e^{-\beta_m}\cosh(\eta\beta_m)^j.
+\]
+The nodes $\cosh(\eta\beta_m)$ are distinct since the $\beta_m$
+are distinct and nonnegative. Hence $A$ is an invertible
+Vandermonde matrix with nonzero row factors.
+
+Let $b$ be the vector with all coordinates $1/M$. For each labeling
+and all sufficiently large $n$ use the mixture weights
+$A_{n,\sigma}^{-1}A b$. They tend to $b$ and are strictly positive
+eventually, simultaneously for the finitely many labelings.
+They sum to one because the all-constant assignment gives a row
+of ones in every matrix. These mixtures have the same support,
+the union of the supports of the laws $j$. Their active expectation
+vectors are all $A b$.
+\end{proof}
+
+\begin{proposition}\label{prop:common}
+Under~\eqref{eq:fourth} and simple spectrum, all labelings of the
+species quartet above can give the same single-column law and the
+same law of an infinite sequence of independent columns.
+\end{proposition}
+\begin{proof}
+Fix a sufficiently large finite $n$. Lemmas~\ref{lem:star}
+and~\ref{lem:interpolate} match every product expectation. By
+Lemma~\ref{lem:tensor} they match every pattern probability.
+Independent sampling gives identical product measures.
+\end{proof}
+
+\begin{example}\label{ex:positive}
+Use the equilibrium law $\pi=(1,2,3,4)/10$ and generator
+\[
+ Q=\begin{pmatrix}
+ -90&14&12&64\\
+ 7&-65&54&4\\
+ 4&36&-64&24\\
+ 16&2&18&-36
+ \end{pmatrix}.
+\]
+The rows sum to zero and $\operatorname{diag}(\pi)Q$ is symmetric.
+Besides constants, the eigenfunctions, written as lists of values,
+are
+\[
+ (3,-5,-3,4),\quad (6,-5,4,-2),\quad (-6,-2,2,1)
+\]
+with decay rates $40,115,100$, respectively. For nondecreasing
+tuples of four indices in $\{1,2,3\}$ in lexicographic order, the
+values of $10c_m$ are
+\[
+ \begin{gathered}
+ 2598,\ 576,\ 432,\ 2262,\ 264,\ 696,\ 1194,\ -372,\\
+ 672,\ -624,\ 3378,\ -444,\ 1704,\ -1128,\ 1380 .
+ \end{gathered}
+\]
+This verifies~\eqref{eq:fourth}. For any two distinct rows $i,j$,
+compare their entries in the two columns outside $\{i,j\}$ and
+the sums over those columns. Each comparison is unequal.
+Thus $i,j$ cannot be in one block of a Markov lumping with another
+block, since their rates into that other block would have to agree.
+\end{example}
+
+\begin{proof}[Conclusion of the main theorem]
+Use Proposition~\ref{prop:common} with Example~\ref{ex:positive}
+and a labeling for each split. For any rule returning a split, its
+probabilities of success on the three models sum to one for each
+sample size. Indeed, the three decision events partition one common
+experiment. This remains true with independent randomization.
+The probabilities cannot all tend to one. Yet
+Lemma~\ref{lem:pair} applies to every one of these models when the
+second column is available.
+\end{proof}
+
+\section{Which fixed site weights work?}\label{sec:fixed}
+
+We prove Theorem~\ref{ext:single}. When two functions of a letter
+decay at the same rate along a branch, exchanging their positions
+on a tree leaves the pendant factors unchanged. The converse has
+to exclude a different possibility. A comparison might work after
+averaging over the coalescent even though it fails for individual
+gene trees. To test this possibility we vary the time for which the
+ingroup evolves before the outgroup arrives.
+
+\subsection{A score from two eigenfunctions}
+For $Qf=-k f$ and $Qg=-k g$, write $f_a=f(Z_a)$ and likewise
+for $g$. Give $ab\mid cd$ the weight
+\[
+           f_a f_b g_c g_d + g_a g_b f_c f_d .
+\]
+States communicate if a path of positive jump rates connects them.
+The graph is undirected by detailed balance.
+
+\begin{lemma}\label{lem:minor}
+The alternatives have equal means on a gene quartet displaying
+$ab\mid cd$. For $x>0$ the displayed split has strictly larger
+mean precisely when
+\[
+       f(u)g(v)-f(v)g(u)\ne0
+\]
+for some communicating $u,v$. Such a choice of $f,g$ of equal
+decay exists exactly when one communicating class has a repeated
+eigenvalue.
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:tensor}, at the internal endpoints $u,v$ the crossed
+products both give $2f(u)g(u)f(v)g(v)$ after the pendant factor
+is removed. Subtraction gives the excess
+\[
+ e^{-kL}\sum_{u,v}\pi_u P(x)_{uv}
+          \bigl(f(u)g(v)-f(v)g(u)\bigr)^2 .
+\]
+For $x>0$, $P(x)_{uv}>0$ precisely on communicating pairs.
+Indeed add a large scalar multiple of the identity to $Q$ to make
+it nonnegative and use the exponential series. The scalar shift
+only rescales the exponential. This proves the criterion.
+A nonzero minor within a class means the restrictions of $f,g$
+are linearly independent there. Conversely, extend two independent
+eigenfunctions of the same eigenvalue on that class by zero to the
+other classes. Some minor in the class is nonzero.
+\end{proof}
+
+The excess has exactly the form required by Lemma~\ref{lem:transfer}.
+This proves sufficiency even with arbitrary variation in the rate
+functions from locus to locus.
+
+\subsection{Shrinking the cherry branch}
+Fix the comparison of $q_0$ with $q_1$ and write $W$ for the
+first weight minus the second. It is an arbitrary real function
+of the four letters. Other comparisons follow by relabeling.
+Call the contrast informative if it has nonzero mean on some
+gene quartet with nonnegative pendant lengths and $x>0$.
+
+Use the caterpillars in Lemma~\ref{lem:clocks} with split $q_0$
+or $q_1$ and $h=\tau/(n+2)$. Keep $v_i,r$ constant. At $h=0$
+the ingroup lineages all enter one population at $\tau$.
+Call this the boundary experiment.
+
+\begin{lemma}\label{lem:boundary}
+For fixed $o,\tau,T$, the two expectations of $W$ converge to
+its boundary expectation. A nonzero boundary expectation gives
+a strict expected loss for the true split on one resolution for
+all sufficiently large $n$.
+\end{lemma}
+\begin{proof}
+Use common clocks. Almost surely the first waiting time in the
+cherry is positive, so eventually the three ingroup lineages
+reach age $\tau$ without a merger. Their pendant lengths up to
+this age converge to $v_i\tau$. The rest of the construction is
+common. The mean of $W$ given the gene quartet is bounded and
+continuous in its lengths. Bounded convergence proves the limit.
+Choose the resolution on which its sign favors the rival.
+\end{proof}
+
+We will show that, with suitable constant rates, zero boundary
+expectations force $W$ to have zero mean on every gene quartet.
+Expand in Lemma~\ref{lem:tensor} as
+\[
+ W=\sum_m a_m Y_m,\qquad
+ B_{mq}(x)=\sum_d b_{mqd}e^{-\lambda_d x}.
+\]
+For the second expansion, write the product at the right endpoint
+in the eigenbasis, apply $P(x)$ and take the inner product with the
+left product. The $b_{mqd}$ depend on the modes, $Q$ and $\pi$
+alone.
+
+\subsection{The two waiting times}
+Fix $m,o$. In the boundary experiment the terminal populations
+contribute a common factor
+$\exp(-\tau\beta_m-Tk_o v_o)$ to the expectation of $Y_m$.
+Denote the remaining factor by $G_{mo}(T)$. The first pair
+drawn for the ingroup, if needed before time $T$, determines a
+uniform split $q$. For each $q,d$ put
+\[
+ \ell=r\sum_{i\ne o} k_i,\quad
+ z=r(k_{j(q,o)}+\lambda_d),\quad p=r k_o,\qquad
+ A=3+\ell,\quad B=1+z.
+\]
+The numbers $\ell,z,p$ are the rates of exponential decay in the
+three stages with respectively three, two and one ingroup lineages.
+Only $z$ depends on $q,d$.
+
+\begin{lemma}\label{lem:clocksum}
+Suppose $A,B,p$ are pairwise distinct for every $q,d$. Write
+\[
+  K(a,b;T)=\int_0^T e^{-as-b(T-s)}\,ds
+           =\frac{e^{-bT}-e^{-aT}}{a-b}.
+\]
+Then $G_{mo}(T)$ is one third of the sum over $q,d$ of
+\begin{equation}\label{eq:clocksum}
+ Z_0 e^{-AT}+3Z_1 K(A,B;T)
+     +3Z_2\frac{K(A,p;T)-K(A,B;T)}{B-p},
+\end{equation}
+where the $Z_i$ are independent of $T$ and
+$Z_2=b_{mqd}/(1+2p)$.
+\end{lemma}
+\begin{proof}
+Draw independent waits $u,w$ of rates three and one and the
+uniform split $q$ in advance. Consider the term indexed by $d$
+in the internal expansion. If $u\ge T$, the three ingroup
+lineages each gain length $rT$. All four lineages reach the root.
+Let $Z_0$ be the expectation of the remaining term above the root,
+using the actual split drawn there in place of the unused $q$.
+Multiplying by $\Pr(u\ge T)$ gives the first term.
+
+If $u<T$ and $w\ge T-u$, only the singleton $j(q,o)$ and the
+internal edge grow for time $T-u$. Call the expected remaining
+term for three lineages above the root $Z_1$. The density of $u$
+and survival probability of $w$ give
+$3Z_1\int_0^T e^{-Au-B(T-u)}\,du$.
+
+If $u+w<T$, the remaining time $T-u-w$ adds to the outgroup
+pendant edge. The final wait $E$ above the root has rate one
+and adds $2rE$ to the same edge. Hence
+$Z_2=b_{mqd}\E e^{-2pE}$. The integral for this case is
+\[
+  3 Z_2\int_0^T e^{-Au}
+            \int_0^{T-u} e^{-Bw-p(T-u-w)}\,dw\,du.
+\]
+Evaluating the inner integral gives the final term
+of~\eqref{eq:clocksum}. Averaging over the uniform split proves
+the formula.
+\end{proof}
+
+\subsection{What the outgroup reveals}
+Only the last case in the preceding calculation can contribute a
+term in $e^{-pT}$. This isolates the internal edge expansion from
+the other aspects of the genealogy above the root.
+
+\begin{lemma}\label{lem:extract}
+One can choose $r$ anywhere in a prescribed open interval of
+positive rates, outside a finite exceptional set depending only
+on the basis and substitution model, so that for every $m,o$,
+\[
+ G_{mo}(T)=0\ \text{for all }T>0
+ \quad\Longrightarrow\quad
+ \sum_q e^{-k_{j(q,o)}x} B_{mq}(x)=0\ \text{for all }x>0 .
+\]
+\end{lemma}
+
+\begin{proof}
+Exclude the values of $r$ causing equalities among $A,B,p$.
+Their constant terms are distinct. The exponentials with distinct
+rates are linearly independent on the positive half-line, as one
+sees by dividing out the slowest decay and passing to infinity.
+Extract the coefficient of $e^{-pT}$ in~\eqref{eq:clocksum}, sum
+and cancel the common nonzero factors. The result is
+\[
+    F_{mo}(r)=0,\qquad
+    F_{mo}(t)=\sum_{q,d}
+       \frac{b_{mqd}}{1+t(k_{j(q,o)}+\lambda_d-k_o)} .
+\]
+For each $m,o$ exclude in advance the finitely many zeros of
+$F_{mo}$ if it is not identically zero. Hence vanishing at the
+chosen $r$ implies the rational function vanishes identically.
+Group terms with the same $k_{j(q,o)}+\lambda_d$. Every group
+has coefficient sum zero. Indeed, multiply by its denominator and
+evaluate at its pole, and then check the possible constant group.
+Replacing each denominator's reciprocal by
+$\exp(-(k_{j(q,o)}+\lambda_d)x)$ therefore still gives zero.
+\end{proof}
+
+\begin{lemma}\label{lem:rows}
+Fix $m$ and $x>0$. Suppose that exchanging factors with the same
+decay leaves the internal moments unchanged under the corresponding
+permutation of the leaves. If the identities of
+Lemma~\ref{lem:extract} hold for all four outgroups, all three
+$B_{mq}(x)$ vanish.
+\end{lemma}
+\begin{proof}
+Write $a,b,c,d$ for the successive values of $e^{-k_i x}$. Let
+$U=B_{mq_0}(x)$, $V=B_{mq_1}(x)$ and $W'=B_{mq_2}(x)$.
+The equations are
+\[
+ \begin{pmatrix}
+ b&c&d\\ a&d&c\\ d&a&b\\ c&b&a
+ \end{pmatrix}
+ \begin{pmatrix}U\\V\\W'\end{pmatrix}=0.
+\]
+Sum the rows to get $U+V+W'=0$. Adding the first row to each
+of the others gives
+\[
+ (a+b-c-d)U=(a+c-b-d)V=(a+d-b-c)W'=0.
+\]
+If $U,V$ are nonzero, the first two equalities give $b=c$.
+The corresponding decay rates agree, so exchanging leaves $1,2$
+gives $U=V$. The same argument applies to any two nonzero entries.
+All nonzero entries would therefore be equal, contradicting
+the zero sum.
+\end{proof}
+
+\begin{proposition}\label{prop:detect}
+With simple spectrum one may choose $v_i,r$ in any given open
+interval of positive rates so that every informative contrast has
+nonzero boundary expectation for some $o,\tau,T$.
+\end{proposition}
+\begin{proof}
+Choose $v_i$ by Lemma~\ref{lem:separate} and $r$ by
+Lemma~\ref{lem:extract}. Suppose all boundary expectations vanish.
+For each $o,T$ this gives
+\[
+   \sum_m a_m e^{-\tau\beta_m-Tk_o v_o}G_{mo}(T)=0
+   \qquad(\tau>0).
+\]
+Separation in $\tau$ gives $G_{mo}(T)=0$ whenever $a_m\ne0$.
+Equal decay means identical basis functions. Lemmas~\ref{lem:extract}
+and~\ref{lem:rows} thus give $B_{mq}(x)=0$ for each such $m$ and
+every $q,x>0$. By~\eqref{eq:tensor} the contrast is uninformative.
+\end{proof}
+
+It follows from Lemma~\ref{lem:boundary} and the strong law that
+every informative contrast loses eventually almost surely on some
+binary quartet. For an uninformative contrast the mean is zero
+on every such quartet by conditioning on the genealogy. If the
+variance vanishes there is a tie almost surely. Otherwise the
+central limit theorem bounds the limiting upper probability of
+a strict win by $1/2$. The choice of $r$ in
+Lemma~\ref{lem:extract} is independent of the coefficients $a_m$.
+The rate conditions range over all assignments and outgroups,
+so they are unchanged under relabeling. The same rates therefore
+work for every choice of the two splits.
+
+\subsection{Several communicating classes}
+When $Q$ is reducible, eigenvalues can agree between classes
+without providing any two independent modes within a class.
+
+\begin{lemma}\label{lem:group}
+Suppose every communicating class has simple spectrum. For
+each informative $W$ there are constant rates and a boundary
+experiment with nonzero expectation of $W$.
+\end{lemma}
+
+\begin{proof}
+Group the assignments $m$ by their numerical tuples
+$\kappa=(k_i)_i$. Choose $v_i$ separating these distinct tuples
+by the hyperplane argument of Lemma~\ref{lem:separate}. In each
+group replace $B_{mq}$ by
+\[
+ B_{\kappa q}^*(x)=\sum_{m:\,(\lambda_{m_i})_i=\kappa}
+                         a_m B_{mq}(x)
+\]
+and use the corresponding sums of $a_m b_{mqd}$ in
+Lemma~\ref{lem:extract}. This time $r$ may depend on $W$.
+The pendant factors, $\ell,z,p$ for fixed $q,d$, and the terminal
+factor are common within a group. Thus the clock calculation and
+separation in $\tau$ apply to these sums.
+
+For equal decay rates the corresponding functions $f,g$ satisfy
+$f(u)g(v)=f(v)g(u)$ whenever $P(x)_{uv}>0$, by
+Lemma~\ref{lem:minor}. In~\eqref{eq:tensor} they may be exchanged
+even if they occur at opposite endpoints. Consequently the grouped
+moments satisfy the exchange condition in Lemma~\ref{lem:rows}.
+If all boundary expectations vanished, each $B_{\kappa q}^*(x)$
+would vanish. This would force zero expectation of $W$ on every
+gene quartet.
+\end{proof}
+
+The same strict loss or zero-mean argument proves necessity in
+Theorem~\ref{ext:single}. It is enough to use a species tree on
+four taxa since the tables must work for every species tree.
+
+\subsection{Examples and the role of a clock}
+\begin{example}[Tamura--Nei]\label{ex:tn}
+In the Tamura--Nei model \cite{tn}, write $\pi_R,\pi_Y$ for the
+total purine and pyrimidine frequencies. For $i\ne j$ use
+$Q_{ij}=\pi_j$ times the exchangeability, which is $a>0$ between
+groups and $k_R,k_Y\ge0$ within the respective groups. The
+nonconstant decays are
+\[
+       a,\qquad k_R\pi_R+a\pi_Y,\qquad k_Y\pi_Y+a\pi_R .
+\]
+Indeed, in order $A,G,C,T$ the corresponding functions are
+$(\pi_Y,\pi_Y,-\pi_R,-\pi_R)$, $(\pi_G,-\pi_A,0,0)$ and
+$(0,0,\pi_T,-\pi_C)$. Direct multiplication verifies the list.
+The chain is irreducible. Fixed site weights exist precisely when
+$k_R=a$, $k_Y=a$, or the last two decays agree.
+\end{example}
+
+The freedom to depart from a clock, even slightly, is important.
+For a constant rate $\rho>0$ and leaves of age zero in coalescent units,
+ordinary matches suffice for every $Q$,
+\begin{equation}\label{eq:clock}
+        w_{ab\mid cd}=\mathbf1\{Z_a=Z_b\}+\mathbf1\{Z_c=Z_d\}.
+\end{equation}
+Indeed a pair with species divergence age $v$ coalesces at
+$v+E$ for a rate-one exponential $E$. Its match probability is
+$\E\sum_i\pi_iP(2\rho(v+E))_{ii}$, strictly decreasing in $v$
+by the diagonal argument of Lemma~\ref{lem:pair}, as in
+\cite[Lemma~4.1]{alr}. On a balanced quartet each cherry has
+smaller age than any crossed pair. On a caterpillar the outgroup
+contributes the same age in every pairing and the ingroup cherry
+has the smallest age. Thus the displayed sum wins in expectation
+and the strong law applies.
+
+\section{Fitting the site weights from a reference taxon}\label{sec:fit}
+
+We prove Theorem~\ref{ext:fit}. The reference taxon supplies
+information about the evolution between each leaf and the rest
+of the tree. We use it to cancel a factor for that leaf in each
+decay mode. The score does not require estimating the modes.
+
+\subsection{The fitted rule}
+Choose a reference $r\in X$, which may be inside or outside the
+quartet being scored. Let $\widehat F_{xy}$ be the matrix of
+empirical joint frequencies for the letters at taxa $x,y$, in
+that order. Let $\widehat D_x$ be the diagonal matrix of the
+letter frequencies at $x$. Set
+$\widehat M_{xy}=\widehat D_x^\dagger\widehat F_{xy}$, where
+the dagger takes reciprocals of positive diagonal entries and
+leaves zeros in place. Thus $\widehat M_{xr}$ estimates the
+conditional law of the reference letter given the letter at $x$.
+
+For a single column $Z$ and distinct $x,y$ different from $r$,
+define
+\begin{equation}\label{eq:site}
+  H_{xy}(Z)=\tr\bigl(
+   \widehat M_{xr}^{-1}\widehat D_x^\dagger
+   e_{Z_x}e_{Z_y}^{\mathsf T}\widehat M_{yr}^{-1}
+                 \bigr),
+\end{equation}
+with $e_i$ a coordinate vector. Give a singular matrix inverse
+the value zero and put $H_{xy}=0$ if $x=y$ or one taxon is $r$.
+The split weight is
+\[
+  w_{ab\mid cd}(Z)=
+       \tfrac12(H_{ab}+H_{ba})+\tfrac12(H_{cd}+H_{dc}).
+\]
+Only the tables for pairs with $r$ need to be fitted before
+scoring a column.
+
+\begin{lemma}\label{lem:matrix}
+Let $d_{xy}$ be the random substitution distance on the gene tree
+and put $R_k(x,y)=\E e^{-k d_{xy}}$. For distinct $x,y$ away from
+$r$ the sample average of~\eqref{eq:site} is
+\[
+ \tr\bigl(\widehat M_{xr}^{-1}\widehat M_{xy}
+                    \widehat M_{yr}^{-1}\bigr)
+ \ \longrightarrow\
+ \sum_j \frac{R_{\lambda_j}(x,y)}
+             {R_{\lambda_j}(x,r)R_{\lambda_j}(y,r)}
+ \qquad\text{almost surely}.
+\]
+\end{lemma}
+\begin{proof}
+The empirical average of $e_{Z_x}e_{Z_y}^{\mathsf T}$ is
+$\widehat F_{xy}$. This gives the identity, including missing
+rows. By stationarity and the strong law, each $\widehat M_{xy}$
+tends almost surely to $\E P(d_{xy})$. These limits have the
+same eigenbasis and strictly positive eigenvalues
+$R_{\lambda_j}(x,y)$. Inversion is continuous at each of them.
+Taking the trace in the eigenbasis gives the limit.
+\end{proof}
+
+\subsection{Independent variation across populations}
+Fix a decay $k\ge0$ and write $R=R_k$. For leaf $x$ write $A_x(t)$ for the
+integrated rate from $x$ to age $t$ along its ancestral populations.
+Let $v_{xy}$ be the age of the species ancestor of $x,y$ and $H$
+the age of the species root. For $t\le s$ on this path let
+\[
+ I_x(t)=e^{-k A_x(t)},\qquad
+ U_x(t,s)=e^{-k(A_x(s)-A_x(t))},\qquad
+ J_x(t)=\int_0^\infty e^{-u}U_x(t,t+u)^2\,du .
+\]
+Once two lineages meet in one population, the additional time
+until their common ancestor has the rate-one exponential law.
+Their rate paths from that meeting agree. Thus $J_x(v_{xy})$
+averages the decay accumulated by both lineages during this wait.
+
+The following factorization extends the independent population
+rate calculation in \cite[Section~5]{metal}. Independence of the
+rate functions means that each is jointly measurable in time and
+its own population's randomness, and these sources of randomness
+are mutually independent.
+
+\begin{lemma}\label{lem:factor}
+There are positive $L_x$ and positive symmetric $S_{xy}$ such that
+\begin{align*}
+ R(x,y)&=L_x L_y S_{xy}\qquad(x\ne y),\\
+ v_{xy}\le v_{xz}&\quad\Longrightarrow\quad S_{xy}\ge S_{xz}.
+\end{align*}
+The second inequality is strict if the age inequality is strict
+and $k>0$. The order includes auxiliary diagonal entries $S_{xx}$.
+\end{lemma}
+
+\begin{proof}
+Set $L_x=\E I_x(H)$, $B_x(t)=\E U_x(t,H)$ for $t\le H$, and
+\[
+       S_{xy}=\frac{\E J_x(v_{xy})}{B_x(v_{xy})^2}.
+\]
+For $x=y$ take $v_{xx}$ to be its sampling age. The shared
+path above $v_{xy}$ gives symmetry. For $x\ne y$ put $v=v_{xy}$.
+The paths below $v$ from $x,y$ and the common path above $v$
+use disjoint sets of populations. Consequently
+\[
+ \begin{aligned}
+ R(x,y)&=\E[I_x(v)I_y(v)J_x(v)]\\
+       &=\E[I_x(v)]\,\E[I_y(v)]\,\E[J_x(v)],\\
+ L_x&=\E[I_x(v)] B_x(v),\qquad
+ L_y=\E[I_y(v)] B_x(v).
+ \end{aligned}
+\]
+This gives the claimed product.
+
+If $v=v_{xy}<v_{xz}=w$, couple the same exponential wait at
+both ages. The path from $v$ to $v+u$ is shorter than the path
+from $v$ to $w+u$, so
+\[
+ J_x(v)\ge U_x(v,w)^2 J_x(w)
+\]
+with strict inequality for $k>0$. Both cuts are population
+boundaries. Independence above and below $w$ gives
+\[
+  \E J_x(v)\ge \E[U_x(v,w)^2]\,\E J_x(w)
+            \ge (\E U_x(v,w))^2\,\E J_x(w)
+\]
+and $B_x(v)=\E[U_x(v,w)]B_x(w)$. Divide to obtain the result.
+Equal ages give equality directly.
+\end{proof}
+
+\subsection{From products to sums}
+For distinct $x,y$ away from $r$, the contribution of this mode
+to the limit in Lemma~\ref{lem:matrix} is
+\[
+          K_{xy}=\frac{S_{xy}}{L_r^2 S_{xr}S_{yr}}.
+\]
+For the next calculation use this formula on all pairs, even
+those containing $r$.
+
+\begin{lemma}\label{lem:geometry}
+On a species quartet $ab\mid cd$, if $k>0$ then
+\[
+      K_{ab}+K_{cd}>K_{ac}+K_{bd}=K_{ad}+K_{bc}.
+\]
+The comparisons persist when entries involving $r$ are set to zero.
+\end{lemma}
+\begin{proof}
+The smallest of the three similarities $S$ on any triple occurs
+at least twice. Indeed the two oldest common ancestors have equal
+age, so the order in Lemma~\ref{lem:factor} gives this assertion.
+On four taxa the smallest of the three pairing products occurs
+at least twice as well. To see this, take a pair of maximum
+similarity, say $i,j$. For either remaining taxon $z$ the triple
+property gives $S_{iz}=S_{jz}$. The crossed products are equal.
+They are at most the product for $i,j$ paired together since the
+other pair has similarity at least the smaller of the two cross
+similarities. The argument permits repeated taxa.
+
+For the distinct leaves of a displayed split, a rooted cherry of
+the restriction, say $a,b$, has strictly greater similarity than
+$S_{ac}=S_{bc}$ and $S_{ad}=S_{bd}$. Since
+$S_{cd}\ge\min(S_{ac},S_{ad})$, the displayed product is strictly
+larger. All pairing products acquire the same positive factor on
+passing from $S$ to $K$. Moreover the weak product comparison on
+$x,y,z,r$ gives
+\[
+  S_{xy}S_{zr}\ge\min(S_{xz}S_{yr},S_{yz}S_{xr}),
+  \qquad K_{xy}\ge\min(K_{xz},K_{yz}).
+\]
+Thus the triple property holds for $K$ too.
+
+Take a maximum pair for $K$ on the quartet. As above, its crossed
+products coincide, so the pair belongs to the displayed split.
+Call it $a,b$ after relabeling. Set $s=K_{ac}=K_{bc}$ and
+$t=K_{ad}=K_{bd}$. Then $K_{ab}\ge\max(s,t)$ and
+$K_{cd}\ge\min(s,t)$. At least one inequality is strict by the
+product comparison. Addition proves the claim. Finally $K_{xr}$
+is constant in $x$, so setting these entries to zero subtracts
+the same amount from every split on a quartet containing $r$.
+\end{proof}
+
+\begin{proof}[Conclusion of Theorem~\ref{ext:fit}]
+Every zero mode contributes equally to all splits. Some decay is
+positive since $Q\ne0$. By Lemmas~\ref{lem:matrix} and
+\ref{lem:geometry} the limiting sum strictly favors each species
+quartet. Almost sure convergence holds for all pairs simultaneously.
+Quartet determination as in Lemma~\ref{lem:transfer} gives recovery.
+A deterministic field satisfies the independence hypothesis by
+taking all population laws to be point masses.
+\end{proof}
+
+\section{When all populations share a random speed}\label{sec:reverse}
+
+In Theorem~\ref{ext:reverse} the same speed affects both sides
+of the tree. The two slow tips respond alike to that speed, as
+do the two fast tips. We show that this effect can outweigh the
+common ancestry of each cherry. The log-det example in \cite[Example~3]{alr}
+uses this mechanism for JC69. The calculation below applies to the
+fitted rule for every nonzero reversible generator.
+
+\subsection{A strict comparison at zero internal duration}
+Use the balanced species quartet of Theorem~\ref{ext:reverse}.
+Write $g$ for its random speed. For decay $k>0$ and terminal rates
+$s,t$, put
+\[
+   R(s,t;d)=\E_g\frac{e^{-kg(s+t+2ud)}}{1+2kgu}.
+\]
+This is $R_k(x,y)$ for two leaves with these rates when $d=0$
+within a cherry and $d=\delta$ across cherries. Indeed, the
+terminal populations last for one time unit and the two lineages
+then travel another $d+E$ time units each at rate $gu$, with $E$
+exponential of rate one.
+
+\begin{lemma}\label{lem:reverse}
+For every sufficiently small $\delta>0$, simultaneously for all
+positive decays,
+\[
+       R_k(a,c)R_k(b,d)>R_k(a,b)R_k(c,d)>
+                          R_k(a,d)R_k(b,c).
+\]
+\end{lemma}
+\begin{proof}
+At $\delta=0$ set $A=e^{-kgL}$, $B=e^{-kgH}$ and $C=(1+2kgu)^{-1}$.
+The ratio $A/B$ takes distinct values at the two speeds.
+Strict Cauchy--Schwarz gives
+\[
+      \E[CA^2]\,\E[CB^2]>(\E[CAB])^2 .
+\]
+This is the first comparison at zero. It persists for small
+$\delta$ by continuity. In the second comparison both factors on
+the left are $R(L,H;0)$ and both on the right are
+$R(L,H;\delta)$, strictly smaller for $\delta>0$. There are only
+finitely many decays.
+\end{proof}
+
+\subsection{Why no choice of reference repairs the comparison}
+For a split $xy\mid zr$ on the four taxa with reference $r$,
+the only surviving pair in the limiting score for mode $k$ gives
+\[
+ \frac{R_k(x,y)}{R_k(x,r)R_k(y,r)}
+ =\frac{R_k(x,y)R_k(z,r)}{\prod_{i\ne r}R_k(i,r)} .
+\]
+The denominator is common to all splits. Lemma~\ref{lem:reverse}
+gives the same strict ordering for every positive mode, and
+zero modes tie. Lemma~\ref{lem:matrix} uses no independence
+between populations. It gives the asserted eventual unique
+maximum at $ac\mid bd$ for all references at once, proving
+Theorem~\ref{ext:reverse}.
+
+\subsection{What the speed probabilities tell us}
+The two-speed example and Proposition~\ref{prop:common} both have
+a constant baseline rate $u$ in all ancestral populations. Allow
+arbitrary deterministic rates on the terminal populations. Suppose
+$Q$, $u$ and the law of the positive multiplier $g$ are known.
+Write $D_{xy}$ for the substitution length of the species path
+from $x$ to $y$ before multiplication by $g$.
+
+Choose a positive decay $k$ of $Q$. The conditional matrix in
+Lemma~\ref{lem:matrix} determines $R_k(x,y)$ by its action on a
+corresponding eigenvector. The gene distance is $g(D_{xy}+2uE)$
+with $E$ an independent rate-one exponential wait. Hence
+\begin{equation}\label{eq:known}
+ R_k(x,y)=F(D_{xy}),\qquad
+ F(D)=\E_g\frac{e^{-kgD}}{1+2kgu}.
+\end{equation}
+Every term decreases strictly with $D$. Inverting $F$ thus recovers
+the species distances from the single-column law. On each quartet
+the displayed pair sum is uniquely smallest since the other sums
+count the internal edge twice. This is the rate correction of
+Waddell and Steel \cite[(2)--(3)]{ws} for a fixed tree, applied
+to one decay mode with the extra denominator for coalescence.
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Mathematical implications and limitations}
+A second site lets us multiply path probabilities \emph{before}
+averaging over genealogies and rates. Multiplying averages can
+favor leaves simply because they respond alike to a change of
+speed. In Proposition~\ref{prop:common} even the full pattern
+distribution loses the tree when speed probabilities may vary.
+
+The paths to the reference depend on where populations join.
+Thus even at constant rates the fitted score can use information
+unavailable to a fixed comparison that knows the rates.
+The pair matrices are estimable in both models. Independence
+across populations ensures that the fitted correction preserves
+the quartet order.
+
+The results concern consistency at a fixed model. In the family
+of Proposition~\ref{prop:common}, the species branches separating
+mergers have duration one in coalescent units, but their substitution
+lengths tend to zero. The strict trace gap can therefore be small.
+Rare letters also get large weights, and nearly singular
+conditional matrices can amplify sampling errors.
+
+\subsection{Open questions and promising directions}
+How few speeds suffice to conceal the species tree from single
+sites? Equation~\eqref{eq:known} shows why the interpolation in
+Proposition~\ref{prop:common} must change the speed probabilities.
+Theorem~\ref{ext:reverse} leaves open whether two speeds suffice
+to match all patterns. For small supports one could try eliminating
+the probabilities from the product expectations
+in~\eqref{eq:tensor}.
+
+Can two sites suffice when the equilibrium frequencies vary between
+loci and are unobserved? A pooled estimate would weight a match
+by the wrong law within a locus. Yu's determinant comparison
+\cite{yu} avoids this information with longer loci. It would be
+useful to know whether a different two-column statistic can remove
+the frequency factors in the trace identity.
+
+Finally, neighboring sites may have different genealogies because
+of recombination. In that setting the two path lengths in the
+double match need not be distances in one tree. One approach is
+to condition on the genealogies of both sites and ask when the
+histories that differ still cancel in the quartet comparison.
+
+\subsection{AI usage}
+The-Anh Vu-Le supplied the research question and initial arguments
+and directed the research. AI tools were used in developing the
+arguments and their formalization, searching the literature,
+writing the paper and Lean code, and running the checks.
+Separate AI sessions examined the mathematics, the literature
+and the formal statements.
+No claim of independent human verification or full human
+understanding is made.
+
+\subsection{Lean formalization}
+The Lean library \cite{lean} defines the tree, the coalescent
+sampling law, the finite-state substitution process and the
+quartet objective. The positive results use independent waiting
+times and uniform merger choices on a binary species tree.
+The proofs cover the paired rule with supplied or estimated
+frequencies, the fixed-table criterion including communicating
+classes, and the fitted rule with its reversal. They include the
+almost sure comparisons of sample scores. For~\eqref{eq:known}
+Lean proves the inversion criterion and the quartet comparison.
+
+For the negative results the sampler of Lemma~\ref{lem:clocks}
+is proved to give exactly the column marginal of the general
+population model on the specified binary species tree. The proof
+identifies the joint distribution of the path lengths and recovers
+the pattern law from them. Lean checks the boundary calculation,
+the fixed-comparison failure bounds and the integer example.
+It proves equality of the single-column and infinite product laws
+and the success probability identity for any measurable split
+rule. The independent randomization argument follows in prose by
+conditioning on the random seed. The biological interpretation of
+the coalescent and the time change from population sizes lie outside
+Lean. The results concern
+exact optimization and do not verify a tree-search implementation.
+
+\begin{thebibliography}{99}
+
+\bibitem{alr}
+E.~S. Allman, C. Long and J.~A. Rhodes,
+\emph{Species tree inference from genomic sequences using the log-det distance},
+SIAM J. Appl. Algebra Geom. \textbf{3} (2019), 107--127.
+\doi{10.1137/18M1194134}.
+
+\bibitem{ars}
+E.~S. Allman, J.~A. Rhodes and S. Sullivant,
+\emph{Statistically consistent $k$-mer methods for phylogenetic tree reconstruction},
+J. Comput. Biol. \textbf{24} (2017), 153--171.
+\doi{10.1089/cmb.2015.0216}.
+
+\bibitem{cht}
+M. Casanellas, R. Homs and A. Torres,
+\emph{A novel algebraic approach to time-reversible evolutionary models},
+SIAM J. Appl. Math. \textbf{84} (2024), 1845--1867.
+\doi{10.1137/23M1605302}.
+
+\bibitem{ck}
+J. Chifman and L. Kubatko,
+\emph{Identifiability of the unrooted species tree topology under the
+coalescent model with time-reversible substitution processes,
+site-specific rate variation, and invariable sites},
+J. Theoret. Biol. \textbf{374} (2015), 35--47.
+\doi{10.1016/j.jtbi.2015.03.006}.
+
+\bibitem{farris}
+G. Dasarathy, E. Mossel, R. Nowak and S. Roch,
+\emph{A stochastic Farris transform for genetic data under the
+multispecies coalescent with applications to data requirements},
+J. Math. Biol. \textbf{84} (2022), article 36.
+\doi{10.1007/s00285-022-01731-5}. Preprint \arx{1707.04300}.
+
+\bibitem{rateSets}
+Formal Phylogenetics research project,
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/3afc25bc17075d3b4f3cf64115dd676cfaca2cc9/answers/packages/lake1994.1-rate-sets/docs/paper.pdf}{\emph{Paralinear distances under extensive variation in site rates}},
+research preprint, Section~4.
+
+\bibitem{lean}
+Formal Phylogenetics,
+\emph{CasterGTR}, Lean~4 formalization of the reversible quartet
+scores and the single-site obstruction (2027).
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/e5f2026f93f1982db5d2bcb4d0fc3dba100199f7/answers/packages/caster.4-reversible-quartets/lean}{GitHub, commit \texttt{e5f2026f93}}.
+
+\bibitem{ssh}
+M. Steel, L.~A. Sz\'ekely and M.~D. Hendy,
+\emph{Reconstructing trees when sequence sites evolve at variable rates},
+J. Comput. Biol. \textbf{1} (1994), 153--163.
+\doi{10.1089/cmb.1994.1.153}.
+
+\bibitem{sv}
+D. \v{S}tefankovi\v{c} and E. Vigoda,
+\emph{Phylogeny of mixture models: robustness of maximum likelihood
+and non-identifiable distributions},
+J. Comput. Biol. \textbf{14} (2007), 156--189.
+\doi{10.1089/cmb.2006.0126}.
+
+\bibitem{tn}
+K. Tamura and M. Nei,
+\emph{Estimation of the number of nucleotide substitutions in the
+control region of mitochondrial DNA in humans and chimpanzees},
+Molec. Biol. Evol. \textbf{10} (1993), 512--526.
+\doi{10.1093/oxfordjournals.molbev.a040023}.
+
+\bibitem{metal}
+T.-A. Vu-Le,
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/dcb84d77820086dd305d7e812bffb9299292c1e9/answers/packages/metal.1-random-rates/docs/paper.pdf}{\emph{Independent population-rate mixtures preserve the METAL tree metric}},
+research preprint (2026), Section~5.
+
+\bibitem{ws}
+P.~J. Waddell and M.~A. Steel,
+\emph{General time-reversible distances with unequal rates across
+sites: mixing gamma and inverse Gaussian distributions with invariant
+sites}, Mol. Phylogenet. Evol. \textbf{8} (1997), 398--414.
+\doi{10.1006/mpev.1997.0452}.
+
+\bibitem{yu}
+S. Yu,
+\href{https://asset.library.wisc.edu/1711.dl/LVMZB3MV4CUGM9B/R/file-995bb.pdf}{\emph{Some inference problems on networks with applications}},
+Ph.D. thesis, University of Wisconsin--Madison (2023).
+
+\bibitem{caster}
+C. Zhang, R. Nielsen and S. Mirarab,
+\emph{CASTER: Direct species tree inference from whole-genome alignments},
+Science \textbf{387} (2025), eadk9688, with supplementary materials.
+\doi{10.1126/science.adk9688}.
+
+\end{thebibliography}
+\end{document}
