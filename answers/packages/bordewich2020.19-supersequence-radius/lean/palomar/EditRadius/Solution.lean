@@ -37,6 +37,10 @@ public import EditRadius.Run
 public import EditRadius.Common
 public import EditRadius.Boundary
 public import EditRadius.Sections
+public import EditRadius.Bookends
+public import EditRadius.Bisect
+public import EditRadius.Clear
+public import EditRadius.Subscript
 
 @[expose] public noncomputable section
 

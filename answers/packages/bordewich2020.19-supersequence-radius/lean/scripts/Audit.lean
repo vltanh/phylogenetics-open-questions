@@ -5,9 +5,12 @@ import all EditRadius.Address
 import all EditRadius.Advice
 import all EditRadius.Align
 import all EditRadius.Arrangement
+import all EditRadius.Bisect
+import all EditRadius.Bookends
 import all EditRadius.Boundary
 import all EditRadius.Center
 import all EditRadius.Clean
+import all EditRadius.Clear
 import all EditRadius.Clique
 import all EditRadius.Common
 import all EditRadius.Cuts
@@ -45,6 +48,7 @@ import all EditRadius.Slide
 import all EditRadius.Solution
 import all EditRadius.Span
 import all EditRadius.Strings
+import all EditRadius.Subscript
 import all EditRadius.Ties
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/
