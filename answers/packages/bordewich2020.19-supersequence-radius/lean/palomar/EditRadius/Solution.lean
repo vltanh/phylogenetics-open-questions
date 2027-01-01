@@ -53,6 +53,10 @@ public import EditRadius.Carve
 public import EditRadius.Charge
 public import EditRadius.Float
 public import EditRadius.RoundBox
+public import EditRadius.Origin
+public import EditRadius.WindowSymbol
+public import EditRadius.Emission
+public import EditRadius.Paint
 
 @[expose] public noncomputable section
 

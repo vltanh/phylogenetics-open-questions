@@ -21,6 +21,7 @@ import all EditRadius.Densities
 import all EditRadius.Discard
 import all EditRadius.Distance
 import all EditRadius.Echo
+import all EditRadius.Emission
 import all EditRadius.Erase
 import all EditRadius.Explore
 import all EditRadius.Extreme
@@ -36,8 +37,10 @@ import all EditRadius.MedianSearch
 import all EditRadius.Metric
 import all EditRadius.Model
 import all EditRadius.NodeWeights
+import all EditRadius.Origin
 import all EditRadius.Outside
 import all EditRadius.OutsideCuts
+import all EditRadius.Paint
 import all EditRadius.PeriodSpan
 import all EditRadius.Powers
 import all EditRadius.Quiet
@@ -62,6 +65,7 @@ import all EditRadius.Strings
 import all EditRadius.Subscript
 import all EditRadius.Ties
 import all EditRadius.Translated
+import all EditRadius.WindowSymbol
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/
 
