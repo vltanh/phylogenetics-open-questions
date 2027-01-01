@@ -21,7 +21,19 @@ theorem five_taxa :
       (∀ N : ℕ, 100000000000*(5:ℝ)^2 ≤ (N:ℝ)*Real.exp (-L) →
         failure G L (fun _ => uniformJC Branch) N ≤
           Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*5))) := by
-  sorry
+  obtain ⟨G,hG⟩ := five_geometry
+  refine ⟨G,hG,?_⟩
+  intro L hL
+  have hs : ((5:ℕ):ℝ) ≤ Real.exp (L/100000) := by
+    norm_num
+    linarith [Real.add_one_le_exp (L/100000)]
+  constructor
+  · intro μ hμ
+    simpa only [Nat.cast_ofNat] using fixed_separation G le_rfl hL hs hμ
+  · intro N hN
+    have hN' : (100000000000:ℝ) * ((5:ℕ):ℝ)^2 ≤ N * Real.exp (-L) := by
+      simpa only [Nat.cast_ofNat] using hN
+    simpa only [Nat.cast_ofNat] using joint_separation G le_rfl hL hs hN'
 
 
 end NNISPRGap
