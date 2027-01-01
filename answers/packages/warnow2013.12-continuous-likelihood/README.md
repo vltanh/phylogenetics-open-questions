@@ -1,6 +1,6 @@
 # Absolute fast convergence of continuous phylogenetic likelihood
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00345v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00345v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Tandy Warnow asked whether maximum likelihood is absolute fast converging. On binary Jukes–Cantor trees, a polynomial number of sites suffices even though the search ranges over all positive real lengths. The polynomial can depend on the true branch bounds. The estimator needs neither bound.
 
@@ -8,7 +8,7 @@ Connecting the leaves on each side by short paths lets the proof protect individ
 
 ## Formal statements
 
-[Model](lean/ContinuousLikelihood/Model.lean) · [Rooted sides](lean/ContinuousLikelihood/Branches.lean) · [Challenge](lean/palomar/ContinuousLikelihood/Challenge.lean) · [Solution](lean/palomar/ContinuousLikelihood/Solution.lean) · [Comparator](lean/palomar/ContinuousLikelihood/comparator.json) · [Metadata](lean/palomar/ContinuousLikelihood/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/5a7903db8e1f9cd72af3bd45d2cdfe3f446d975f)
+[Model](lean/ContinuousLikelihood/Model.lean) · [Rooted sides](lean/ContinuousLikelihood/Branches.lean) · [Challenge](lean/palomar/ContinuousLikelihood/Challenge.lean) · [Solution](lean/palomar/ContinuousLikelihood/Solution.lean) · [Comparator](lean/palomar/ContinuousLikelihood/comparator.json) · [Metadata](lean/palomar/ContinuousLikelihood/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/3696c69b2b563ae22f30b28188b606a85f7e25c1)
 
 The comparison targets include `ContinuousLikelihoodChallenge.continuous_recovery`, `protected_edges`, `fixed_size_fit` and `mixture_obstruction`. The library proves the split test, quartet separation, the rounding and likelihood estimates, and finite bounds for consensus and local alternatives. It takes the independent draw representation and pair factorizations of the tree laws as explicit input. The passage from Markov trees to these conditions, the specialization to branch bounds and the fixed-size limit argument are in the article.
 
