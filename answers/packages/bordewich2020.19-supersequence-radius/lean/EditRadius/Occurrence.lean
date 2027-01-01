@@ -29,13 +29,35 @@ def describes (W X : Word) (A K : Finset ℕ) (r : ℕ) (l : List Event)
 theorem inst_earlier {W : Word} {r i j : ℕ} {J : Finset Start} {ss : List Slot} {xs : List ℕ}
     (h : placed W r J i ss xs) (le : j ≤ i) :
     inst W j ss xs = sl W j i ++ inst W i ss xs := by
-  sorry
+  cases ss with
+  | nil =>
+    have hi := (placed_lengths h).2
+    simpa only [inst,sl,List.take_length] using (sl_join W le hi).symm
+  | cons s ss =>
+    cases xs with
+    | nil => contradiction
+    | cons x xs =>
+      rw [placed] at h
+      rw [inst,inst,←List.append_assoc,←List.append_assoc,sl_join W le h.1.1]
 
 theorem describe_earlier {W X : Word} {A K : Finset ℕ} {r i j : ℕ}
     {l s : List Event} {ss : List Slot} {xs : List ℕ}
     (h : describes W X A K r l i s ss xs) (le : j ≤ i)
     (hl : legal j A 0 l) (hs : legal W.length A i s) :
     describes W X A K r l j s ss xs := by
-  sorry
+  obtain ⟨size,labels,hp,eq,all⟩ := h
+  have hw := (placed_lengths hp).2
+  refine ⟨size,labels,placed_earlier hp le,?_,?_⟩
+  · rw [inst_earlier hp le,eq,part_earlier le hw le_rfl hs]
+  · cases ss with
+    | nil => simp [guarded]
+    | cons a ss =>
+      cases xs with
+      | nil => contradiction
+      | cons x xs =>
+        rw [placed] at hp
+        rw [guarded,part_more (Nat.zero_le _) le hw hl, List.append_assoc _ (sl W j i) _,
+          sl_join W le hp.1.1] at all
+        exact all
 
 end EditRadius
