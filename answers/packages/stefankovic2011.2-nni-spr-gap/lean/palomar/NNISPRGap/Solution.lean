@@ -408,4 +408,17 @@ theorem cuts_share (T V : Core) (hT : validCore T) (hV : validCore V)
 theorem concrete_blocks : blocks 5 cuts5 := by
   exact @NNISPRGap.concrete_blocks
 
+theorem score_cut (x : Row) :
+    ∑ i : Split, cut5 x i * halfUnits i = 10 + coreScore (shape x) := by
+  exact @NNISPRGap.score_cut x
+
+theorem exact_cuts (x y : Row) (i : Split) {u : Observed} (hu : group5 i u) (s : ℝ) :
+    cutRealization (report5 x) (report5 y) s (fun _ => s) u (cut5 x i) (cut5 y i) := by
+  exact @NNISPRGap.exact_cuts x y i u hu s
+
+theorem edit_five {D : Classes Observed Split} (hD : fiveClasses D)
+    {x y : Row} (h : coreScore (shape y) < coreScore (shape x)) (q : Scale 5) :
+    edit D q (report5 x) (report5 y) := by
+  exact @NNISPRGap.edit_five D hD x y h q
+
 end NNISPRGapChallenge

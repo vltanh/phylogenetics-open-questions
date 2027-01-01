@@ -535,6 +535,23 @@ def cuts5 (B : Finset Row) : ℝ :=
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+def cut5 (x : Row) (i : Split) : ℕ :=
+  if ∃ e, columns x e = signal i then 1 else 2
+
+def cherryTips : Split → Branch × Branch :=
+  ![(0,0), (0,0), (0,0), (0,0), (0,0), (1,2), (0,4), (1,4), (0,3)]
+
+
+def fiveClasses (D : Classes Observed Split) : Prop :=
+  D.o = 0 ∧ D.A = group5 ∧ ∀ i, D.w i = (halfUnits i : ℝ)/2
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
@@ -937,6 +954,19 @@ theorem cuts_share (T V : Core) (hT : validCore T) (hV : validCore V)
   sorry
 
 theorem concrete_blocks : blocks 5 cuts5 := by
+  sorry
+
+theorem score_cut (x : Row) :
+    ∑ i : Split, cut5 x i * halfUnits i = 10 + coreScore (shape x) := by
+  sorry
+
+theorem exact_cuts (x y : Row) (i : Split) {u : Observed} (hu : group5 i u) (s : ℝ) :
+    cutRealization (report5 x) (report5 y) s (fun _ => s) u (cut5 x i) (cut5 y i) := by
+  sorry
+
+theorem edit_five {D : Classes Observed Split} (hD : fiveClasses D)
+    {x y : Row} (h : coreScore (shape y) < coreScore (shape x)) (q : Scale 5) :
+    edit D q (report5 x) (report5 y) := by
   sorry
 
 end NNISPRGapChallenge

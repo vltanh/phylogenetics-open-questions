@@ -10,6 +10,7 @@ import all NNISPRGap.Bath
 import all NNISPRGap.BlockLaw
 import all NNISPRGap.Boxes
 import all NNISPRGap.Budget
+import all NNISPRGap.Census
 import all NNISPRGap.Chernoff
 import all NNISPRGap.Columns
 import all NNISPRGap.Comparisons
@@ -17,6 +18,7 @@ import all NNISPRGap.Concentration
 import all NNISPRGap.Construction
 import all NNISPRGap.Convolution
 import all NNISPRGap.Core
+import all NNISPRGap.CoreChange
 import all NNISPRGap.Deviation
 import all NNISPRGap.Distinct
 import all NNISPRGap.Drift
@@ -25,6 +27,7 @@ import all NNISPRGap.Factors
 import all NNISPRGap.Failures
 import all NNISPRGap.Fast
 import all NNISPRGap.Fit
+import all NNISPRGap.FiveCuts
 import all NNISPRGap.Frequencies
 import all NNISPRGap.Generator
 import all NNISPRGap.HeatFive
@@ -48,6 +51,7 @@ import all NNISPRGap.Profile
 import all NNISPRGap.Prune
 import all NNISPRGap.Pulse
 import all NNISPRGap.Rare
+import all NNISPRGap.Reconstruct
 import all NNISPRGap.Regraft
 import all NNISPRGap.Resample
 import all NNISPRGap.Samples
@@ -170,3 +174,6 @@ end Audit
 #print axioms NNISPRGapChallenge.cuts_sum
 #print axioms NNISPRGapChallenge.cuts_share
 #print axioms NNISPRGapChallenge.concrete_blocks
+#print axioms NNISPRGapChallenge.score_cut
+#print axioms NNISPRGapChallenge.exact_cuts
+#print axioms NNISPRGapChallenge.edit_five
