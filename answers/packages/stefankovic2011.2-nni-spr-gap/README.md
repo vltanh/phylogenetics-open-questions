@@ -8,7 +8,7 @@ The example uses five taxa and extends to larger trees by replacing a leaf with 
 
 ## Formal statements
 
-[Site and chain definitions](lean/NNISPRGap/Model.lean) · [Five taxa](lean/NNISPRGap/Concrete.lean) · [Fixed tree size](lean/NNISPRGap/MainResult.lean) · [Growing trees](lean/NNISPRGap/Polynomial.lean) · [Challenge](lean/palomar/NNISPRGap/Challenge.lean) · [Solution](lean/palomar/NNISPRGap/Solution.lean) · [Comparator](lean/palomar/NNISPRGap/comparator.json) · [Metadata](lean/palomar/NNISPRGap/formalization.yaml)
+[Site and chain definitions](lean/NNISPRGap/Model.lean) · [Five taxa](lean/NNISPRGap/Concrete.lean) · [Fixed tree size](lean/NNISPRGap/MainResult.lean) · [Growing trees](lean/NNISPRGap/Polynomial.lean) · [Challenge](lean/palomar/NNISPRGap/Challenge.lean) · [Solution](lean/palomar/NNISPRGap/Solution.lean) · [Comparator](lean/palomar/NNISPRGap/comparator.json) · [Metadata](lean/palomar/NNISPRGap/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/eb4f754cded7ffe8a58d45c9a196e926edcb959a)
 
 The five-taxon theorem starts from the split columns and the probabilities of the possible cuts. For general $n$, the paper supplies the combinatorial witnesses used by the formal probability and mixing theorems. The [formal audit](docs/REPORT.md) specifies the interface.
 
