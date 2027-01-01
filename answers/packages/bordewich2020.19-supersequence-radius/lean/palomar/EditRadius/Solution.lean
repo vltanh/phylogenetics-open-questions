@@ -65,6 +65,10 @@ public import EditRadius.Blocks
 public import EditRadius.Breaks
 public import EditRadius.PrivateBlock
 public import EditRadius.Reduce
+public import EditRadius.Colors
+public import EditRadius.Motion
+public import EditRadius.Framing
+public import EditRadius.Shift
 
 @[expose] public noncomputable section
 

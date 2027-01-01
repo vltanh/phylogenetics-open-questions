@@ -17,6 +17,7 @@ import all EditRadius.Charge
 import all EditRadius.Clean
 import all EditRadius.Clear
 import all EditRadius.Clique
+import all EditRadius.Colors
 import all EditRadius.Common
 import all EditRadius.Coupled
 import all EditRadius.Cuts
@@ -31,6 +32,7 @@ import all EditRadius.Extreme
 import all EditRadius.Feasible
 import all EditRadius.Float
 import all EditRadius.Floor
+import all EditRadius.Framing
 import all EditRadius.Gaps
 import all EditRadius.Grant
 import all EditRadius.Independent
@@ -40,6 +42,7 @@ import all EditRadius.Matching
 import all EditRadius.MedianSearch
 import all EditRadius.Metric
 import all EditRadius.Model
+import all EditRadius.Motion
 import all EditRadius.NodeWeights
 import all EditRadius.Origin
 import all EditRadius.Outside
@@ -61,6 +64,7 @@ import all EditRadius.Schedule
 import all EditRadius.Scripts
 import all EditRadius.Sections
 import all EditRadius.Segments
+import all EditRadius.Shift
 import all EditRadius.Signal
 import all EditRadius.Simple
 import all EditRadius.Sizes
