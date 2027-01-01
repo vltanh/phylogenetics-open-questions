@@ -380,4 +380,21 @@ theorem delete_size (i : Leaf) (x : Row) : (deleteBlock i x).card = 5 := by
 theorem pair_size (c : Cherry) (h : (pairBlock c).Nonempty) : (pairBlock c).card = 3 := by
   exact @NNISPRGap.pair_size c h
 
+theorem columns_valid (x : Row) :
+    (∀ e, ∃ i, columns x e i = true) ∧ Function.Injective (columns x) := by
+  exact @NNISPRGap.columns_valid x
+
+theorem signals_valid :
+    (∀ e, ∃ i, signal e i = true) ∧ Function.Injective signal ∧
+      (∀ i, halfUnits i ≤ 3) := by
+  exact @NNISPRGap.signals_valid
+
+theorem report_pulse (x : Row) (e : Branch) (t : Letter) :
+    report5 x (pulse e t) = pattern (columns x e) t := by
+  exact @NNISPRGap.report_pulse x e t
+
+theorem regular_five {D : Classes Observed Split} (ho : D.o = 0) (x : Row) :
+    regular 5 D (report5 x) := by
+  exact @NNISPRGap.regular_five D ho x
+
 end NNISPRGapChallenge

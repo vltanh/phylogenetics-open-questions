@@ -486,6 +486,35 @@ def pairBlock (c : Cherry) : Finset Row :=
 
 end NNISPRGap
 
+namespace NNISPRGap
+
+open MeasureTheory
+
+def twig (i : Leaf) : Column := fun j => decide (i = 0 ∨ i.val = j.val + 1)
+
+def unionPair (p : Leaf × Leaf) : Column := fun j => xor (twig p.1 j) (twig p.2 j)
+
+def columns (x : Row) : Branch → Column :=
+  ![twig 0, twig 1, twig 2, twig 3, twig 4, unionPair (leftPair x), unionPair (rightPair x)]
+
+def signal : Split → Column :=
+  ![twig 0, twig 1, twig 2, twig 3, twig 4, unionPair (1,2), unionPair (0,4),
+    unionPair (1,4), unionPair (0,3)]
+
+def halfUnits : Split → ℕ := ![2, 2, 2, 2, 2, 1, 2, 3, 1]
+
+def pattern (v : Column) (t : Letter) : Observed := fun i => if v i then t else 0
+
+def group5 (i : Split) (x : Observed) : Prop := ∃ t, t ≠ 0 ∧ x = pattern (signal i) t
+
+def pulse (e : Branch) (t : Letter) : Branch → Letter :=
+  fun i => if i = e then t else 0
+
+def report5 (x : Row) : Report Branch Observed := word (columns x)
+
+
+end NNISPRGap
+
 open NNISPRGap
 
 namespace NNISPRGapChallenge
@@ -860,6 +889,23 @@ theorem delete_size (i : Leaf) (x : Row) : (deleteBlock i x).card = 5 := by
   sorry
 
 theorem pair_size (c : Cherry) (h : (pairBlock c).Nonempty) : (pairBlock c).card = 3 := by
+  sorry
+
+theorem columns_valid (x : Row) :
+    (∀ e, ∃ i, columns x e i = true) ∧ Function.Injective (columns x) := by
+  sorry
+
+theorem signals_valid :
+    (∀ e, ∃ i, signal e i = true) ∧ Function.Injective signal ∧
+      (∀ i, halfUnits i ≤ 3) := by
+  sorry
+
+theorem report_pulse (x : Row) (e : Branch) (t : Letter) :
+    report5 x (pulse e t) = pattern (columns x e) t := by
+  sorry
+
+theorem regular_five {D : Classes Observed Split} (ho : D.o = 0) (x : Row) :
+    regular 5 D (report5 x) := by
   sorry
 
 end NNISPRGapChallenge

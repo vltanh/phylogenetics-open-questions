@@ -10,12 +10,14 @@ import all NNISPRGap.Bath
 import all NNISPRGap.Boxes
 import all NNISPRGap.Budget
 import all NNISPRGap.Chernoff
+import all NNISPRGap.Columns
 import all NNISPRGap.Comparisons
 import all NNISPRGap.Concentration
 import all NNISPRGap.Construction
 import all NNISPRGap.Convolution
 import all NNISPRGap.Core
 import all NNISPRGap.Deviation
+import all NNISPRGap.Distinct
 import all NNISPRGap.Drift
 import all NNISPRGap.Edits
 import all NNISPRGap.Factors
@@ -34,11 +36,13 @@ import all NNISPRGap.Model
 import all NNISPRGap.Observations
 import all NNISPRGap.Optimizer
 import all NNISPRGap.Parameters
+import all NNISPRGap.Pendant
 import all NNISPRGap.Polynomial
 import all NNISPRGap.Population
 import all NNISPRGap.Product
 import all NNISPRGap.Profile
 import all NNISPRGap.Prune
+import all NNISPRGap.Pulse
 import all NNISPRGap.Rare
 import all NNISPRGap.Regraft
 import all NNISPRGap.Resample
@@ -155,3 +159,7 @@ end Audit
 #print axioms NNISPRGapChallenge.degree_five
 #print axioms NNISPRGapChallenge.delete_size
 #print axioms NNISPRGapChallenge.pair_size
+#print axioms NNISPRGapChallenge.columns_valid
+#print axioms NNISPRGapChallenge.signals_valid
+#print axioms NNISPRGapChallenge.report_pulse
+#print axioms NNISPRGapChallenge.regular_five
