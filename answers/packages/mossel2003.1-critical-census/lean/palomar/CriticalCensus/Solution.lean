@@ -27,12 +27,6 @@ theorem census_reduction {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
     Forgets b M Set.univ ↔ Extinct b M R := by
   exact @CriticalCensus.census_reduction q b M R hM hne hR hF
 
-theorem census_criterion {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
-    (hb : 2 ≤ b) (hM : Stochastic M) (hne : R.Nonempty) (hR : Closed M R)
-    (hF : Forgets b M R) :
-    Forgets b M Set.univ ↔ ¬ Expanding b M R := by
-  exact @CriticalCensus.census_criterion q b M R hb hM hne hR hF
-
 theorem critical_erasure {b : ℕ} (hb : 2 ≤ b) :
     (b : ℝ) * ((1 / Real.sqrt b)^2) = 1 ∧
     Stochastic (erasure (1 / Real.sqrt b)) ∧
@@ -118,5 +112,11 @@ theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,
       c / Real.sqrt ((n:ℝ)+1) ≤ distance b M n i j := by
   exact @CriticalCensus.critical_distance d b H M π θ C decode hd hb hH hM hbound hpow ht ht' hc hD hL hπ hG hR hcrit
+
+theorem transient_threshold {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
+    (hb : 2 ≤ b) (hM : Stochastic M) (hne : R.Nonempty) (hR : Closed M R)
+    (hF : Forgets b M R) :
+    Forgets b M Set.univ ↔ spectralBound (transientMatrix b M R) := by
+  exact @CriticalCensus.transient_threshold q b M R hb hM hne hR hF
 
 end CriticalCensusChallenge

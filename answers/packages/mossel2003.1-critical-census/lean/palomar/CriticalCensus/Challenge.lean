@@ -170,6 +170,10 @@ def AtBoundary {q : ℕ} (b : ℕ) (M : Channel q) : Prop :=
 def lifted {d : ℕ} (v : Vec d) : Vec (d+1) :=
   Fin.lastCases 0 v
 
+def transientMatrix {q : ℕ} (b : ℕ) (M : Channel q) (R : Set (Fin q)) : Channel q := by
+  classical
+  exact fun i j => if i ∈ R ∨ j ∈ R then 0 else b * M i j
+
 end CriticalCensus
 
 open CriticalCensus
@@ -193,12 +197,6 @@ theorem census_reduction {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
     (hM : Stochastic M) (hne : R.Nonempty) (hR : Closed M R)
     (hF : Forgets b M R) :
     Forgets b M Set.univ ↔ Extinct b M R := by
-  sorry
-
-theorem census_criterion {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
-    (hb : 2 ≤ b) (hM : Stochastic M) (hne : R.Nonempty) (hR : Closed M R)
-    (hF : Forgets b M R) :
-    Forgets b M Set.univ ↔ ¬ Expanding b M R := by
   sorry
 
 theorem critical_erasure {b : ℕ} (hb : 2 ≤ b) :
@@ -285,6 +283,12 @@ theorem critical_distance {d b H : ℕ} {M : Channel (d+1)} {π : Vec (d+1)}
     (hcrit : AtBoundary b M) :
     ∃ (i j : Fin (d+1)) (c : ℝ), 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N,
       c / Real.sqrt ((n:ℝ)+1) ≤ distance b M n i j := by
+  sorry
+
+theorem transient_threshold {q : ℕ} {b : ℕ} {M : Channel q} {R : Set (Fin q)}
+    (hb : 2 ≤ b) (hM : Stochastic M) (hne : R.Nonempty) (hR : Closed M R)
+    (hF : Forgets b M R) :
+    Forgets b M Set.univ ↔ spectralBound (transientMatrix b M R) := by
   sorry
 
 end CriticalCensusChallenge

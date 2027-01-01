@@ -1,4 +1,4 @@
 module
 
-public import CriticalCensus.Boundary
+public import CriticalCensus.Transient
 public import CriticalCensus.Sharp

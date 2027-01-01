@@ -8,10 +8,12 @@ import all CriticalCensus.Decay
 import all CriticalCensus.Defs
 import all CriticalCensus.Duality
 import all CriticalCensus.Energy
+import all CriticalCensus.Expansion
 import all CriticalCensus.Extinction
 import all CriticalCensus.Forest
 import all CriticalCensus.Main
 import all CriticalCensus.Mixing
+import all CriticalCensus.Modulus
 import all CriticalCensus.Moments
 import all CriticalCensus.Noise
 import all CriticalCensus.Normal
@@ -24,6 +26,7 @@ import all CriticalCensus.Spectrum
 import all CriticalCensus.Stride
 import all CriticalCensus.Survival
 import all CriticalCensus.Transfer
+import all CriticalCensus.Transient
 import all CriticalCensus.Visibility
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/
@@ -56,7 +59,6 @@ end Audit
 #print axioms CriticalCensusChallenge.survival_step
 #print axioms CriticalCensusChallenge.extinction_criterion
 #print axioms CriticalCensusChallenge.census_reduction
-#print axioms CriticalCensusChallenge.census_criterion
 #print axioms CriticalCensusChallenge.critical_erasure
 #print axioms CriticalCensusChallenge.stride_control
 #print axioms CriticalCensusChallenge.energy_identity
@@ -67,3 +69,4 @@ end Audit
 #print axioms CriticalCensusChallenge.census_profile
 #print axioms CriticalCensusChallenge.centered_defects
 #print axioms CriticalCensusChallenge.critical_distance
+#print axioms CriticalCensusChallenge.transient_threshold

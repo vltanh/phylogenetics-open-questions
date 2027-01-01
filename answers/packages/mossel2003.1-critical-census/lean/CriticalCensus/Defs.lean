@@ -170,4 +170,8 @@ def AtBoundary {q : ℕ} (b : ℕ) (M : Channel q) : Prop :=
 def lifted {d : ℕ} (v : Vec d) : Vec (d+1) :=
   Fin.lastCases 0 v
 
+def transientMatrix {q : ℕ} (b : ℕ) (M : Channel q) (R : Set (Fin q)) : Channel q := by
+  classical
+  exact fun i j => if i ∈ R ∨ j ∈ R then 0 else b * M i j
+
 end CriticalCensus
