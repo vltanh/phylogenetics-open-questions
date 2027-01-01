@@ -1,6 +1,6 @@
 # Two sites per locus suffice for CASTER under general time reversibility
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00921v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00921v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Zhang, Nielsen and Mirarab asked whether CASTER can weight sites or site pairs under general time reversibility without grouping nucleotides. On each quartet, compare the two letters on one side of a proposed split in the first column with those on the other side in the second column. Weight each double match by the reciprocal of the product of the equilibrium frequencies of its letters and average over orientations.
 
