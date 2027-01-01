@@ -21,6 +21,10 @@ public import EditRadius.Explore
 public import EditRadius.Advice
 public import EditRadius.Feasible
 public import EditRadius.Center
+public import EditRadius.Arrangement
+public import EditRadius.Clean
+public import EditRadius.NodeWeights
+public import EditRadius.MedianSearch
 
 @[expose] public noncomputable section
 
@@ -293,5 +297,36 @@ theorem center_any {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r 
     (∃ i ∈ C, accepts T b t (P i) r (T i) A lengthOK) ↔
       ∃ X, lengthOK X.length ∧ (failed T b X).card ≤ t := by
   exact @EditRadius.center_any I _ T b t r A P lengthOK bounds alphabet ha hc C hcand
+
+theorem arrange {q : ℕ} (U A : Fin q → Word) (E : ℕ) (X : Word)
+    (Z : (Fin q → ℕ) → Word) (h : Layout U A univ X Z) :
+    (∀ c, lev X (restrictTo Z E c) ≤ penalty (gapFee U A E) c) ∧
+    (∀ c e, lev (restrictTo Z E c) (restrictTo Z E e) ≤ travel (jump U E) c e) := by
+  exact @EditRadius.arrange q U A E X Z h
+
+theorem clean_bound {I K : Type} (N : Node I K) (D E r : ℕ)
+    (hf : fits N.U N.A D E r) (X T : Word) (h : cleanRow N X T r) :
+    upperCost (restrictTo N.Z E) (penalty (gapFee N.U N.A E)) T ≤ lev T X := by
+  exact @EditRadius.clean_bound I K N D E r hf X T h
+
+theorem node_law {q : ℕ} (U A : Fin q → Word) (D E r : ℕ) (hf : fits U A D E r) :
+    rule U A D E r (weight U A D E r) ∧
+    ∀ c, penalty (gapFee U A E) c ≤ maxFee D E r := by
+  exact @EditRadius.node_law q U A D E r hf
+
+theorem locate_bound {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K → Node I K)
+    (T : I → Word) (D E r L : ℕ) (freq : ∀ J i, ((N J).hits i).card ≤ L) (J : Finset K) :
+    (locate N T D E r J).card ≤ divisor D E r * L := by
+  exact @EditRadius.locate_bound I K _ _ N T D E r L freq J
+
+theorem median_search {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K → Node I K)
+    (T : I → Word) (D E r : ℕ) (X : Word)
+    (opt : ∀ Y, ∑ i, lev (T i) X ≤ ∑ i, lev (T i) Y) (F : Finset K) (size : F.card ≤ r)
+    (hf : ∀ J ⊆ F, fits (N J).U (N J).A D E r)
+    (hx : ∀ J ⊆ F, Layout (N J).U (N J).A univ X (N J).Z)
+    (hy : ∀ J ⊆ F, Layout (N J).U (N J).A univ (N J).Y (N J).Z)
+    (ha : ∀ J ⊆ F, ∀ i, Disjoint (F \ J) ((N J).hits i) → cleanRow (N J) X (T i) r) :
+    ∃ J ∈ visits (locate N T D E r) r ∅, ∀ Y, ∑ i, lev (T i) (N J).Y ≤ ∑ i, lev (T i) Y := by
+  exact @EditRadius.median_search I K _ _ N T D E r X opt F size hf hx hy ha
 
 end EditRadiusChallenge

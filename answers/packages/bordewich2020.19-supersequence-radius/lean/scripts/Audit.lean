@@ -3,7 +3,9 @@ module
 public meta import Lean.Elab.Command
 import all EditRadius.Advice
 import all EditRadius.Align
+import all EditRadius.Arrangement
 import all EditRadius.Center
+import all EditRadius.Clean
 import all EditRadius.Clique
 import all EditRadius.Cuts
 import all EditRadius.Densities
@@ -18,8 +20,10 @@ import all EditRadius.Independent
 import all EditRadius.Layer
 import all EditRadius.Length
 import all EditRadius.Matching
+import all EditRadius.MedianSearch
 import all EditRadius.Metric
 import all EditRadius.Model
+import all EditRadius.NodeWeights
 import all EditRadius.Powers
 import all EditRadius.Reward
 import all EditRadius.Scripts
@@ -103,3 +107,8 @@ end Audit
 #print axioms EditRadiusChallenge.finds_profile
 #print axioms EditRadiusChallenge.center_search
 #print axioms EditRadiusChallenge.center_any
+#print axioms EditRadiusChallenge.arrange
+#print axioms EditRadiusChallenge.clean_bound
+#print axioms EditRadiusChallenge.node_law
+#print axioms EditRadiusChallenge.locate_bound
+#print axioms EditRadiusChallenge.median_search

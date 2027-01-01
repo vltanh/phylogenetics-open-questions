@@ -330,6 +330,69 @@ def accepts {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t : ℕ)
       ∃ s, trial P r W A xs J = some s ∧ lengthOK (write 0 W s).length ∧
         (failed T b (write 0 W s)).card ≤ t
 
+/-! ### Free intervals in a median template -/
+
+inductive Layout {q : ℕ} (U A : Fin q → Word) :
+    Finset (Fin q) → Word → ((Fin q → ℕ) → Word) → Prop
+  | fixed (x) : Layout U A ∅ x (fun _ => x)
+  | piece (i) : Layout U A {i} (A i) (fun c => copies (U i) (c i))
+  | cat {s t x y f g} : Disjoint s t → Layout U A s x f → Layout U A t y g →
+      Layout U A (s ∪ t) (x++y) (fun c => f c ++ g c)
+
+inductive SplitAt {q : ℕ} (U A : Fin q → Word) (c : Fin q → ℕ) :
+    Finset (Fin q) → Word → Word → Word → ℕ → Prop
+  | fixed {x t n} : Path n t x → SplitAt U A c ∅ x t x n
+  | piece {i h j v f n} : A i = copies (U i) h ++ f ++ copies (U i) j →
+      c i = h+v+j → Path n (copies (U i) v) f →
+      SplitAt U A c {i} f (copies (U i) v) (copies (U i) v) n
+  | cat {s t x y u v a b n m} : Disjoint s t →
+      SplitAt U A c s x u a n → SplitAt U A c t y v b m →
+      SplitAt U A c (s ∪ t) (x++y) (u++v) (a++b) (n+m)
+
+abbrev VectorOf (q E : ℕ) := Fin q → Count E
+
+def restrictTo {q : ℕ} (Z : (Fin q → ℕ) → Word) (E : ℕ) (c : VectorOf q E) :=
+  Z (fun i => (c i).val)
+
+def jump {q : ℕ} (U : Fin q → Word) (E : ℕ) (i : Fin q) := sep (E:=E) (U i).length
+def gapFee {q : ℕ} (U A : Fin q → Word) (E : ℕ) (i : Fin q) (c : Count E) :=
+  lev (A i) (copies (U i) c.val)
+
+def maxFee (D E r : ℕ) := r*D*E
+def maxMass (D E r : ℕ) := (2*D^2*(E+1)^2)^r
+def divisor (D E r : ℕ) := 2*maxFee D E r*maxMass D E r*r
+
+structure Node (I K : Type) where
+  q : ℕ
+  U : Fin q → Word
+  A : Fin q → Word
+  Z : (Fin q → ℕ) → Word
+  Y : Word
+  hits : I → Finset K
+
+def fits {q : ℕ} (U A : Fin q → Word) (D E r : ℕ) :=
+  0 < D ∧ q ≤ r ∧ ∀ i, 0 < (U i).length ∧ (U i).length ≤ D ∧ (A i).length+r ≤ E
+
+def rule {q : ℕ} (U A : Fin q → Word) (D E r : ℕ) (w : VectorOf q E → ℕ) :=
+  rounds (travel (jump U E)) (penalty (gapFee U A E)) w ∧ mass w ≤ maxMass D E r
+
+open scoped Classical in
+def weight {q : ℕ} (U A : Fin q → Word) (D E r : ℕ) :=
+  if h : ∃ w, rule U A D E r w then h.choose else (fun _ : VectorOf q E => 0)
+
+def signal {I K : Type} [Fintype I] (N : Node I K) (T : I → Word) (D E r : ℕ) :=
+  activeRows (restrictTo N.Z E) (penalty (gapFee N.U N.A E)) (weight N.U N.A D E r) T
+
+def candidates {I K : Type} [DecidableEq K] (S : Finset I) (keys : I → Finset K) (d : ℕ) :=
+  (S.biUnion keys).filter fun a => S.card ≤ d * (S.filter fun i => a ∈ keys i).card
+
+def locate {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K → Node I K)
+    (T : I → Word) (D E r : ℕ) (J : Finset K) :=
+  candidates (signal (N J) T D E r) (N J).hits (divisor D E r)
+
+def cleanRow {I K : Type} (N : Node I K) (X T : Word) (r : ℕ) :=
+  lev T X ≤ r ∧ ∃ c, SplitAt N.U N.A c univ X T (N.Z c) (lev T X)
+
 end EditRadius
 
 open EditRadius
@@ -600,6 +663,37 @@ theorem center_any {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) (t r 
     (C : Finset I) (hcand : t < C.card) :
     (∃ i ∈ C, accepts T b t (P i) r (T i) A lengthOK) ↔
       ∃ X, lengthOK X.length ∧ (failed T b X).card ≤ t := by
+  sorry
+
+theorem arrange {q : ℕ} (U A : Fin q → Word) (E : ℕ) (X : Word)
+    (Z : (Fin q → ℕ) → Word) (h : Layout U A univ X Z) :
+    (∀ c, lev X (restrictTo Z E c) ≤ penalty (gapFee U A E) c) ∧
+    (∀ c e, lev (restrictTo Z E c) (restrictTo Z E e) ≤ travel (jump U E) c e) := by
+  sorry
+
+theorem clean_bound {I K : Type} (N : Node I K) (D E r : ℕ)
+    (hf : fits N.U N.A D E r) (X T : Word) (h : cleanRow N X T r) :
+    upperCost (restrictTo N.Z E) (penalty (gapFee N.U N.A E)) T ≤ lev T X := by
+  sorry
+
+theorem node_law {q : ℕ} (U A : Fin q → Word) (D E r : ℕ) (hf : fits U A D E r) :
+    rule U A D E r (weight U A D E r) ∧
+    ∀ c, penalty (gapFee U A E) c ≤ maxFee D E r := by
+  sorry
+
+theorem locate_bound {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K → Node I K)
+    (T : I → Word) (D E r L : ℕ) (freq : ∀ J i, ((N J).hits i).card ≤ L) (J : Finset K) :
+    (locate N T D E r J).card ≤ divisor D E r * L := by
+  sorry
+
+theorem median_search {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K → Node I K)
+    (T : I → Word) (D E r : ℕ) (X : Word)
+    (opt : ∀ Y, ∑ i, lev (T i) X ≤ ∑ i, lev (T i) Y) (F : Finset K) (size : F.card ≤ r)
+    (hf : ∀ J ⊆ F, fits (N J).U (N J).A D E r)
+    (hx : ∀ J ⊆ F, Layout (N J).U (N J).A univ X (N J).Z)
+    (hy : ∀ J ⊆ F, Layout (N J).U (N J).A univ (N J).Y (N J).Z)
+    (ha : ∀ J ⊆ F, ∀ i, Disjoint (F \ J) ((N J).hits i) → cleanRow (N J) X (T i) r) :
+    ∃ J ∈ visits (locate N T D E r) r ∅, ∀ Y, ∑ i, lev (T i) (N J).Y ≤ ∑ i, lev (T i) Y := by
   sorry
 
 end EditRadiusChallenge
