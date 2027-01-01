@@ -41,6 +41,10 @@ public import EditRadius.Bookends
 public import EditRadius.Bisect
 public import EditRadius.Clear
 public import EditRadius.Subscript
+public import EditRadius.Saving
+public import EditRadius.Outside
+public import EditRadius.OutsideCuts
+public import EditRadius.Erase
 
 @[expose] public noncomputable section
 
@@ -360,5 +364,18 @@ theorem edge_pair {W : Word} {r k : ℕ} (h : k < finalSeg W r) :
 theorem cycle_spec {W : Word} {r k : ℕ} (h : edge W r k + B r < edge W r (k+1)) :
     cycleLen W r k ∈ shortPeriods W r (edge W r k) (edge W r (k+1)) := by
   exact @EditRadius.cycle_spec W r k h
+
+theorem erase_span {W : Word} {A : Finset ℕ} {l m u z : List Event} {r a b : ℕ}
+    (hs : legal W.length A 0 (l++m++u)) (hz : legal W.length A 0 z) (sz : z.length ≤ 2*r)
+    (ab : a ≤ b) (last : b ≤ finalSeg W r)
+    (left : ∀ e ∈ l, seg W r e.pos + G r < a)
+    (mid : ∀ e ∈ m, a ≤ seg W r e.pos ∧ seg W r e.pos ≤ b)
+    (right : ∀ e ∈ u, b + G r < seg W r e.pos)
+    (away : ∀ e ∈ z, seg W r e.pos + G r < a ∨ b + G r < seg W r e.pos)
+    (opt : (l++m++u).length = lev W (write 0 W (l++m++u)))
+    (size : (l++m++u).length ≤ r) (d : lev (write 0 W (l++m++u)) (write 0 W z) ≤ r) :
+    lev (write 0 W (l++u)) (write 0 W z) + m.length ≤
+    lev (write 0 W (l++m++u)) (write 0 W z) := by
+  exact @EditRadius.erase_span W A l m u z r a b hs hz sz ab last left mid right away opt size d
 
 end EditRadiusChallenge

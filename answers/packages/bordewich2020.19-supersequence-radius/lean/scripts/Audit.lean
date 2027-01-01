@@ -18,6 +18,7 @@ import all EditRadius.Densities
 import all EditRadius.Discard
 import all EditRadius.Distance
 import all EditRadius.Echo
+import all EditRadius.Erase
 import all EditRadius.Explore
 import all EditRadius.Extreme
 import all EditRadius.Feasible
@@ -31,11 +32,14 @@ import all EditRadius.MedianSearch
 import all EditRadius.Metric
 import all EditRadius.Model
 import all EditRadius.NodeWeights
+import all EditRadius.Outside
+import all EditRadius.OutsideCuts
 import all EditRadius.Powers
 import all EditRadius.Quiet
 import all EditRadius.Repeat
 import all EditRadius.Reward
 import all EditRadius.Run
+import all EditRadius.Saving
 import all EditRadius.Schedule
 import all EditRadius.Scripts
 import all EditRadius.Sections
@@ -132,3 +136,4 @@ end Audit
 #print axioms EditRadiusChallenge.edge_step
 #print axioms EditRadiusChallenge.edge_pair
 #print axioms EditRadiusChallenge.cycle_spec
+#print axioms EditRadiusChallenge.erase_span
