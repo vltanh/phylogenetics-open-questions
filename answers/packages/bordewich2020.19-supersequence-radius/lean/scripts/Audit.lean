@@ -16,6 +16,7 @@ import all EditRadius.Bookends
 import all EditRadius.Boundary
 import all EditRadius.Box
 import all EditRadius.Breaks
+import all EditRadius.Caps
 import all EditRadius.Carve
 import all EditRadius.Center
 import all EditRadius.CenterCost
@@ -217,3 +218,5 @@ end Audit
 #print axioms EditRadiusChallenge.clique_median
 #print axioms EditRadiusChallenge.clique_constrained
 #print axioms EditRadiusChallenge.clique_outliers
+#print axioms EditRadiusChallenge.supersequence_search
+#print axioms EditRadiusChallenge.subsequence_search

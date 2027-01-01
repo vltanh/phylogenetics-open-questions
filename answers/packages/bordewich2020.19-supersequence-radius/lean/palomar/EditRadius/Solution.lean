@@ -112,6 +112,7 @@ public import EditRadius.Coding
 public import EditRadius.Corpus
 public import EditRadius.HardRadius
 public import EditRadius.Hardness
+public import EditRadius.Caps
 
 @[expose] public noncomputable section
 
@@ -508,5 +509,19 @@ theorem clique_constrained (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonemp
 theorem clique_outliers (k : ℕ) (V : Finset ℕ) (G : Edges) (hv : V.Nonempty) (hk : 2 ≤ k) :
     picked k V G ↔ ∃ X, (failed (inputWords k V G) (fun _ => k) X).card ≤ omissions k V G := by
   exact @EditRadius.clique_outliers k V G hv hk
+
+theorem supersequence_search {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i₀ : I)
+    (L r : ℕ) (ha : A.Nonempty) (ht : ∀ i, inside A (T i))
+    (lo : ∀ i, (T i).length ≤ L) (hi : ∀ i, L - (T i).length ≤ r) :
+    searches T (fun i => L - (T i).length) 0 r A (fun n => n = L) {i₀} ↔
+      ∃ X : Word, inside A X ∧ X.length ≤ L ∧ ∀ i, (T i).Sublist X := by
+  exact @EditRadius.supersequence_search I _ T A i₀ L r ha ht lo hi
+
+theorem subsequence_search {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ) (i₀ : I)
+    (L r : ℕ) (ha : A.Nonempty) (ht : ∀ i, inside A (T i))
+    (lo : ∀ i, L ≤ (T i).length) (hi : ∀ i, (T i).length - L ≤ r) :
+    searches T (fun i => (T i).length - L) 0 r A (fun n => n = L) {i₀} ↔
+      ∃ X : Word, inside A X ∧ L ≤ X.length ∧ ∀ i, X.Sublist (T i) := by
+  exact @EditRadius.subsequence_search I _ T A i₀ L r ha ht lo hi
 
 end EditRadiusChallenge
