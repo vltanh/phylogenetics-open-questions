@@ -1,6 +1,6 @@
 # Statistical information in exact Hamming counts on a phylogenetic tree
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00286v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00286v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Sébastien Roch raised the possibility of smaller sequence-length constants for likelihood methods. With fixed positive branch bounds, the full alignment and the exact Hamming matrix have the same optimal coefficient of $\log n$ for topology reconstruction under the symmetric model. For the family of all unrooted binary trees with lengths in the given interval this holds at every prescribed confidence strictly between zero and one.
 
