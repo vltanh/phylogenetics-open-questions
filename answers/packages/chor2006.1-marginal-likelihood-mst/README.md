@@ -1,6 +1,6 @@
 # Approximating phylogenetic likelihood by Steiner trees
 
-[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+[Hexagon preprint](https://hexagonmath.org/abs/2701.00468v1) · [Preprint source and Lean proofs](https://hexagonmath.org/src/2701.00468v1) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
 Chor and Tuller asked for a constant approximation to the minimum negative log likelihood over phylogenies and branch probabilities. Foroughmand-Araabi and Goliaei gave a constant via ancestral assignments. A direct reduction for marginal likelihood transfers a deterministic graph Steiner factor $\beta$ with arbitrarily small additive error in that factor. In particular, the published graph algorithm of Byrka, Grandoni, Rothvoß and Sanità gives $\log 4+\varepsilon$.
 
@@ -8,7 +8,7 @@ The charges on a fitted tree sum to its modified loss and cover every marginal r
 
 ## Formal statements
 
-[Tree messages](lean/LikelihoodMST/Defs.lean) · [Allocation](lean/LikelihoodMST/Allocation.lean) · [Transfer and fitted tree](lean/LikelihoodMST/Main.lean) · [Challenge](lean/palomar/LikelihoodMST/Challenge.lean) · [Solution](lean/palomar/LikelihoodMST/Solution.lean) · [Comparator](lean/palomar/LikelihoodMST/comparator.json) · [Metadata](lean/palomar/LikelihoodMST/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/2c5aed42c9c1d5edc40d7a6c20d0ced4a63514bc)
+[Tree messages](lean/LikelihoodMST/Defs.lean) · [Allocation](lean/LikelihoodMST/Allocation.lean) · [Transfer and fitted tree](lean/LikelihoodMST/Main.lean) · [Challenge](lean/palomar/LikelihoodMST/Challenge.lean) · [Solution](lean/palomar/LikelihoodMST/Solution.lean) · [Comparator](lean/palomar/LikelihoodMST/comparator.json) · [Metadata](lean/palomar/LikelihoodMST/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/0875af34ba22b45fee9690c69e00dfd42659a50e)
 
 The formal proof derives the allocation and verifies the cost comparison under explicit cover, fitting and decoding conditions. The symmetric spanning-tree result derives the circular order and path laws and takes a minimum connected edge set and a realization of its fitted products. Graph construction, the weighted cover, algorithmic complexity and the sharpness examples are proved in the article. See the [formal audit](docs/REPORT.md) for the precise scope.
 
