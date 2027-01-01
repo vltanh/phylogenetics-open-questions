@@ -1,12 +1,60 @@
-# A two-approximation for phylogenetic maximum log likelihood
+# Approximating phylogenetic likelihood by Steiner trees
 
-A minimum spanning tree with clipped Hamming keys gives a deterministic $2(1-1/m)$ approximation on $m$ taxa in the symmetric common-mechanism model. The algorithm returns a binary tree with fitted rational edge probabilities and optimizes the likelihood summed over ancestral states. The factor applies with and without the uniform-root term. The singleton-column example is sharp for this construction with the uniform-root term removed.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source audit](SOURCE_AUDIT.md) · [Proof guide](CLAIM_MAP.md) · [Formal audit](docs/REPORT.md) · [Credits](docs/CREDITS.md)
 
-- [Manuscript](docs/paper.pdf) and [TeX source](docs/paper.tex)
-- [Exact solver](checks/solver.py), [reference checks](checks/verify.py), and [independent finite checks](checks/verify_independent.py)
-- [Lean proof](lean/LikelihoodMST/Results.lean) and [Comparator manifest](lean/palomar/LikelihoodMST/comparator.json)
-- [Standalone source archive](submission/palomar-source.zip) and [checksum](submission/palomar-source.sha256)
+Chor and Tuller asked for a constant approximation to the minimum negative log likelihood over phylogenies and branch probabilities. Foroughmand-Araabi and Goliaei gave a constant via ancestral assignments. A direct reduction for marginal likelihood transfers a deterministic graph Steiner factor $\beta$ with arbitrarily small additive error in that factor. In particular, the published graph algorithm of Byrka, Grandoni, Rothvoß and Sanità gives $\log 4+\varepsilon$.
 
-Lean verifies the finite read-two product inequality, the logarithmic cyclic loss bound, the heaviest-edge deletion bound, and the factor for both losses given the cyclic comparison and a path cost bound. It also verifies the likelihood sum when identity edges force a unique compatible assignment. The construction of the cyclic leaf comparison, the fitted spanning-tree realization, and the sharpness limit are manuscript arguments.
+The charges on a fitted tree sum to its modified loss and cover every marginal restriction. This permits a graph solution to use part of a fitted component. The reduction handles binary pattern counts, symmetric models with the alphabet size given in binary and arbitrary doubly stochastic transitions on a fixed alphabet. Fitting only pairs gives a minimum spanning tree with sharp factor $2(1-1/m)$ for modified loss in the symmetric model.
 
-Benny Chor and Tamir Tuller posed the question. Helmut Finner proved the product-space inequality. The-Anh Vu-Le directed the research. [Original question](https://doi.org/10.1145/1183907.1183909) · [Steiner-based preprint approximation](https://arxiv.org/abs/2611.15784v1)
+## Formal statements
+
+[Tree messages](lean/LikelihoodMST/Defs.lean) · [Allocation](lean/LikelihoodMST/Allocation.lean) · [Transfer and fitted tree](lean/LikelihoodMST/Main.lean) · [Challenge](lean/palomar/LikelihoodMST/Challenge.lean) · [Solution](lean/palomar/LikelihoodMST/Solution.lean) · [Comparator](lean/palomar/LikelihoodMST/comparator.json) · [Metadata](lean/palomar/LikelihoodMST/formalization.yaml)
+
+The formal proof derives the allocation and verifies the cost comparison under explicit cover, fitting and decoding conditions. The symmetric spanning-tree result derives the circular order and path laws and takes a minimum connected edge set and a realization of its fitted products. Graph construction, the weighted cover, algorithmic complexity and the sharpness examples are proved in the article. See the [formal audit](docs/REPORT.md) for the precise scope.
+
+The [Lean archive](submission.zip) contains a standalone Lake project. The [source archive](palomar-source.zip) includes the article and checks. Both are deterministic.
+
+## Reproduction
+
+Use Python 3.11 or later. The checks use the standard library. The [solver](checks/solver.py) implements the fitted spanning tree of Theorem C. Pass a JSON file with an array of equal-length integer sequences under `rows`, the alphabet size under `states` and optional integer pattern multiplicities under `counts`. The output gives the leaf vertices and the rational transition parameters. The graph reduction is a theoretical algorithm. Its checks examine the allocation, the probability grid, the covering argument and decoding on finite trees.
+
+```sh
+python3 -B checks/verify.py
+python3 -B checks/verify_independent.py
+python3 -B checks/verify_allocation.py
+python3 -B checks/verify_mesh.py
+python3 -B checks/verify_decoding.py
+python3 -B checks/package.py --check
+sha256sum -c MANIFEST.sha256
+```
+
+For an isolated comparison, run from this directory on Linux with elan and bubblewrap installed. The project pins the Lean toolchain and Mathlib. Limiting the thread count reduces memory use during kernel replay.
+
+```sh
+sha256sum -c submission.zip.sha256
+mkdir -p "$HOME/.local/state/agent-scratch"
+work=$(mktemp -d -p "$HOME/.local/state/agent-scratch" LikelihoodMST.XXXXXXXX)
+unzip -q submission.zip -d "$work"
+(
+  cd "$work"
+  export LEAN_NUM_THREADS=4
+  lake exe cache get
+  lake build
+  lake env lean scripts/Audit.lean
+  LEAN_NUM_THREADS=2 lake env lake comparator --config=palomar/LikelihoodMST/comparator.json
+  LEAN_NUM_THREADS=1 lake env leanchecker --verbose LikelihoodMST
+)
+LEAN_NUM_THREADS=2 python3 -B checks/replay.py "$work"
+```
+
+The replay script verifies the digest of Con-Ron. Supply `--con-ron PATH` if needed. It exports the Challenge and Solution separately and compares them with Lean, Nanoda and verified Con-Ron. The Challenge contains statement templates. The library and Solution do not import it.
+
+The PDF uses pdfTeX from TeX Live 2026. For a reproducible build in that environment, run the following commands.
+
+```sh
+cd docs
+export TZ=UTC SOURCE_DATE_EPOCH=1798799016 FORCE_SOURCE_DATE=1
+pdflatex -halt-on-error -no-shell-escape paper.tex
+pdflatex -halt-on-error -no-shell-escape paper.tex
+pdflatex -halt-on-error -no-shell-escape paper.tex
+```
