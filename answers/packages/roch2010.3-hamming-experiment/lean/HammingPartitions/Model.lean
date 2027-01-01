@@ -1,49 +1,22 @@
-import Mathlib
+module
 
-open scoped BigOperators
+public import Mathlib
+
+/-! Finite experiments on words. A witness to spread is an order of some of the
+observations. Neither the observed matrix nor the simulation kernel includes this order. -/
+
+@[expose] public noncomputable section
 
 namespace HammingPartitions
 
-noncomputable section
-
 open Classical
 
-abbrev Alignment (n k r : ℕ) := Fin n → Fin k → Fin r
+variable {m n k r : ℕ}
+
+abbrev Word (k r : ℕ) := Fin k → Fin r
+abbrev Alignment (n k r : ℕ) := Fin n → Word k r
 abbrev Counts (n : ℕ) := Fin n → Fin n → ℕ
-abbrev Coefficient (k r : ℕ) := Fin k → Fin r → ℝ
-
-def centered (v : Coefficient k r) : Prop := ∀ t, ∑ a, v t a = 0
-
-def centeredIndicator (t : Fin k) (a : Fin r) : Coefficient k r :=
-  fun u b => if u = t then (if b = a then 1 else 0) - (1 : ℝ) / r else 0
-
-def mapCoefficients (x : Alignment n k r) (v : Coefficient k r) (i : Fin n) : ℝ :=
-  ∑ t, v t (x i t)
-
-def prefixRank (x : Alignment n k r) (h : ℕ) : Prop :=
-  ∀ v, centered v → (∀ i : Fin n, i.val < h → mapCoefficients x v i = 0) → v = 0
-
-def twoPointRigid (x : Alignment n k r) : Prop :=
-  ∀ v, centered v →
-    (∀ i, mapCoefficients x v i ∈ ({-(1 : ℝ) / r, 1 - (1 : ℝ) / r} : Set ℝ)) →
-    ∃ t a, v = centeredIndicator t a
-
-def good (x : Alignment n k r) : Prop := prefixRank x (n / 2) ∧ twoPointRigid x
-
-def productMass (p : Fin n → Fin k → Fin r → ℝ) (x : Alignment n k r) : ℝ :=
-  ∏ i, ∏ t, p i t (x i t)
-
-def emissionTable (p : Fin n → Fin k → Fin r → ℝ) (δ : ℝ) : Prop :=
-  (∀ i t a, δ ≤ p i t a) ∧ (∀ i t, ∑ a, p i t a = 1)
-
-def failureMass (p : Fin n → Fin k → Fin r → ℝ) : ℝ := by
-  classical
-  exact ∑ x : Alignment n k r, if good x then 0 else productMass p x
-
-def errorBound (n k r : ℕ) (δ : ℝ) : ℝ :=
-  let h := n / 2
-  let d := k * (r - 1)
-  Real.exp (-(h : ℝ) * δ / 8) + (2 : ℝ) ^ d * Real.exp (-((n - h : ℕ) : ℝ) * δ ^ 2)
+abbrev Coefficient (k r : ℕ) := (Fin k × Fin r) → ℝ
 
 def hamming (x : Alignment n k r) : Counts n :=
   fun i j => (Finset.univ.filter fun t => x i t ≠ x j t).card
@@ -52,19 +25,46 @@ def sameOrbit (x y : Alignment n k r) : Prop :=
   ∃ sites : Fin k ≃ Fin k, ∃ relabel : Fin k → (Fin r ≃ Fin r),
     ∀ i t, y i t = relabel t (x i (sites t))
 
-def decodingError (p : Fin n → Fin k → Fin r → ℝ)
-    (decode : Counts n → Alignment n k r) : ℝ := by
-  classical
-  exact ∑ x, if sameOrbit x (decode (hamming x)) then 0 else productMass p x
-
-def orbitFailure (p : Alignment n k r → ℝ)
-    (decode : Counts n → Alignment n k r) : ℝ := by
-  classical
-  exact ∑ x, if sameOrbit x (decode (hamming x)) then 0 else p x
+def identified (x : Alignment n k r) : Prop :=
+  ∀ y, hamming x = hamming y → sameOrbit x y
 
 def orbitInvariant (p : Alignment n k r → ℝ) : Prop :=
   ∀ x y, sameOrbit x y → p x = p y
 
-end
+def ev (v : Coefficient k r) (w : Word k r) : ℝ := ∑ t, v (t, w t)
+
+def bit (a : ℝ) : Prop := a = 0 ∨ a = 1
+
+def good (x : Alignment n k r) : Prop :=
+  ∀ v, (∀ i, bit (ev v (x i))) → ∀ w, bit (ev v w)
+
+def mass {Ω : Type} [Fintype Ω] (p : Ω → ℝ) (C : Ω → Prop) : ℝ :=
+  ∑ x, if C x then p x else 0
+
+def law {Ω : Type} [Fintype Ω] (p : Ω → ℝ) : Prop :=
+  (∀ x, 0 ≤ p x) ∧ ∑ x, p x = 1
+
+def history (order : Fin m → Fin n) (i : ℕ) (z : Alignment m k r)
+    (x : Alignment n k r) : Prop := ∀ j : Fin m, j.val < i → x (order j) = z j
+
+def outside (s t : Fin k) (w : Word k r) : Fin k → Option (Fin r) :=
+  fun u => if u = s ∨ u = t then none else some (w u)
+
+/-- Every completion at the selected positions, conditional on the history and
+the complementary positions, has probability at least γ. -/
+def spread (p : Alignment n k r → ℝ) (order : Fin m → Fin n) (γ : ℝ) : Prop :=
+  ∀ (i : Fin m) (z : Alignment m k r) (s t : Fin k) (w : Word k r),
+    γ * mass p (fun x => history order i.val z x ∧
+      outside s t (x (order i)) = outside s t w) ≤
+      mass p (fun x => history order i.val z x ∧ x (order i) = w)
+
+def errorBound (m k r : ℕ) (γ : ℝ) : ℝ :=
+  (4 / γ) ^ (k * r) * (1 - γ / 2) ^ m
+
+def kernel (K : Counts n → Alignment n k r → ℝ) : Prop := ∀ h, law (K h)
+
+def riskGap (p : Alignment n k r → ℝ) (K : Counts n → Alignment n k r → ℝ)
+    (loss : Alignment n k r → ℝ) : ℝ :=
+  |(∑ x, p x * (∑ y, K (hamming x) y * loss y)) - (∑ x, p x * loss x)|
 
 end HammingPartitions

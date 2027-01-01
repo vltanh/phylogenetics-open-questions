@@ -1,41 +1,27 @@
-import HammingPartitions.Model
+module
 
-open HammingPartitions
-open scoped BigOperators
+public import HammingPartitions.Identification
+public import HammingPartitions.Risk
+public import HammingPartitions.Probability
 
-variable {n k r : ℕ}
+@[expose] public noncomputable section
 
 namespace HammingPartitions
 
-theorem randomized_span_rigidity (p : Fin n → Fin k → Fin r → ℝ) (δ : ℝ)
-    (hk : 1 ≤ k) (hr : 2 ≤ r) (hδ : 0 < δ)
-    (hn : 2 * ((k * (r - 1) : ℕ) : ℝ) ≤ ((n / 2 : ℕ) : ℝ) * δ)
-    (hp : emissionTable p δ) :
-    failureMass p ≤ errorBound n k r δ := by
+variable {m n k r : ℕ}
+
+theorem hamming_decoder_probability (p : Alignment n k r → ℝ) (hp : law p)
+    (order : Fin m → Fin n) (γ : ℝ) (hγ : 0 < γ) (h1 : γ ≤ 1)
+    (hs : spread p order γ) (hk : 1 ≤ k) (hr : 2 ≤ r) :
+    mass p (fun x => ¬ identified x) ≤ errorBound m k r γ := by
   sorry
 
-theorem hamming_identifies_partitions (x y : Alignment n k r) (hk : 1 ≤ k)
-    (hr : 2 ≤ r) (hx : good x) (h : hamming x = hamming y) :
-    sameOrbit x y := by
-  sorry
-
-theorem hamming_decoder_probability (δ : ℝ) (hk : 1 ≤ k) (hr : 2 ≤ r) (hδ : 0 < δ)
-    (hn : 2 * ((k * (r - 1) : ℕ) : ℝ) ≤ ((n / 2 : ℕ) : ℝ) * δ) :
-    ∃ decode : Counts n → Alignment n k r,
-      ∀ p : Fin n → Fin k → Fin r → ℝ,
-        emissionTable p δ → decodingError p decode ≤ errorBound n k r δ := by
-  sorry
-
-theorem hamming_risk_transfer (decode : Counts n → Alignment n k r)
-    (hk : 1 ≤ k) (hr : 2 ≤ r) :
-    ∃ simulate : Counts n → Alignment n k r → ℝ,
-      (∀ h y, 0 ≤ simulate h y) ∧ (∀ h, ∑ y, simulate h y = 1) ∧
-      ∀ p loss : Alignment n k r → ℝ,
-        (∀ x, 0 ≤ p x) → (∑ x, p x = 1) → orbitInvariant p →
-        (∀ x, loss x ∈ Set.Icc (0 : ℝ) 1) →
-        |(∑ x, p x * (∑ y, simulate (hamming x) y * loss y)) -
-          (∑ x, p x * loss x)| ≤
-          orbitFailure p decode := by
+theorem hamming_experiment (n k r : ℕ) (hk : 1 ≤ k) (hr : 2 ≤ r) :
+    ∃ K : Counts n → Alignment n k r → ℝ, kernel K ∧
+      ∀ p : Alignment n k r → ℝ, law p → orbitInvariant p →
+      ∀ (m : ℕ) (order : Fin m → Fin n) (γ : ℝ), 0 < γ → γ ≤ 1 → spread p order γ →
+      ∀ loss : Alignment n k r → ℝ, (∀ x, loss x ∈ Set.Icc (0 : ℝ) 1) →
+        riskGap p K loss ≤ errorBound m k r γ := by
   sorry
 
 end HammingPartitions

@@ -1,41 +1,63 @@
-import HammingPartitions.Model
+module
+
+public import HammingPartitions.Results
+
+@[expose] public noncomputable section
 
 open HammingPartitions
-open scoped BigOperators
-
-variable {n k r : ℕ}
 
 namespace HammingPartitionsChallenge
 
-theorem randomized_span_rigidity (p : Fin n → Fin k → Fin r → ℝ) (δ : ℝ)
-    (hk : 1 ≤ k) (hr : 2 ≤ r) (hδ : 0 < δ)
-    (hn : 2 * ((k * (r - 1) : ℕ) : ℝ) ≤ ((n / 2 : ℕ) : ℝ) * δ)
-    (hp : emissionTable p δ) :
-    failureMass p ≤ errorBound n k r δ := by
-  sorry
+variable {m n k r : ℕ}
 
-theorem hamming_identifies_partitions (x y : Alignment n k r) (hk : 1 ≤ k)
-    (hr : 2 ≤ r) (hx : good x) (h : hamming x = hamming y) :
-    sameOrbit x y := by
-  sorry
+theorem hamming_identifies_partitions (x : Alignment n k r)
+    (hk : 1 ≤ k) (hr : 2 ≤ r) (hx : good x) : identified x := by
+  exact HammingPartitions.hamming_identifies_partitions x hk hr hx
 
-theorem hamming_decoder_probability (δ : ℝ) (hk : 1 ≤ k) (hr : 2 ≤ r) (hδ : 0 < δ)
-    (hn : 2 * ((k * (r - 1) : ℕ) : ℝ) ≤ ((n / 2 : ℕ) : ℝ) * δ) :
-    ∃ decode : Counts n → Alignment n k r,
-      ∀ p : Fin n → Fin k → Fin r → ℝ,
-        emissionTable p δ → decodingError p decode ≤ errorBound n k r δ := by
-  sorry
+theorem local_obstruction (v : Coefficient k r) (hk : 1 ≤ k)
+    (hv : ¬ ∀ w, bit (ev v w)) :
+    ∃ s t : Fin k, ∀ w : Word k r, ∃ w', outside s t w' = outside s t w ∧ ¬ bit (ev v w') := by
+  exact HammingPartitions.local_obstruction v hk hv
 
-theorem hamming_risk_transfer (decode : Counts n → Alignment n k r)
-    (hk : 1 ≤ k) (hr : 2 ≤ r) :
-    ∃ simulate : Counts n → Alignment n k r → ℝ,
-      (∀ h y, 0 ≤ simulate h y) ∧ (∀ h, ∑ y, simulate h y = 1) ∧
-      ∀ p loss : Alignment n k r → ℝ,
-        (∀ x, 0 ≤ p x) → (∑ x, p x = 1) → orbitInvariant p →
-        (∀ x, loss x ∈ Set.Icc (0 : ℝ) 1) →
-        |(∑ x, p x * (∑ y, simulate (hamming x) y * loss y)) -
-          (∑ x, p x * loss x)| ≤
-          orbitFailure p decode := by
-  sorry
+theorem test_bound (p : Alignment n k r → ℝ) (hp : law p)
+    (order : Fin m → Fin n) (γ : ℝ) (hs : spread p order γ)
+    (i : Fin m) (z : Alignment m k r) (v : Coefficient k r) (hk : 1 ≤ k)
+    (hv : ¬ ∀ w, bit (ev v w)) :
+    mass p (fun x => history order i.val z x ∧ bit (ev v (x (order i)))) ≤
+      (1 - γ) * mass p (history order i.val z) := by
+  exact HammingPartitions.test_bound p hp order γ hs i z v hk hv
+
+theorem orbit_likelihood (p : Alignment n k r → ℝ) (hp : orbitInvariant p)
+    (x : Alignment n k r) (hx : identified x) :
+    mass p (fun y => hamming x = hamming y) =
+      mass (fun _ => 1) (fun y => sameOrbit x y) * p x := by
+  exact HammingPartitions.orbit_likelihood p hp x hx
+
+theorem hamming_risk_transfer (n k r : ℕ) (hr : 2 ≤ r) :
+    ∃ K : Counts n → Alignment n k r → ℝ, kernel K ∧
+      ∀ p : Alignment n k r → ℝ, law p → orbitInvariant p →
+      ∀ loss : Alignment n k r → ℝ, (∀ x, loss x ∈ Set.Icc (0 : ℝ) 1) →
+        riskGap p K loss ≤ mass p (fun x => ¬ identified x) := by
+  exact HammingPartitions.hamming_risk_transfer n k r hr
+
+theorem randomized_span_rigidity (p : Alignment n k r → ℝ) (hp : law p)
+    (order : Fin m → Fin n) (γ : ℝ) (hγ : 0 < γ) (h1 : γ ≤ 1)
+    (hs : spread p order γ) (hk : 1 ≤ k) :
+    mass p (fun x => ¬ good x) ≤ errorBound m k r γ := by
+  exact HammingPartitions.randomized_span_rigidity p hp order γ hγ h1 hs hk
+
+theorem hamming_decoder_probability (p : Alignment n k r → ℝ) (hp : law p)
+    (order : Fin m → Fin n) (γ : ℝ) (hγ : 0 < γ) (h1 : γ ≤ 1)
+    (hs : spread p order γ) (hk : 1 ≤ k) (hr : 2 ≤ r) :
+    mass p (fun x => ¬ identified x) ≤ errorBound m k r γ := by
+  exact HammingPartitions.hamming_decoder_probability p hp order γ hγ h1 hs hk hr
+
+theorem hamming_experiment (n k r : ℕ) (hk : 1 ≤ k) (hr : 2 ≤ r) :
+    ∃ K : Counts n → Alignment n k r → ℝ, kernel K ∧
+      ∀ p : Alignment n k r → ℝ, law p → orbitInvariant p →
+      ∀ (m : ℕ) (order : Fin m → Fin n) (γ : ℝ), 0 < γ → γ ≤ 1 → spread p order γ →
+      ∀ loss : Alignment n k r → ℝ, (∀ x, loss x ∈ Set.Icc (0 : ℝ) 1) →
+        riskGap p K loss ≤ errorBound m k r γ := by
+  exact HammingPartitions.hamming_experiment n k r hk hr
 
 end HammingPartitionsChallenge
