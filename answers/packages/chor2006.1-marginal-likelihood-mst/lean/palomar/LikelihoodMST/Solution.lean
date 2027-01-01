@@ -1,51 +1,179 @@
-import LikelihoodMST.Results
+module
+
+public import LikelihoodMST.Main
+
+@[expose] public noncomputable section
 
 open LikelihoodMST
-open scoped BigOperators
 
 namespace LikelihoodMSTChallenge
 
-theorem read_two {ι J : Type*} [Fintype ι] [Fintype J] [DecidableEq ι] [DecidableEq J]
-    {Ω : ι → Type*} [∀ i, Fintype (Ω i)] (w : ∀ i, Ω i → ℝ)
-    (hw : ∀ i, (∀ x, 0 ≤ w i x) ∧ ∑ x, w i x = 1)
-    (E : J → (∀ i, Ω i) → Bool) (S : J → Finset ι)
-    (hE : ∀ j x y, (∀ i ∈ S j, x i = y i) → E j x = E j y)
-    (hS : ∀ i, (Finset.univ.filter (fun j => i ∈ S j)).card ≤ 2) :
-    (eventMass w (fun x => decide (∀ j, E j x = true)))^2 ≤ ∏ j, eventMass w (E j) := by
-  exact LikelihoodMST.read_two w hw E S hE hS
+theorem log_mixture {A : Type} [Fintype A] (p f : A → ℝ) (hp : Law p)
+    (hf : ∀ b, 0 ≤ f b) (h : 0 < ∑ b, p b * f b) :
+    ∃ (q : A → ℝ) (c : ℝ), Law q ∧ (∀ b, 0 < q b → 0 < f b) ∧
+      0 ≤ c ∧ -Real.log (∑ b, p b * f b) = c + ∑ b, q b * -Real.log (f b) ∧
+      ∀ g : A → ℝ, (∀ b, 0 ≤ g b) → (∀ b, 0 < f b → 0 < g b) →
+        0 < (∑ b, p b * g b) ∧
+        -Real.log (∑ b, p b * g b) ≤ c + ∑ b, q b * -Real.log (g b) := by
+  exact @LikelihoodMST.log_mixture A _ p f hp hf h
 
-theorem cyclic_loss_bound {m k : ℕ} (likelihood : Fin k → ℝ)
-    (pairs : Fin m → Fin k → ℝ) (weights : Fin m → ℝ)
-    (hl : ∀ j, 0 < likelihood j) (hp : ∀ i j, 0 < pairs i j)
-    (hc : ∀ j, (likelihood j)^2 ≤ ∏ i, pairs i j)
-    (hw : ∀ i, weights i ≤ ∑ j, -Real.log (pairs i j)) :
-    (∑ i, weights i) ≤ 2 * ∑ j, -Real.log (likelihood j) := by
-  exact LikelihoodMST.cyclic_loss_bound likelihood pairs weights hl hp hc hw
+theorem column_allocation {I E A : Type} [Fintype I] [Fintype E] [Fintype A]
+    [DecidableEq I] [DecidableEq E] [DecidableEq A]
+    (K : E → A → A → ℝ) (hK : Balanced K) (x : I → A) (i : I) (u : Tree I E)
+    (h : 0 < mass K x Finset.univ (.join (.here i) u)) :
+    ∃ w : E → ℝ, (∀ s, 0 < mass K x s (.join (.here i) u)) ∧
+      Allocated (.join (.here i) u) (fun s => -Real.log (mass K x s (.join (.here i) u))) w := by
+  exact @LikelihoodMST.column_allocation I E A _ _ _ _ _ _ K hK x i u h
 
-theorem drop_heaviest_factor {m : ℕ} (hm : 0 < m) (weights : Fin m → ℝ) :
-    ∃ e : Fin m, (∑ i ∈ Finset.univ.erase e, weights i) ≤
-      (1 - 1 / (m : ℝ)) * ∑ i, weights i := by
-  exact LikelihoodMST.drop_heaviest_factor hm weights
+theorem allocate {I E A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
+    [DecidableEq I] [DecidableEq E] [DecidableEq A]
+    (K : E → A → A → ℝ) (hK : Balanced K) (X : J → I → A) (i : I) (u : Tree I E)
+    (h : ∀ j, 0 < mass K (X j) Finset.univ (.join (.here i) u)) :
+    ∃ w : E → ℝ, Allocated (.join (.here i) u) (fun s => loss K X s (.join (.here i) u)) w := by
+  exact @LikelihoodMST.allocate I E A J _ _ _ _ _ _ _ K hK X i u h
 
-theorem cyclic_likelihood_factor {m k : ℕ} (hm : 2 ≤ m) (likelihood : Fin k → ℝ)
-    (pairs : Fin m → Fin k → ℝ) (weights : Fin m → ℝ)
-    (chosenCost rootCost : ℝ) (hroot : 0 ≤ rootCost)
-    (hl : ∀ j, 0 < likelihood j) (hp : ∀ i j, 0 < pairs i j)
-    (hc : ∀ j, (likelihood j)^2 ≤ ∏ i, pairs i j)
-    (hw : ∀ i, weights i ≤ ∑ j, -Real.log (pairs i j))
-    (hpath : ∀ e, chosenCost ≤ ∑ i ∈ Finset.univ.erase e, weights i) :
-    chosenCost ≤ factor m * (∑ j, -Real.log (likelihood j)) ∧
-      chosenCost + rootCost ≤ factor m * ((∑ j, -Real.log (likelihood j)) + rootCost) := by
-  exact LikelihoodMST.cyclic_likelihood_factor hm likelihood pairs weights chosenCost rootCost hroot hl hp hc hw hpath
+theorem counted_allocation {I E A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
+    [DecidableEq I] [DecidableEq E] [DecidableEq A]
+    (K : E → A → A → ℝ) (hK : Balanced K) (X : J → I → A) (i : I) (u : Tree I E)
+    (h : ∀ j, 0 < mass K (X j) Finset.univ (.join (.here i) u)) (n : J → ℕ) :
+    ∃ w : E → ℝ, Allocated (.join (.here i) u)
+      (fun s => ∑ j, (n j : ℝ) * -Real.log (mass K (X j) s (.join (.here i) u))) w := by
+  exact @LikelihoodMST.counted_allocation I E A J _ _ _ _ _ _ _ K hK X i u h n
 
-theorem forced_internal_likelihood {m n r : ℕ}
-    (T : Phylogeny m n) (p : Fin n → ℝ) (x : Fin m → Fin r) (assignment : Fin n → Fin r)
-    (hleaf : ∀ i, assignment (T.leaf i) = x i)
-    (hforced : ∀ y : Fin n → Fin r, (∀ i, y (T.leaf i) = x i) → y ≠ assignment →
-      ∃ v, v ≠ T.tree.root ∧ p v = 0 ∧ y (T.tree.parent v) ≠ y v) :
-    modifiedProbability T p x =
-      ∏ v ∈ Finset.univ.erase T.tree.root,
-        transition (p v) (assignment (T.tree.parent v)) (assignment v) := by
-  exact LikelihoodMST.forced_internal_likelihood T p x assignment hleaf hforced
+theorem mesh_entry (a b η : ℝ) (hb : 0 ≤ b) (hba : b ≤ a) (ha : a ≤ 1)
+    (hη : 0 ≤ η) (hsmall : η ≤ 1) (hgap : a - b ≤ η / 2 * min b (1-b)) :
+    a * (1 - 2 * η * (1-a)) ≤ b := by
+  exact @LikelihoodMST.mesh_entry a b η hb hba ha hη hsmall hgap
+
+theorem rounded_column {E U : Type} [Fintype E] [Fintype U]
+    (a b : U → E → ℝ) (η : ℝ) (hη : 0 ≤ η) (hD : 4 * η * Fintype.card E ≤ 1)
+    (ha : ∀ u e, 0 ≤ a u e ∧ a u e ≤ 1)
+    (hb : ∀ u e, a u e * (1 - 2 * η * (1 - a u e)) ≤ b u e)
+    (hp : 0 < ∑ u, ∏ e, a u e) (h1 : (∑ u, ∏ e, a u e) ≤ 1)
+    [DecidableEq E]
+    (hcut : ∀ e, (∑ u, ∏ i ∈ Finset.univ.erase e, a u i) ≤ 1) :
+    0 < (∑ u, ∏ e, b u e) ∧
+      -Real.log (∑ u, ∏ e, b u e) ≤
+        (1 + 8 * η * Fintype.card E) * -Real.log (∑ u, ∏ e, a u e) := by
+  exact @LikelihoodMST.rounded_column E U _ _ a b η hη hD ha hb hp h1 _ hcut
+
+theorem graph_transfer {I E G V : Type} [Fintype I] [Fintype E]
+    [DecidableEq I] [DecidableEq E] [DecidableEq G] (t : Tree I E) (L : Finset I → ℝ)
+    (w : E → ℝ) (ha : Allocated t L w) (q : ℕ) (ξ β : ℝ) (hξ : 0 ≤ ξ) (hβ : 0 ≤ β)
+    (hres : Restricted t q ξ)
+    (endpts : G → V × V) (label : I → V) (price : G → ℝ) (hprice : ∀ g, 0 ≤ price g)
+    (hblocks : ∀ s : Finset I, 2 ≤ s.card → s.card ≤ q →
+      ∃ D : Finset G, Links endpts label D s ∧
+        (∑ g ∈ D, price g) ≤ (1 + ξ) * L s + ξ / Fintype.card I)
+    (out : Finset G) (hgraph : ∀ D : Finset G, Links endpts label D Finset.univ →
+      (∑ g ∈ out, price g) ≤ β * ∑ g ∈ D, price g) :
+    (∑ g ∈ out, price g) ≤ β * ((1 + ξ)^2 * L Finset.univ + ξ) := by
+  exact @LikelihoodMST.graph_transfer I E G V _ _ _ _ _ t L w ha q ξ β hξ hβ hres endpts label price hprice hblocks out hgraph
+
+theorem decode_parts {G B J : Type} [DecidableEq G] [Fintype B] [Fintype J]
+    (price : G → ℝ) (out : Finset G) (part : B → Finset G)
+    (split : out = Finset.univ.biUnion part)
+    (hd : ∀ b c, b ≠ c → Disjoint (part b) (part c))
+    (P : B → J → ℝ) (hpos : ∀ b j, 0 < P b j)
+    (hpaid : ∀ b, (∑ j, -Real.log (P b j)) ≤ ∑ g ∈ part b, price g) :
+    (∑ j, -Real.log (∏ b, P b j)) ≤ ∑ g ∈ out, price g := by
+  exact @LikelihoodMST.decode_parts G B J _ _ _ price out part split hd P hpos hpaid
+
+theorem budget_feasible {I E : Type} [Fintype I] [Fintype E]
+    [DecidableEq I] [DecidableEq E] (t : Tree I E) (L b : Finset I → ℝ)
+    (w : E → ℝ) (ha : Allocated t L w) (δ : ℝ) (hδ : 0 < δ)
+    (hspan : ∀ s : Finset I, 2 ≤ s.card → (spanEdges s t).Nonempty)
+    (hb : ∀ s : Finset I, 2 ≤ s.card → b s ≤ L s + δ) :
+    ∃ y : E → ℝ, (∀ e, δ ≤ y e) ∧
+      (∀ s : Finset I, 2 ≤ s.card → b s ≤ ∑ e ∈ spanEdges s t, y e) ∧
+      (∑ e, y e) = L Finset.univ + Fintype.card E * δ := by
+  exact @LikelihoodMST.budget_feasible I E _ _ _ _ t L b w ha δ hδ hspan hb
+
+theorem marginal_transfer {I E A J G V B F : Type} [Fintype I] [Fintype E] [Fintype A]
+    [Fintype J] [Fintype B] [DecidableEq I] [DecidableEq E] [DecidableEq A] [DecidableEq G]
+    (K : E → A → A → ℝ) (hK : Balanced K) (X : J → I → A) (i : I) (u : Tree I E)
+    (h : ∀ j, 0 < mass K (X j) Finset.univ (.join (.here i) u))
+    (q : ℕ) (ξ β ε : ℝ) (hξ : 0 ≤ ξ) (hx : ξ ≤ 1) (hβ : 1 ≤ β) (he : 5*β*ξ ≤ ε)
+    (hres : Restricted (.join (.here i) u) q ξ)
+    (hgap : 1/2 ≤ loss K X Finset.univ (.join (.here i) u))
+    (endpts : G → V × V) (label : I → V) (price : G → ℝ) (hprice : ∀ g, 0 ≤ price g)
+    (hblocks : ∀ s : Finset I, 2 ≤ s.card → s.card ≤ q →
+      ∃ D : Finset G, Links endpts label D s ∧
+        (∑ g ∈ D, price g) ≤ (1+ξ) * loss K X s (.join (.here i) u) + ξ / Fintype.card I)
+    (out : Finset G) (hlinks : Links endpts label out Finset.univ)
+    (hgraph : ∀ D : Finset G, Links endpts label D Finset.univ →
+      (∑ g ∈ out, price g) ≤ β * ∑ g ∈ D, price g)
+    (part : B → Finset G) (split : out = Finset.univ.biUnion part)
+    (hd : ∀ b c, b ≠ c → Disjoint (part b) (part c))
+    (P : B → J → ℝ) (hpos : ∀ b j, 0 < P b j)
+    (hpaid : ∀ b, (∑ j, -Real.log (P b j)) ≤ ∑ g ∈ part b, price g)
+    (t' : Tree I F) (K' : F → A → A → ℝ)
+    (hobs : observations t' = (Finset.univ : Finset I).val) (hbal : Balanced K')
+    (hdecode : ∀ j, mass K' (X j) Finset.univ t' = ∏ b, P b j)
+    (root : ℝ) (hroot : 0 ≤ root) :
+    Links endpts label out Finset.univ ∧
+    (∀ j, 0 < mass K' (X j) Finset.univ t') ∧
+    loss K' X Finset.univ t' + root ≤
+      (β + ε) * (loss K X Finset.univ (.join (.here i) u) + root) := by
+  exact @LikelihoodMST.marginal_transfer I E A J G V B F _ _ _ _ _ _ _ _ _ K hK X i u h q ξ β ε hξ hx hβ he hres hgap endpts label price hprice hblocks out hlinks hgraph part split hd P hpos hpaid t' K' hobs hbal hdecode root hroot
+
+theorem clipped_minimum (r k d : ℕ) (hr : 2 ≤ r) (hk : 0 < k) (hd : d ≤ k)
+    (p : ℝ) (hp : 0 ≤ p) (hu : p ≤ cutoff r) (hdp : d ≠ 0 → 0 < p) :
+    weight r k d ≤ pairCost r k d p := by
+  exact @LikelihoodMST.clipped_minimum r k d hr hk hd p hp hu hdp
+
+theorem key_order (r k d l : ℕ) (hr : 2 ≤ r) (hk : 0 < k) (hd : d ≤ k) (hl : l ≤ k) :
+    weight r k d ≤ weight r k l ↔ key r k d ≤ key r k l := by
+  exact @LikelihoodMST.key_order r k d l hr hk hd hl
+
+theorem singleton_limit (m r : ℕ) (hm : 2 ≤ m) (hr : 2 ≤ r) :
+    Filter.Tendsto (fun k : ℕ =>
+      ((m : ℝ)-1) * weight r k 2 / (m * weight r k 1)) Filter.atTop
+      (nhds (factor m)) := by
+  exact @LikelihoodMST.singleton_limit m r hm hr
+
+theorem tour_bound {I E A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
+    [DecidableEq I] [DecidableEq E] [DecidableEq A]
+    (K : E → A → A → ℝ) (hK : Balanced K) (X : J → I → A) (i : I) (u : Tree I E)
+    (h : ∀ j, 0 < mass K (X j) Finset.univ (.join (.here i) u))
+    (m : ℕ) (hm : 2 ≤ m) (blocks : Fin m → Finset I)
+    (hload : ∀ e : E, (Finset.univ.filter fun z =>
+      e ∈ spanEdges (blocks z) (.join (.here i) u)).card ≤ 2)
+    (c : Fin m → ℝ) (hc : ∀ z, c z ≤ loss K X (blocks z) (.join (.here i) u))
+    (out root : ℝ) (hroot : 0 ≤ root)
+    (hmin : ∀ j, out ≤ ∑ z ∈ Finset.univ.erase j, c z) :
+    out ≤ factor m * loss K X Finset.univ (.join (.here i) u) ∧
+    out + root ≤ factor m * (loss K X Finset.univ (.join (.here i) u) + root) := by
+  exact @LikelihoodMST.tour_bound I E A J _ _ _ _ _ _ _ K hK X i u h m hm blocks hload c hc out root hroot hmin
+
+theorem broken_tour {I : Type} [Fintype I] [DecidableEq I]
+    (m : ℕ) (order : Fin m ≃ I) (j : Fin m) :
+    Links id id ((Finset.univ.erase j).image (around order)) (Finset.univ : Finset I) := by
+  exact @LikelihoodMST.broken_tour I _ _ m order j
+
+theorem spanning_bound {I E F A J : Type} [Fintype I] [Fintype E] [Fintype A] [Fintype J]
+    [DecidableEq I] [DecidableEq E] [DecidableEq A]
+    (K : E → A → A → ℝ) (hK : Balanced K) (X : J → I → A) (i : I) (u : Tree I E)
+    (h : ∀ j, 0 < mass K (X j) Finset.univ (.join (.here i) u))
+    (m r k : ℕ) (hm : 2 ≤ m) (hr : 2 ≤ r) (hk : 0 < k)
+    (hrA : r = Fintype.card A) (hkJ : k = Fintype.card J)
+    (order : Fin m ≃ I)
+    (hload : ∀ e : E, (Finset.univ.filter fun z =>
+      e ∈ spanEdges {(around order z).1, (around order z).2} (.join (.here i) u)).card ≤ 2)
+    (hpair : ∀ g : I × I, ∃ p, 0 ≤ p ∧ p ≤ cutoff r ∧ (mismatches X g ≠ 0 → 0 < p) ∧
+      loss K X {g.1, g.2} (.join (.here i) u) = pairCost r k (mismatches X g) p)
+    (W : I × I → ℝ) (hw : ∀ g, W g = weight r k (mismatches X g))
+    (D : Finset (I × I)) (hlinks : Links id id D (Finset.univ : Finset I))
+    (hmin : ∀ H : Finset (I × I), Links id id H (Finset.univ : Finset I) →
+        (∑ g ∈ D, W g) ≤ ∑ g ∈ H, W g)
+    (t' : Tree I F) (K' : F → A → A → ℝ)
+    (hobs : observations t' = (Finset.univ : Finset I).val) (hbal : Balanced K')
+    (hlift : ∀ j, mass K' (X j) Finset.univ t' = ∏ g ∈ D, fittedEntry r k X g j)
+    (root : ℝ) (hroot : 0 ≤ root) :
+    Links id id D (Finset.univ : Finset I) ∧
+    (∀ j, 0 < mass K' (X j) Finset.univ t') ∧
+    loss K' X Finset.univ t' + root ≤
+      factor m * (loss K X Finset.univ (.join (.here i) u) + root) := by
+  exact @LikelihoodMST.spanning_bound I E F A J _ _ _ _ _ _ _ K hK X i u h m r k hm hr hk hrA hkJ order hload hpair W hw D hlinks hmin t' K' hobs hbal hlift root hroot
 
 end LikelihoodMSTChallenge
