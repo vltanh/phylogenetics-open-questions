@@ -61,6 +61,10 @@ public import EditRadius.Visibility
 public import EditRadius.Gaps
 public import EditRadius.Coupled
 public import EditRadius.Pinning
+public import EditRadius.Blocks
+public import EditRadius.Breaks
+public import EditRadius.PrivateBlock
+public import EditRadius.Reduce
 
 @[expose] public noncomputable section
 
