@@ -2,6 +2,7 @@ module
 
 public meta import Lean.Elab.Command
 import all NNISPRGap.Agreement
+import all NNISPRGap.Apply
 import all NNISPRGap.Average
 import all NNISPRGap.Balance
 import all NNISPRGap.BasicEstimates
@@ -27,10 +28,12 @@ import all NNISPRGap.Lift
 import all NNISPRGap.LocalGain
 import all NNISPRGap.LongRun
 import all NNISPRGap.Main
+import all NNISPRGap.MainResult
 import all NNISPRGap.Model
 import all NNISPRGap.Observations
 import all NNISPRGap.Optimizer
 import all NNISPRGap.Parameters
+import all NNISPRGap.Polynomial
 import all NNISPRGap.Population
 import all NNISPRGap.Product
 import all NNISPRGap.Profile
@@ -38,6 +41,7 @@ import all NNISPRGap.Prune
 import all NNISPRGap.Rare
 import all NNISPRGap.Regraft
 import all NNISPRGap.Resample
+import all NNISPRGap.Samples
 import all NNISPRGap.Sampling
 import all NNISPRGap.Scale
 import all NNISPRGap.Scored
@@ -139,3 +143,6 @@ end Audit
 #print axioms NNISPRGapChallenge.log_range
 #print axioms NNISPRGapChallenge.log_gain
 #print axioms NNISPRGapChallenge.mixing_separation
+#print axioms NNISPRGapChallenge.both_weights
+#print axioms NNISPRGapChallenge.joint_separation
+#print axioms NNISPRGapChallenge.fixed_separation

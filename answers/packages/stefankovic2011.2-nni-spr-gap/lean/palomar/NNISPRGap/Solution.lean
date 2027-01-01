@@ -338,4 +338,28 @@ theorem mixing_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
     separated G w (gap q N) := by
   exact @NNISPRGap.mixing_separation Ω E X R _ _ _ _ _ n N G q hN d hd w hw
 
+theorem both_weights {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
+    [Fintype X] [DecidableEq Ω] {n N : ℕ} (G : Construction Ω E X R n) (q : Scale n)
+    (hs : q.s = Real.exp (-q.L)) (ht : 100000*(n:ℝ)*q.H^2 ≤ q.s)
+    (hN : abundant q N) {μ : Ω → Measure (E → ℝ)}
+    (hμ : ∀ x (d : Fin N → X), covered q (G.F x) d (integrated (G.F x) d (μ x))) :
+    failure G q.L μ N ≤ failureBound q N := by
+  exact @NNISPRGap.both_weights Ω E X R _ _ _ _ _ n N G q hs ht hN μ hμ
+
+theorem joint_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
+    [Fintype X] [DecidableEq Ω] {n N : ℕ} (G : Construction Ω E X R n)
+    (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L) (hs : (n:ℝ) ≤ Real.exp (L/100000))
+    (hN : 100000000000*(n:ℝ)^2 ≤ (N:ℝ)*Real.exp (-L)) :
+    failure G L (fun _ => uniformJC E) N ≤
+      Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*n)) := by
+  exact @NNISPRGap.joint_separation Ω E X R _ _ _ _ _ n N G hn L hL hs hN
+
+theorem fixed_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
+    [Fintype X] [DecidableEq Ω] {n : ℕ} (G : Construction Ω E X R n)
+    (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L) (hs : (n:ℝ) ≤ Real.exp (L/100000))
+    {μ : Ω → Measure (E → ℝ)} (hμ : ∀ x, prior (μ x)) :
+    ∀ᶠ N : ℕ in Filter.atTop, failure G L μ N ≤
+      Real.exp (-((N:ℝ)*Real.exp (-L))/(20000000000*n)) := by
+  exact @NNISPRGap.fixed_separation Ω E X R _ _ _ _ _ n G hn L hL hs μ hμ
+
 end NNISPRGapChallenge
