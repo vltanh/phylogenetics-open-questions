@@ -9,6 +9,8 @@ namespace EditRadius
 
 open Finset
 
+section
+
 variable {code : Letter → ℕ} {x y : Text} {s t : Word} {a : Pairs}
   {l m i j n b : ℕ}
 
@@ -178,7 +180,9 @@ private theorem path_of_matching (hs : Reads code x i l s) (ht : Reads code y j 
     · have es : s = [] := List.eq_nil_of_length_eq_zero (by omega)
       have et : t = [] := List.eq_nil_of_length_eq_zero (by omega)
       subst s t
-      exact ⟨0, .nil, by simp [savings, exactPairs] at hz ⊢; omega⟩
+      exact ⟨0, .nil, by simpa [savings, exactPairs] using hz⟩
+
+end
 
 /-- Lemma `lem:matched`. Minimum matching expense equals the edit distance of the encoded words. -/
 theorem matching_distance (code : Letter → ℕ) (inj : Function.Injective code)

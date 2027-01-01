@@ -140,6 +140,46 @@ def ballCount (l m : ℕ) (x : Text) (S : Finset Row) :=
 def enoughRows (k : ℕ) (V : Finset ℕ) (G : Edges) :=
   (k+1)*multiplicity (k+1) (edgeList k V G) + (pairsOf k).card
 
+/-! ### Integer weights for rounding the number of periods -/
+
+abbrev Count (E : ℕ) := Fin (E+1)
+
+def sep (p : ℕ) {E : ℕ} (c e : Count E) := Nat.dist (p*c.val) (p*e.val)
+
+def mass {A : Type} [Fintype A] (w : A → ℕ) := ∑ e, w e
+
+def bill {A : Type} [Fintype A] (w : A → ℕ) (h : A → ℕ) := ∑ e, w e * h e
+
+def sideLaw {E : ℕ} (p l : ℕ) (g w : Count E → ℕ) : Prop :=
+  0 < mass w ∧ mass w ≤ p*(E+1) ∧
+    ∀ c, g c = Nat.dist (p*c.val) l →
+      bill w (sep p c) ≤ mass w * g c ∧
+      (bill w (sep p c) = mass w * g c →
+        ∃ e, 0 < w e ∧ sep p c e = g c + g e)
+
+def rounds {A : Type} [Fintype A] (d : A → A → ℕ) (g w : A → ℕ) : Prop :=
+  0 < mass w ∧ ∀ c,
+    bill w (d c) ≤ mass w * g c ∧
+    (bill w (d c) = mass w * g c → ∃ e, 0 < w e ∧ d c e = g c + g e)
+
+/-! ### Independent rounding and the role of ties -/
+
+def jointMass {ι A : Type} [Fintype ι] (w : ι → A → ℕ) (c : ι → A) :=
+  ∏ i, w i (c i)
+
+def travel {ι A : Type} [Fintype ι] (d : ι → A → A → ℕ) (c e : ι → A) :=
+  ∑ i, d i (c i) (e i)
+
+def penalty {ι A : Type} [Fintype ι] (g : ι → A → ℕ) (c : ι → A) :=
+  ∑ i, g i (c i)
+
+def upperCost {A : Type} (Z : A → Word) (g : A → ℕ) (T : Word) :=
+  sInf (Set.range fun c => lev T (Z c) + g c)
+
+def activeRows {A I : Type} [Fintype A] [Fintype I] (Z : A → Word)
+    (g w : A → ℕ) (T : I → Word) :=
+  univ.filter fun i => bill w (fun e => lev (T i) (Z e)) < mass w * upperCost Z g (T i)
+
 end EditRadius
 
 open EditRadius
@@ -229,6 +269,80 @@ theorem heavy_bound {I K : Type} [Fintype I] [DecidableEq K] (S : Finset I)
     (freq : ∀ i ∈ S, (near i).card ≤ N) (b : ℕ) (A : Finset K)
     (heavy : ∀ a ∈ A, S.card ≤ b * (S.filter fun i => a ∈ near i).card) :
     A.card ≤ b*N := by
+  sorry
+
+theorem adjacent_weights (E p l : ℕ) (hp : 0 < p) (hl : l ≤ p*E) :
+    ∃ w : Count E → ℕ, mass w = p ∧
+      ∀ c : Count E, bill w (sep p c) = p * Nat.dist (p*c.val) l := by
+  sorry
+
+theorem extreme_weights (E p l : ℕ) (hp : 0 < p) (g : Count E → ℕ)
+    (hg : g 0 = l) :
+    ∃ w, sideLaw p l g w := by
+  sorry
+
+theorem combine_weights (E p l : ℕ) (hp : 0 < p) (hl : l ≤ p*E)
+    (g : Count E → ℕ) (hg : g 0 = l)
+    (len : ∀ c, Nat.dist (p*c.val) l ≤ g c) :
+    ∃ w, rounds (sep p) g w ∧ mass w ≤ 2*p^2*(E+1)^2 := by
+  sorry
+
+theorem power_weights (A U : Word) (E : ℕ) (hu : 0 < U.length)
+    (len : A.length ≤ U.length*E) :
+    ∃ w : Count E → ℕ,
+      rounds (sep U.length) (fun c => lev A (copies U c.val)) w ∧
+      mass w ≤ 2*U.length^2*(E+1)^2 := by
+  sorry
+
+theorem pair_count (k : ℕ) : (pairsOf k).card = k.choose 2 := by
+  sorry
+
+theorem clique_iff (k : ℕ) (V : Finset ℕ) (G : Edges)
+    (symm : ∀ i j, (i,j) ∈ G → (j,i) ∈ G)
+    (irref : ∀ i, (i,i) ∉ G) :
+    picked k V G ↔
+      ∃ S ⊆ V, S.card = k ∧ ∀ i ∈ S, ∀ j ∈ S, i ≠ j → (i,j) ∈ G := by
+  sorry
+
+theorem joint_weights {ι A : Type} [Fintype ι] [Fintype A] [DecidableEq ι]
+    (d : ι → A → A → ℕ) (g w : ι → A → ℕ)
+    (h : ∀ i, rounds (d i) (g i) (w i)) :
+    mass (jointMass w) = ∏ i, mass (w i) ∧
+    rounds (travel d) (penalty g) (jointMass w) := by
+  sorry
+
+theorem same_cost {A : Type} [Fintype A] [Nonempty A] (Z : A → Word)
+    (d : A → A → ℕ) (g w : A → ℕ) (law : rounds d g w)
+    (near : ∀ c e, lev (Z c) (Z e) ≤ d c e)
+    (T Y : Word) (placement : ∀ c, lev Y (Z c) ≤ g c) :
+    let B := upperCost Z g T
+    let M := bill w (fun e => lev T (Z e))
+    lev T Y ≤ B ∧ M ≤ mass w * B ∧
+      (M = mass w * B → lev T Y = B) := by
+  sorry
+
+theorem median_pivot {A I K : Type} [Fintype A] [Nonempty A] [Fintype I]
+    [DecidableEq K] (Z : A → Word) (d : A → A → ℕ)
+    (g w : A → ℕ) (law : rounds d g w)
+    (near : ∀ c e, lev (Z c) (Z e) ≤ d c e)
+    (T : I → Word) (X : Word) (placement : ∀ c, lev X (Z c) ≤ g c)
+    (opt : ∀ Y, ∑ i, lev (T i) X ≤ ∑ i, lev (T i) Y)
+    (C Q r : ℕ) (hg : ∀ c, g c ≤ C) (hw : mass w ≤ Q)
+    (keys : I → Finset K) (parts : Finset K) (size : parts.card ≤ r)
+    (exactAway : ∀ i, Disjoint parts (keys i) → upperCost Z g (T i) ≤ lev (T i) X)
+    (hn : (activeRows Z g w T).Nonempty) :
+    ∃ a ∈ parts,
+      (activeRows Z g w T).card ≤
+        2*C*Q*r*((activeRows Z g w T).filter fun i => a ∈ keys i).card := by
+  sorry
+
+theorem no_signal {A I : Type} [Fintype A] [Nonempty A] [Fintype I]
+    (Z : A → Word) (d : A → A → ℕ)
+    (g w : A → ℕ) (law : rounds d g w)
+    (near : ∀ c e, lev (Z c) (Z e) ≤ d c e)
+    (T : I → Word) (he : activeRows Z g w T = ∅) (X Y : Word)
+    (px : ∀ c, lev X (Z c) ≤ g c) (py : ∀ c, lev Y (Z c) ≤ g c) :
+    ∀ i, lev (T i) X = lev (T i) Y := by
   sorry
 
 end EditRadiusChallenge

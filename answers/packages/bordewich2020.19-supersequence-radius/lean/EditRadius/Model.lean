@@ -140,4 +140,44 @@ def ballCount (l m : ℕ) (x : Text) (S : Finset Row) :=
 def enoughRows (k : ℕ) (V : Finset ℕ) (G : Edges) :=
   (k+1)*multiplicity (k+1) (edgeList k V G) + (pairsOf k).card
 
+/-! ### Integer weights for rounding the number of periods -/
+
+abbrev Count (E : ℕ) := Fin (E+1)
+
+def sep (p : ℕ) {E : ℕ} (c e : Count E) := Nat.dist (p*c.val) (p*e.val)
+
+def mass {A : Type} [Fintype A] (w : A → ℕ) := ∑ e, w e
+
+def bill {A : Type} [Fintype A] (w : A → ℕ) (h : A → ℕ) := ∑ e, w e * h e
+
+def sideLaw {E : ℕ} (p l : ℕ) (g w : Count E → ℕ) : Prop :=
+  0 < mass w ∧ mass w ≤ p*(E+1) ∧
+    ∀ c, g c = Nat.dist (p*c.val) l →
+      bill w (sep p c) ≤ mass w * g c ∧
+      (bill w (sep p c) = mass w * g c →
+        ∃ e, 0 < w e ∧ sep p c e = g c + g e)
+
+def rounds {A : Type} [Fintype A] (d : A → A → ℕ) (g w : A → ℕ) : Prop :=
+  0 < mass w ∧ ∀ c,
+    bill w (d c) ≤ mass w * g c ∧
+    (bill w (d c) = mass w * g c → ∃ e, 0 < w e ∧ d c e = g c + g e)
+
+/-! ### Independent rounding and the role of ties -/
+
+def jointMass {ι A : Type} [Fintype ι] (w : ι → A → ℕ) (c : ι → A) :=
+  ∏ i, w i (c i)
+
+def travel {ι A : Type} [Fintype ι] (d : ι → A → A → ℕ) (c e : ι → A) :=
+  ∑ i, d i (c i) (e i)
+
+def penalty {ι A : Type} [Fintype ι] (g : ι → A → ℕ) (c : ι → A) :=
+  ∑ i, g i (c i)
+
+def upperCost {A : Type} (Z : A → Word) (g : A → ℕ) (T : Word) :=
+  sInf (Set.range fun c => lev T (Z c) + g c)
+
+def activeRows {A I : Type} [Fintype A] [Fintype I] (Z : A → Word)
+    (g w : A → ℕ) (T : I → Word) :=
+  univ.filter fun i => bill w (fun e => lev (T i) (Z e)) < mass w * upperCost Z g (T i)
+
 end EditRadius

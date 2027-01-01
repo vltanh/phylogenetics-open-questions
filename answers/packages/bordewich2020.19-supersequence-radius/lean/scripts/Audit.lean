@@ -7,14 +7,21 @@ import all EditRadius.Cuts
 import all EditRadius.Densities
 import all EditRadius.Discard
 import all EditRadius.Distance
+import all EditRadius.Extreme
+import all EditRadius.Floor
 import all EditRadius.Grant
+import all EditRadius.Independent
 import all EditRadius.Matching
 import all EditRadius.Metric
 import all EditRadius.Model
+import all EditRadius.Powers
 import all EditRadius.Reward
+import all EditRadius.Signal
+import all EditRadius.Simple
 import all EditRadius.Slide
 import all EditRadius.Solution
 import all EditRadius.Strings
+import all EditRadius.Ties
 
 /-! Inspect every local declaration, including auxiliary and private declarations. -/
 
@@ -60,3 +67,13 @@ end Audit
 #print axioms EditRadiusChallenge.diameter_bound
 #print axioms EditRadiusChallenge.group_support
 #print axioms EditRadiusChallenge.heavy_bound
+#print axioms EditRadiusChallenge.adjacent_weights
+#print axioms EditRadiusChallenge.extreme_weights
+#print axioms EditRadiusChallenge.combine_weights
+#print axioms EditRadiusChallenge.power_weights
+#print axioms EditRadiusChallenge.pair_count
+#print axioms EditRadiusChallenge.clique_iff
+#print axioms EditRadiusChallenge.joint_weights
+#print axioms EditRadiusChallenge.same_cost
+#print axioms EditRadiusChallenge.median_pivot
+#print axioms EditRadiusChallenge.no_signal

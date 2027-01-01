@@ -6,6 +6,13 @@ public import EditRadius.Distance
 public import EditRadius.Matching
 public import EditRadius.Discard
 public import EditRadius.Densities
+public import EditRadius.Floor
+public import EditRadius.Extreme
+public import EditRadius.Powers
+public import EditRadius.Simple
+public import EditRadius.Independent
+public import EditRadius.Ties
+public import EditRadius.Signal
 
 @[expose] public noncomputable section
 
@@ -97,5 +104,79 @@ theorem heavy_bound {I K : Type} [Fintype I] [DecidableEq K] (S : Finset I)
     (heavy : ∀ a ∈ A, S.card ≤ b * (S.filter fun i => a ∈ near i).card) :
     A.card ≤ b*N := by
   exact @EditRadius.heavy_bound I K _ _ S hn near N freq b A heavy
+
+theorem adjacent_weights (E p l : ℕ) (hp : 0 < p) (hl : l ≤ p*E) :
+    ∃ w : Count E → ℕ, mass w = p ∧
+      ∀ c : Count E, bill w (sep p c) = p * Nat.dist (p*c.val) l := by
+  exact @EditRadius.adjacent_weights E p l hp hl
+
+theorem extreme_weights (E p l : ℕ) (hp : 0 < p) (g : Count E → ℕ)
+    (hg : g 0 = l) :
+    ∃ w, sideLaw p l g w := by
+  exact @EditRadius.extreme_weights E p l hp g hg
+
+theorem combine_weights (E p l : ℕ) (hp : 0 < p) (hl : l ≤ p*E)
+    (g : Count E → ℕ) (hg : g 0 = l)
+    (len : ∀ c, Nat.dist (p*c.val) l ≤ g c) :
+    ∃ w, rounds (sep p) g w ∧ mass w ≤ 2*p^2*(E+1)^2 := by
+  exact @EditRadius.combine_weights E p l hp hl g hg len
+
+theorem power_weights (A U : Word) (E : ℕ) (hu : 0 < U.length)
+    (len : A.length ≤ U.length*E) :
+    ∃ w : Count E → ℕ,
+      rounds (sep U.length) (fun c => lev A (copies U c.val)) w ∧
+      mass w ≤ 2*U.length^2*(E+1)^2 := by
+  exact @EditRadius.power_weights A U E hu len
+
+theorem pair_count (k : ℕ) : (pairsOf k).card = k.choose 2 := by
+  exact @EditRadius.pair_count k
+
+theorem clique_iff (k : ℕ) (V : Finset ℕ) (G : Edges)
+    (symm : ∀ i j, (i,j) ∈ G → (j,i) ∈ G)
+    (irref : ∀ i, (i,i) ∉ G) :
+    picked k V G ↔
+      ∃ S ⊆ V, S.card = k ∧ ∀ i ∈ S, ∀ j ∈ S, i ≠ j → (i,j) ∈ G := by
+  exact @EditRadius.clique_iff k V G symm irref
+
+theorem joint_weights {ι A : Type} [Fintype ι] [Fintype A] [DecidableEq ι]
+    (d : ι → A → A → ℕ) (g w : ι → A → ℕ)
+    (h : ∀ i, rounds (d i) (g i) (w i)) :
+    mass (jointMass w) = ∏ i, mass (w i) ∧
+    rounds (travel d) (penalty g) (jointMass w) := by
+  exact @EditRadius.joint_weights ι A _ _ _ d g w h
+
+theorem same_cost {A : Type} [Fintype A] [Nonempty A] (Z : A → Word)
+    (d : A → A → ℕ) (g w : A → ℕ) (law : rounds d g w)
+    (near : ∀ c e, lev (Z c) (Z e) ≤ d c e)
+    (T Y : Word) (placement : ∀ c, lev Y (Z c) ≤ g c) :
+    let B := upperCost Z g T
+    let M := bill w (fun e => lev T (Z e))
+    lev T Y ≤ B ∧ M ≤ mass w * B ∧
+      (M = mass w * B → lev T Y = B) := by
+  exact @EditRadius.same_cost A _ _ Z d g w law near T Y placement
+
+theorem median_pivot {A I K : Type} [Fintype A] [Nonempty A] [Fintype I]
+    [DecidableEq K] (Z : A → Word) (d : A → A → ℕ)
+    (g w : A → ℕ) (law : rounds d g w)
+    (near : ∀ c e, lev (Z c) (Z e) ≤ d c e)
+    (T : I → Word) (X : Word) (placement : ∀ c, lev X (Z c) ≤ g c)
+    (opt : ∀ Y, ∑ i, lev (T i) X ≤ ∑ i, lev (T i) Y)
+    (C Q r : ℕ) (hg : ∀ c, g c ≤ C) (hw : mass w ≤ Q)
+    (keys : I → Finset K) (parts : Finset K) (size : parts.card ≤ r)
+    (exactAway : ∀ i, Disjoint parts (keys i) → upperCost Z g (T i) ≤ lev (T i) X)
+    (hn : (activeRows Z g w T).Nonempty) :
+    ∃ a ∈ parts,
+      (activeRows Z g w T).card ≤
+        2*C*Q*r*((activeRows Z g w T).filter fun i => a ∈ keys i).card := by
+  exact @EditRadius.median_pivot A I K _ _ _ _ Z d g w law near T X placement opt C Q r hg hw keys parts size exactAway hn
+
+theorem no_signal {A I : Type} [Fintype A] [Nonempty A] [Fintype I]
+    (Z : A → Word) (d : A → A → ℕ)
+    (g w : A → ℕ) (law : rounds d g w)
+    (near : ∀ c e, lev (Z c) (Z e) ≤ d c e)
+    (T : I → Word) (he : activeRows Z g w T = ∅) (X Y : Word)
+    (px : ∀ c, lev X (Z c) ≤ g c) (py : ∀ c, lev Y (Z c) ≤ g c) :
+    ∀ i, lev (T i) X = lev (T i) Y := by
+  exact @EditRadius.no_signal A I _ _ _ Z d g w law near T he X Y px py
 
 end EditRadiusChallenge
