@@ -17,6 +17,7 @@ private theorem weighted_cuts {D : Classes Observed Split} (hD : fiveClasses D) 
   congr 1
   exact_mod_cast score_cut x
 
+/-- **Proposition 9** (`prop:moves`). Fit and pattern witnesses for every strict comparison on the five-leaf core. -/
 theorem edit_five {D : Classes Observed Split} (hD : fiveClasses D)
     {x y : Row} (h : coreScore (shape y) < coreScore (shape x)) (q : Scale 5) :
     edit D q (report5 x) (report5 y) := by

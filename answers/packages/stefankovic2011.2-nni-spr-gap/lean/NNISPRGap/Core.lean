@@ -52,6 +52,7 @@ private theorem core_cases :
       coreAssertions ({{a, b}, {c, d}} : Core) := by
   decide
 
+/-- **Lemma 1** (`lem:core`). Five-leaf strict NNI trap with a one-leaf move to the minimum. -/
 theorem five_leaf_trap :
     validCore trap ∧ validCore mode ∧
     coreScore trap = 11 ∧ coreScore mode = 10 ∧ leafSPR trap mode ∧
@@ -69,6 +70,7 @@ theorem five_leaf_trap :
     obtain ⟨a, b, c, d, hab, hcd, hd, rfl⟩ := valid_core_representation T hT
     exact (core_cases a b c d hab hcd hd).2.1 hmove
 
+/-- **Lemma 1** (`lem:core`). Strictly decreasing leaf moves from every nonoptimal core. -/
 theorem five_leaf_two_step_descent (T : Core) (h : validCore T) (hT : T ≠ mode) :
     (leafSPR T mode ∧ coreScore mode < coreScore T) ∨
       (validCore bridge ∧ leafSPR T bridge ∧ leafSPR bridge mode ∧

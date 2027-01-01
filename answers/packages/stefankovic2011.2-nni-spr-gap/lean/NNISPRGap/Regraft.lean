@@ -47,6 +47,7 @@ private theorem loss {E : Type} [Fintype E] {n : ℕ} (q : Scale n)
   exact le_trans (show 1 - 2*q.H ≤ (1-q.H) * (1-q.H) by nlinarith [sq_nonneg q.H])
     (mul_le_mul h₁ h₂ (by linarith) (by linarith))
 
+/-- **Equation 8** (`eq:projection`). Comparison for a constant clade through an assignment projection and JC edge suppression. -/
 theorem projection_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
     (hm : Fintype.card E ≤ 2*n) {f g : Report E X} {x : X} {a b : E → ℝ}
     (ha : legal a) (hb : legal b) (hB : total b ≤ q.H) (h : projection f g q.s a b x) :

@@ -8,6 +8,7 @@ namespace NNISPRGap
 
 open scoped Classical
 
+/-- **Lemma 6** (`lem:ratios`). Log-ratio estimate for a constant relative pattern. -/
 theorem constant_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
     {f g : Report E X} {x : X} (hf : isolated f x 0) (hg : g 0 = x)
     {a b : E → ℝ} (ha : legal a) (hb : legal b) (hA : total a ≤ q.H)
@@ -28,6 +29,7 @@ theorem constant_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
       linarith only [mul_le_mul_of_nonneg_left hhalf q.spos.le]
     _ ≤ _ := mul_le_mul_of_nonneg_right (Real.add_one_le_exp _) (by linarith only [hhalf])
 
+/-- **Lemma 6** (`lem:ratios`). Log-ratio estimate for a retained display. -/
 theorem retained_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
     {f g : Report E X} {x : X} {a b : E → ℝ} (ha : legal a) (hb : legal b)
     (hl : ∀ e, q.δ ≤ a e) (hA : total a ≤ q.H) (hB : total b ≤ q.H)

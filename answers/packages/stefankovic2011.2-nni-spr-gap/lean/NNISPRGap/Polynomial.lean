@@ -10,6 +10,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Theorem A** (`ext:joint`). Separation under uniform change coordinates in the polynomial sample regime given the construction data. -/
 theorem joint_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
     [Fintype X] [DecidableEq Ω] {n N : ℕ} (G : Construction Ω E X R n)
     (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L) (hs : (n:ℝ) ≤ Real.exp (L/100000))

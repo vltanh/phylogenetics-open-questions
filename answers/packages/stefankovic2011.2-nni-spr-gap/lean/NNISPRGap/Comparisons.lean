@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Construction
+public import NNISPRGap.Model
 public import NNISPRGap.LocalGain
 public import NNISPRGap.Budget
 
@@ -8,6 +8,7 @@ public import NNISPRGap.Budget
 
 namespace NNISPRGap
 
+/-- **Equation 11** (`eq:improve`). Absolute log-weight range for a covered target. -/
 theorem log_range {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [Fintype X]
     {n N : ℕ} (G : Construction Ω E X R n) (q : Scale n) (hN : abundant q N)
     {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}
@@ -36,6 +37,7 @@ theorem log_range {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [Fintyp
   unfold potential
   linarith only [hu, hl]
 
+/-- **Equation 11** (`eq:improve`). Log-weight improvement for any covered target. -/
 theorem log_gain {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [Fintype X]
     {n N : ℕ} (G : Construction Ω E X R n) (q : Scale n) (hN : abundant q N)
     {d : Fin N → X} (hd : good G.D q d) {w : Distribution Ω}

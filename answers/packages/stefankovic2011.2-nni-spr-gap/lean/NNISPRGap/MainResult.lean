@@ -11,6 +11,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Main theorem** (`thm:main`). Eventual separation under full-support priors for a family with the stated move and split witnesses. -/
 theorem fixed_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
     [Fintype X] [DecidableEq Ω] {n : ℕ} (G : Construction Ω E X R n)
     (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L) (hs : (n:ℝ) ≤ Real.exp (L/100000))

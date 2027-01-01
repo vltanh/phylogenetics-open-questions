@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Sampling
+public import NNISPRGap.Model
 public import NNISPRGap.Boxes
 
 @[expose] public noncomputable section
@@ -11,6 +11,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Lemma 10** (`lem:integrate`). Uniform positive prior mass by compactness. -/
 theorem interior_boxes {E : Type} [Fintype E] {μ : Measure (E → ℝ)} [IsFiniteMeasure μ]
     (h : fullSupport μ) {r : ℝ} (hr : r ∈ Set.Ico (0:ℝ) 1) :
     ∃ v : ℝ, 0 < v ∧ ∀ a, legal a → v ≤ μ.real (box a r) := by

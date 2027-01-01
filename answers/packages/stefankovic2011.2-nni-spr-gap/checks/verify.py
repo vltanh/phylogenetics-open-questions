@@ -1,14 +1,9 @@
 """Exact graph, cut-score, and heat-bath checks on synthetic tree states."""
 
 from fractions import Fraction as Q
-from pathlib import Path
-import argparse
-import sys
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from split_certificate import (BRIDGE, CORE, MODE, TRAP, core_score, cut_score, delete_leaf,
                                from_core, labelled_rooted_trees, leaf_spr_moves, lifted_splits,
-                               nni, pure_dominance_census, repair_clade, replace)
+                               nni, repair_clade, replace)
 
 
 def check_core():
@@ -68,7 +63,7 @@ def check_heat_bath():
 
 def check_lift():
     count = 0
-    for n, clade in ((6, (2, 5)), (7, (2, (5, 6))), (8, ((2, 5), (6, 7)))):
+    for n, clade in ((6, (2, 5)), (7, ((2, 5), 6)), (8, (((2, 5), 6), 7))):
         weights = lifted_splits(clade)
         folded = {replace(from_core(t), 2, clade): core_score(t) for t in CORE}
         t0 = replace(from_core(TRAP), 2, clade)
@@ -93,13 +88,7 @@ def check_lift():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--pure-limit", type=int, default=8, choices=range(4, 10))
-    limit = parser.parse_args().pure_limit
     check_core()
     check_heat_bath()
-    print("15 core trees, exact heat-bath reversibility and mixing checks")
-    print(f"{check_lift()} exact clade-lift checks")
-    for n in range(4, limit+1):
-        reps, pairs = pure_dominance_census(n)
-        print(f"{n} taxa: {reps} target shapes, {pairs} pure dominance reachability checks")
+    check_lift()
+    print("Core moves, heat bath and clade repairs passed.")

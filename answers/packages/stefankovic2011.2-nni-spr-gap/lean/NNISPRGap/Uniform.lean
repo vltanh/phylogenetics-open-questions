@@ -31,6 +31,7 @@ private theorem box_width {x : ℝ} (hx : 0 < x) :
       (inv_le_inv₀ (Real.exp_pos _) (by positivity)).mpr (Real.add_one_le_exp _)
     _ = _ := by field_simp; ring
 
+/-- **Equation 14** (`eq:budget`). Explicit integrated-weight coverage for independent uniform JC coordinates. -/
 theorem uniform_covered {E X : Type} [Fintype E] [Fintype X] {n N : ℕ} (q : Scale n)
     (h : q.s = Real.exp (-q.L)) (hm : Fintype.card E ≤ 2*n) (hN : abundant q N)
     (f : Report E X) (d : Fin N → X) :

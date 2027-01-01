@@ -10,6 +10,7 @@ namespace NNISPRGap
 
 open MeasureTheory
 
+/-- **Lemma 13** (`lem:fast`). Cubic mixing bound for the regrafting heat bath. -/
 theorem fast {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n D : ℕ}
     {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
     (hn : 0 < n) (hD : 0 < D) (hw : ∀ x, 0 < w x)

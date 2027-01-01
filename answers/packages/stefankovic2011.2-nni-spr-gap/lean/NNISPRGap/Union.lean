@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Failures
+public import NNISPRGap.Model
 public import NNISPRGap.Chernoff
 
 @[expose] public noncomputable section

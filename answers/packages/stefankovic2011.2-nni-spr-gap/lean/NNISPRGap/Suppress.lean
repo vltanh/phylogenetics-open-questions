@@ -24,6 +24,7 @@ private theorem collapse_update {E : Type} {B : Finset E} {i j : E}
     simp [zeroOn, joinAt, hi, hij]
   · simp [zeroOn, joinAt, he, hei, hej]
 
+/-- **Equation 8** (`eq:projection`). Marginalization by merging the increments on an exposed path. -/
 theorem collapse_site {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     {B : Finset E} {i j : E} (hi : i ∉ B) (hj : j ∈ B) (g : Report E X) (x : X) :
     site (fun z => g (zeroOn B (joinAt i j z))) a x =

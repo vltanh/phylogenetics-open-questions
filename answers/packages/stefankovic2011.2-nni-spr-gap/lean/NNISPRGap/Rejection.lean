@@ -1,11 +1,12 @@
 module
 
-public import NNISPRGap.Construction
+public import NNISPRGap.Model
 
 @[expose] public noncomputable section
 
 namespace NNISPRGap
 
+/-- **Theorem B** (`ext:metropolis`). Stochasticity and stationarity after Metropolis acceptance or rejection. -/
 theorem metropolis_stationary {Ω : Type} [Fintype Ω] [DecidableEq Ω]
     {w : Distribution Ω} {Q : Kernel Ω} (hw : ∀ x, 0 < w x) (hQ : stochastic Q)
     (hs : ∀ x y, Q x y = Q y x) :

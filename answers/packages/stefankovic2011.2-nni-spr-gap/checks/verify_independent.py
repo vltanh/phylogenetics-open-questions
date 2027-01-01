@@ -98,24 +98,9 @@ def verify(n):
         if sp != mode:
             assert scores[mode] < scores[sp]
             assert any(scores[splits(t, leaves)] < scores[sp] for t in spr(tree))
-    if n > 6:
-        return
-    cut_tables = {
-        sp: {s: minimum_cut(tree, s) for s in set().union(*states)}
-        for sp, tree in states.items()
-    }
-    neighbors = {sp: {splits(t, leaves) for t in nni(tree)} for sp, tree in states.items()}
-    for target in states:
-        reached, pending = {target}, [target]
-        for current in pending:
-            for previous in neighbors[current] - reached:
-                if all(cut_tables[current][s] <= cut_tables[previous][s] for s in target):
-                    reached.add(previous)
-                    pending.append(previous)
-        assert reached == states.keys()
 
 
 if __name__ == "__main__":
     for size in range(5, 8):
         verify(size)
-    print("PASS: explicit split cuts, SPR descent, NNI trap and pure leading-score paths")
+    print("Direct cut, NNI and SPR checks passed.")

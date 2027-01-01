@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.BlockLaw
+public import NNISPRGap.Model
 public import NNISPRGap.Index
 
 @[expose] public noncomputable section

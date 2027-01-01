@@ -45,6 +45,7 @@ theorem floor_legal {E : Type} {a : E → ℝ} {δ : ℝ} (ha : legal a)
     · exact (mul_le_of_le_one_left (by positivity) hd).trans
         (div_le_div_of_nonneg_right (le_max_left _ _) (by norm_num))
 
+/-- **Equation 9** (`eq:box`). Integrated weight compared with a maximizing fit by a box of prior mass. -/
 theorem compare_integral {E X : Type} [Fintype E] [Fintype X] {N : ℕ}
     (f : Report E X) (d : Fin N → X) {μ : Measure (E → ℝ)} [IsProbabilityMeasure μ]
     (hμ : ∀ᵐ a ∂μ, legal a) {r v : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1)

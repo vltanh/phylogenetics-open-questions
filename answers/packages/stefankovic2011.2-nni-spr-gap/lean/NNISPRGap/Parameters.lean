@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Scale
+public import NNISPRGap.Model
 
 @[expose] public noncomputable section
 
@@ -63,6 +63,7 @@ private theorem scale_error {n : ℕ} {L : ℝ} (hL : 1000000 ≤ L)
       rw [← exp_zero]
       exact scale_mul_exp (by norm_num) (by linarith only [hL])
 
+/-- **Lemma 3** (`lem:scale`). Simultaneous exponential estimates controlling all branch coordinates. -/
 theorem scale_exists {n : ℕ} (hn : 5 ≤ n) {L : ℝ} (hL : 1000000 ≤ L)
     (h : (n:ℝ) ≤ Real.exp (L/100000)) :
     ∃ q : Scale n, q.s = Real.exp (-L) ∧ q.L = L ∧

@@ -13,6 +13,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Theorem B** (`ext:metropolis`). Quartic mixing bound for the single-proposal regrafting chain. -/
 theorem metropolis_mixes {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n D : ℕ}
     {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
     (hn : 0 < n) (hD : 0 < D) (hw : ∀ x, 0 < w x)

@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Table
+public import NNISPRGap.Model
 public import NNISPRGap.Core
 
 @[expose] public noncomputable section

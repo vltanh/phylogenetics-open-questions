@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Weights
+public import NNISPRGap.Model
 public import NNISPRGap.BasicEstimates
 
 @[expose] public noncomputable section

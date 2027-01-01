@@ -10,6 +10,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Lemma 6** (`lem:ratios`). Log-ratio estimate for an active character. -/
 theorem scored_site {E X : Type} [Fintype E] {n : ℕ} (q : Scale n)
     {f g : Report E X} {x : X} {a b : E → ℝ} (ha : legal a) (hb : legal b)
     (hA : total a ≤ q.H) (hB : total b ≤ q.H)

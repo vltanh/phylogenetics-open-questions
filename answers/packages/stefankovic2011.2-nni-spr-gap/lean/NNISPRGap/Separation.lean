@@ -26,6 +26,7 @@ private theorem escape_time {n t : ℕ} {g : ℝ} (hn : 1 ≤ (n : ℝ))
       rw [Real.exp_neg, mul_inv_le_iff₀ (Real.exp_pos _)]
       linarith only [hn, hn₂, hg, Real.add_one_le_exp (g / 2)]
 
+/-- **Main theorem** (`thm:main`). Simultaneous total variation estimates for every covered target on the frequency event. -/
 theorem mixing_separation {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
     [Fintype X] [DecidableEq Ω] {n N : ℕ}
     (G : Construction Ω E X R n) (q : Scale n) (hN : abundant q N)

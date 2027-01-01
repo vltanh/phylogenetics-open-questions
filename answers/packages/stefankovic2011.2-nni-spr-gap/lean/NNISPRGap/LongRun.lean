@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Weights
+public import NNISPRGap.Model
 public import NNISPRGap.Support
 public import NNISPRGap.BasicEstimates
 
@@ -15,6 +15,7 @@ theorem eventual_abundance {n : ℕ} (q : Scale n) :
   exact (tendsto_natCast_atTop_atTop.atTop_mul_const q.spos).eventually
     (Filter.eventually_ge_atTop (100000000000 * (n:ℝ)^2))
 
+/-- **Lemma 10** (`lem:integrate`). Uniform coverage of all data at fixed scale by a full-support prior. -/
 theorem eventual_integral {E X : Type} [Fintype E] [Fintype X] {n : ℕ} (q : Scale n)
     (hm : Fintype.card E ≤ 2*n) {μ : Measure (E → ℝ)} (hμ : prior μ) :
     ∀ᶠ N : ℕ in Filter.atTop, ∀ (f : Report E X) (d : Fin N → X),

@@ -30,6 +30,7 @@ private theorem flips_pair {e f : Branch} (hne : e ≠ f) {t : Letter} (ht : t �
     simp [pulse, hne, ht]
   · by_cases hk : j = f <;> simp [pulse, hj, hk, ht, hne.symm]
 
+/-- **Lemma 1** (`lem:core`). The minimum numbers of changes realizing the generating classes on a five-leaf tree. -/
 theorem exact_cuts (x y : Row) (i : Split) {u : Observed} (hu : group5 i u) (s : ℝ) :
     cutRealization (report5 x) (report5 y) s (fun _ => s) u (cut5 x i) (cut5 y i) := by
   obtain ⟨t, ht, rfl⟩ := hu

@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Site
+public import NNISPRGap.Model
 
 @[expose] public noncomputable section
 
@@ -47,6 +47,7 @@ theorem site_witness {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
   exact Finset.single_le_sum (fun u _ => (assignment_law ha).1 u)
     (Finset.mem_filter.mpr ⟨Finset.mem_univ z, h⟩)
 
+/-- **Lemma 2** (`lem:site`). Multiplicative comparison of sites under a change of fit. -/
 theorem compare_site {E X : Type} [Fintype E] {a b : E → ℝ} (ha : legal a)
     (f : Report E X) (x : X) {r : ℝ} (hr : 0 ≤ r)
     (h : ∀ e c, r * change (a e) c ≤ change (b e) c) :

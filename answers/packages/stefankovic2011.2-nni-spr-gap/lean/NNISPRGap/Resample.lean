@@ -61,6 +61,7 @@ theorem resample {E : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
       ∑ z, massAt a z * g z := by
   simpa using change_edge ha i (a i) g
 
+/-- **Lemma 2** (`lem:site`). Uniform point-mass bound from resampling one readable edge. -/
 theorem edge_bound {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     {f : Report E X} (hf : reads f) (x : X) (i : E) :
     site f a x ≤ 1 - a i := by

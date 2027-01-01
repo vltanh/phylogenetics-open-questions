@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Observations
+public import NNISPRGap.Model
 public import NNISPRGap.BasicEstimates
 
 @[expose] public noncomputable section
@@ -32,6 +32,7 @@ private theorem varied_tally_le {X R : Type} [Fintype R] {N : ℕ}
   · rw [ite_eq_right hx]
     exact add_nonneg (Finset.sum_nonneg hpos) ho
 
+/-- **Equation 3** (`eq:counts`). Total number of nonconstant reports on the frequency event. -/
 theorem varied_count {X R : Type} [Fintype R] {n N : ℕ} {D : Classes X R}
     (q : Scale n) (hr : Fintype.card R ≤ 2*n) {d : Fin N → X} (hd : good D q d) :
     tally (fun x => x ≠ D.o) d ≤ 4*(n:ℝ)*N*q.s := by

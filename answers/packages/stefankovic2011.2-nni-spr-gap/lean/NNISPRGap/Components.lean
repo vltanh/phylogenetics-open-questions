@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Specification
+public import NNISPRGap.Model
 public import NNISPRGap.Pendant
 
 @[expose] public noncomputable section

@@ -42,6 +42,7 @@ private theorem heat_difference {Ω : Type} [Fintype Ω] {n : ℕ}
   rw [Finset.sum_comm]
   simp only [ite_mul, zero_mul, mul_assoc]
 
+/-- **Equation 12** (`eq:drift`). Expected log-weight improvement for the heat bath. -/
 theorem log_drift {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ}
     {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
     (hn : 0 < n) (hw : ∀ x, 0 < w x) (hk : blocks n k) (hg : 0 < g)

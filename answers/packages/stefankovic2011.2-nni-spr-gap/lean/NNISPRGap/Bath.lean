@@ -10,6 +10,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Lemma 12** (`lem:drift`). Heat-bath transition and stationarity from the weighted block description. -/
 theorem heat_chain {Ω : Type} [Fintype Ω] {n : ℕ}
     {w : Distribution Ω} {k : Finset Ω → ℝ}
     (hw : ∀ x, 0 < w x) (hk : blocks n k) :

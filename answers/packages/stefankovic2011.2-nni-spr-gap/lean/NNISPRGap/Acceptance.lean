@@ -38,6 +38,7 @@ private theorem metropolis_difference {Ω : Type} [Fintype Ω] [DecidableEq Ω]
   unfold potential
   ring
 
+/-- **Equation 15** (`eq:metrodrift`). Expected log-weight drift with a single uniform proposal. -/
 theorem metropolis_drift {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ}
     {w : Distribution Ω} {k : Finset Ω → ℝ} {z : Ω} {g : ℝ}
     (hn : 0 < n) (hw : ∀ x, 0 < w x) (hk : blocks n k) (hg : 0 < g)

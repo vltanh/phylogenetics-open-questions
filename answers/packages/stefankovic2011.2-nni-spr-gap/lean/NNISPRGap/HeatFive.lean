@@ -11,6 +11,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Lemma 12** (`lem:drift`). Normalization and size conditions for the SPR cut probabilities on five leaves. -/
 theorem concrete_blocks : blocks 5 cuts5 := by
   refine ⟨cuts_nonneg, ?_, ?_⟩
   · intro x

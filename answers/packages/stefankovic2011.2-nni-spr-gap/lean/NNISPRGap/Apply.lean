@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Samples
+public import NNISPRGap.Model
 public import NNISPRGap.Separation
 public import NNISPRGap.Uniform
 public import NNISPRGap.Concentration

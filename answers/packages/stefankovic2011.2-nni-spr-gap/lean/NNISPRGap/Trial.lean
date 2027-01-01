@@ -11,6 +11,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Lemma 5** (`lem:fit`). Profile lower bound from the constant trial fit. -/
 theorem trial_peak {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Classes X R}
     (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hm : Fintype.card E ≤ 2*n)
     {d : Fin N → X} (hd : good D q d) {f : Report E X} (hf : regular n D f) :

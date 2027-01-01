@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Source
+public import NNISPRGap.Model
 public import NNISPRGap.BasicEstimates
 public import NNISPRGap.Parameters
 

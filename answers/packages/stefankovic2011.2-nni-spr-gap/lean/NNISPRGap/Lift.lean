@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Construction
+public import NNISPRGap.Model
 public import NNISPRGap.Core
 
 @[expose] public noncomputable section
@@ -11,6 +11,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Proposition 9** (`prop:moves`). Improving moves and trap comparisons from core and repair witnesses. -/
 theorem local_edits {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
     {n : ℕ} (G : Construction Ω E X R n) (q : Scale n) :
     edit G.D q (G.F (G.lift trap)) (G.F (G.lift mode)) ∧

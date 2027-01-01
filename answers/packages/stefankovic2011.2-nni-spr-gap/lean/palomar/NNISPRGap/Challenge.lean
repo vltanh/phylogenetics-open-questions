@@ -6,7 +6,10 @@ public import Mathlib
 
 namespace NNISPRGap
 
+open MeasureTheory
 open scoped Classical
+
+/-! ## Five-leaf cherries, probability measures and transition kernels -/
 
 abbrev Leaf := Fin 5
 abbrev Cherry := Finset Leaf
@@ -83,13 +86,7 @@ def drift {Ω : Type} [Fintype Ω] [DecidableEq Ω] (P : Kernel Ω) (V : Ω → 
     (z : Ω) (a h : ℝ) : Prop :=
   ∀ x, ∑ y, P x y * V y ≤ V x + a - (if x = z then 0 else h)
 
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Oriented split columns and JC increments -/
 
 abbrev Letter := Fin 2 × Fin 2
 
@@ -116,14 +113,7 @@ def flips {E : Type} [Fintype E] (z : E → Letter) : Finset E :=
 
 def total {E : Type} [Fintype E] (a : E → ℝ) : ℝ := ∑ e, a e
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Likelihood, profile and integration on the JC cube -/
 
 def likelihood {E X : Type} [Fintype E] {N : ℕ} (f : Report E X) (d : Fin N → X)
     (a : E → ℝ) : ℝ := ∏ j, site f a (d j)
@@ -139,14 +129,7 @@ def floorAt {E : Type} (a : E → ℝ) (δ : ℝ) : E → ℝ := fun e => max (a
 def integrated {E X : Type} [Fintype E] {N : ℕ} (f : Report E X) (d : Fin N → X)
     (μ : Measure (E → ℝ)) : ℝ := ∫ a, likelihood f d a ∂μ
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Sampling and full-support priors -/
 
 def uniformJC (E : Type) [Fintype E] : Measure (E → ℝ) :=
   (volume {a : E → ℝ | legal a})⁻¹ • (volume.restrict {a : E → ℝ | legal a})
@@ -164,14 +147,7 @@ def iid {X : Type} (p : Distribution X) (N : ℕ) : Distribution (Fin N → X) :
 def tally {X : Type} {N : ℕ} (A : X → Prop) (d : Fin N → X) : ℝ :=
   ∑ j, if A (d j) then (1 : ℝ) else 0
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Small branch scale and reconstruction conditions -/
 
 structure Scale (n : ℕ) where
   s : ℝ
@@ -211,14 +187,7 @@ def cutRealization {E X : Type} [Fintype E] (f g : Report E X)
   (∀ z, f z = x → k ≤ (flips z).card) ∧
     ∃ z, g z = x ∧ (flips z).card = l ∧ ∀ e ∈ flips z, s ≤ b e
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Suppression of an exposed attachment -/
 
 def merged (p r : ℝ) : ℝ := p+r-4*p*r/3
 
@@ -236,14 +205,7 @@ def projection {E X : Type} (f g : Report E X) (s : ℝ) (a b : E → ℝ) (x : 
     (∀ z, f z = x → g (zeroOn B (joinAt i j z)) = x) ∧
     ∀ e ∉ B, b e = suppress i j a e ∨ b e = max (suppress i j a e) s
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Observation classes and the alignment frequency event -/
 
 structure Classes (X R : Type) where
   o : X
@@ -268,14 +230,7 @@ def gap {n : ℕ} (q : Scale n) (N : ℕ) : ℝ := N*q.s*q.L/8
 def shortFit {n : ℕ} {E : Type} [Fintype E] (q : Scale n) (a : E → ℝ) : Prop :=
   legal a ∧ (∀ i, q.δ ≤ a i) ∧ total a ≤ q.H
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Local comparisons of two fitted trees -/
 
 structure Plan {X R : Type} (D : Classes X R) where
   active : Finset R
@@ -305,14 +260,7 @@ def edit {E X R : Type} [Fintype E] {n : ℕ} (D : Classes X R) (q : Scale n)
     (f g : Report E X) : Prop :=
   ∃ C : Plan D, ∀ a, shortFit q a → (∀ i, a i ≤ q.T) → ∃ b, realizes C q f g a b
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## The generating mixture -/
 
 def jump (t : ℝ) : ℝ := 3 * (1 - Real.exp (-4*t/3))/4
 
@@ -341,14 +289,7 @@ def centered {X R : Type} [Fintype X] {n : ℕ} (D : Classes X R) (q : Scale n)
   pmf p ∧ (∀ i, |chance p (D.A i) - q.s*D.w i| ≤ q.s/20000) ∧
     chance p (other D) ≤ q.s/(20000*n)
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Sample size and error probability -/
 
 def failureBound {n : ℕ} (q : Scale n) (N : ℕ) : ℝ :=
   Real.exp (-((N:ℝ)*q.s)/(20000000000*n))
@@ -359,14 +300,7 @@ def abundant {n : ℕ} (q : Scale n) (N : ℕ) : Prop :=
 def singleTail {n : ℕ} (q : Scale n) (N : ℕ) : ℝ :=
   Real.exp (-((N:ℝ)*q.s)/(10000000000*n))
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Weight bounds and priors -/
 
 def covered {n N : ℕ} {E X : Type} [Fintype E] (q : Scale n)
     (f : Report E X) (d : Fin N → X) (w : ℝ) : Prop :=
@@ -375,14 +309,7 @@ def covered {n N : ℕ} {E X : Type} [Fintype E] (q : Scale n)
 def prior {E : Type} (μ : Measure (E → ℝ)) : Prop :=
   IsProbabilityMeasure μ ∧ (∀ᵐ a ∂μ, legal a) ∧ fullSupport μ
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Geometric witnesses and total variation assertions -/
 
 def share {Ω : Type} (k : Finset Ω → ℝ) (x y : Ω) : Prop :=
   ∃ B, x ∈ B ∧ 0 < k B ∧ y ∈ B
@@ -438,14 +365,7 @@ def separated {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [DecidableE
     ∀ t : ℕ, (t:ℝ) ≤ Real.exp (g/2) →
       1/2 ≤ tv (run P (G.lift trap) t) (normalized w)
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Joint probability of the mixing bounds -/
 
 def fitting {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R]
     [DecidableEq Ω] {n N : ℕ} (G : Construction Ω E X R n) (L : ℝ)
@@ -458,12 +378,7 @@ def failure {Ω E X R : Type} [Fintype Ω] [Fintype E] [Fintype R] [Fintype X]
     (μ : Ω → Measure (E → ℝ)) (N : ℕ) : ℝ :=
   chance (iid (mixture G.S G.U (Real.exp (-L))) N) (fun d => ¬ fitting G L μ d)
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
+/-! ## Five-leaf topology table -/
 
 abbrev Row := Fin 15
 abbrev Branch := Fin 7
@@ -497,12 +412,7 @@ def deleteBlock (i : Leaf) (x : Row) : Finset Row :=
 def pairBlock (c : Cherry) : Finset Row :=
   Finset.univ.filter fun y => c ∈ shape y
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
+/-! ## Relative observations on five leaves -/
 
 def twig (i : Leaf) : Column := fun j => decide (i = 0 ∨ i.val = j.val + 1)
 
@@ -526,14 +436,7 @@ def pulse (e : Branch) (t : Letter) : Branch → Letter :=
 
 def report5 (x : Row) : Report Branch Observed := word (columns x)
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## Regrafting probabilities on five leaves -/
 
 def leafTerm (i : Leaf) (B : Finset Row) : ℝ :=
   if ∃ y, B = deleteBlock i y then 1/7 else 0
@@ -546,12 +449,7 @@ def alone (B : Finset Row) : ℝ := if B.card = 1 then 1/7 else 0
 def cuts5 (B : Finset Row) : ℝ :=
   (∑ i : Leaf, leafTerm i B) + (∑ c : Cherry, cherryTerm c B) + alone B
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
+/-! ## Changes needed to realize a split -/
 
 def cut5 (x : Row) (i : Split) : ℕ :=
   if ∃ e, columns x e = signal i then 1 else 2
@@ -559,18 +457,10 @@ def cut5 (x : Row) (i : Split) : ℕ :=
 def cherryTips : Split → Branch × Branch :=
   ![(0,0), (0,0), (0,0), (0,0), (0,0), (1,2), (0,4), (1,4), (0,3)]
 
-
 def fiveClasses (D : Classes Observed Split) : Prop :=
   D.o = 0 ∧ D.A = group5 ∧ ∀ i, D.w i = (halfUnits i : ℝ)/2
 
-
-end NNISPRGap
-
-namespace NNISPRGap
-
-open MeasureTheory
-
-open scoped Classical
+/-! ## The explicit pair of generating trees -/
 
 def leftLabels : Branch → Split := ![0,1,2,3,4,6,5]
 def rightLabels : Branch → Split := ![0,1,2,3,4,8,7]
@@ -586,7 +476,6 @@ def explicitFive (G : Construction Row Branch Observed Split 5) : Prop :=
   fiveClasses G.D ∧ G.F = report5 ∧ G.lift = indexTree ∧
     specified G.S 9 leftLabels leftLengths ∧ specified G.U 7 rightLabels rightLengths ∧
     G.k = cuts5 ∧ G.boundary = boundary5
-
 
 end NNISPRGap
 

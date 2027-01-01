@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Sampling
+public import NNISPRGap.Model
 
 @[expose] public noncomputable section
 

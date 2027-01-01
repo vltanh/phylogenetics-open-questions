@@ -106,6 +106,7 @@ theorem singleton_trap_distance {Ω : Type} [Fintype Ω] [DecidableEq Ω]
   unfold tv
   linarith [run_stay_lower P hP x ε hε t, le_abs_self (run P x t x - π x), hrest (fun y => |run P x t y - π y|)]
 
+/-- **Lemma 11** (`lem:slow`). Stationary escape bound through a light neighborhood. -/
 theorem slow {Ω : Type} [Fintype Ω] [DecidableEq Ω] {n : ℕ} {w : Distribution Ω}
     {P : Kernel Ω} {u z : Ω} {B : Finset Ω} {g : ℝ}
     (hw : ∀ x, 0 < w x) (hP : stochastic P) (hs : stationary P (normalized w))

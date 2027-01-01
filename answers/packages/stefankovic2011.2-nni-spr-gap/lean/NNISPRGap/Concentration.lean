@@ -25,6 +25,7 @@ private theorem abundant_tail {n N : ℕ} (q : Scale n) (hN : abundant q N) :
   congr 1
   ring
 
+/-- **Lemma 4** (`lem:counts`). Concentration of the split frequencies from the one-site probability estimates. -/
 theorem good_sample {X R : Type} [Fintype X] [Fintype R] {D : Classes X R} {n N : ℕ}
     (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hN : abundant q N)
     {p : Distribution X} (hp : centered D q p) :

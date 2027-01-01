@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.BlockLaw
+public import NNISPRGap.Model
 public import NNISPRGap.Sizes
 public import NNISPRGap.Index
 

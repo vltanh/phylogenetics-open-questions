@@ -12,6 +12,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Main theorem** (`thm:main`). Explicit separation for the full five-taxon mixture and both weight rules, including the joint sample bound and Metropolis transitions. -/
 theorem five_taxa :
     ∃ G : Construction Row Branch Observed Split 5, explicitFive G ∧
     ∀ L : ℝ, 1000000 ≤ L →

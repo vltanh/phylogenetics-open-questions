@@ -9,6 +9,7 @@ public import NNISPRGap.HeatFive
 
 namespace NNISPRGap
 
+/-- **Proposition 9** (`prop:moves`). Explicit generating reports, cut law, interchange boundary and move witnesses on five leaves. -/
 theorem five_geometry :
     ∃ G : Construction Row Branch Observed Split 5, explicitFive G := by
   obtain ⟨D, S, U, hD, hS, hU⟩ := five_sources

@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Fit
+public import NNISPRGap.Model
 public import NNISPRGap.Product
 
 @[expose] public noncomputable section

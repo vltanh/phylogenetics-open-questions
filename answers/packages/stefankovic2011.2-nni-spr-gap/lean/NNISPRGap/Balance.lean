@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Edits
+public import NNISPRGap.Model
 public import NNISPRGap.Frequencies
 
 @[expose] public noncomputable section
@@ -45,6 +45,7 @@ private theorem charge_tallies {X R : Type} {D : Classes X R} {n N : ℕ}
     ← Finset.sum_div, ← Finset.mul_sum, ← Finset.sum_mul]
   congr!
 
+/-- **Lemma 7** (`lem:gain`). Total gain from the simultaneous count conditions. -/
 theorem charge_sum {X R : Type} [Fintype R] {D : Classes X R} {n N : ℕ}
     (q : Scale n) (hr : Fintype.card R ≤ 2*n) {d : Fin N → X} (hd : good D q d)
     (C : Plan D) :

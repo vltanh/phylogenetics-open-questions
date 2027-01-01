@@ -47,6 +47,7 @@ private theorem pair_expectation {E : Type} [Fintype E] {a : E → ℝ} (ha : le
       ring
     _ = _ := by rw [edge_expectation ha j]
 
+/-- **Lemma 2** (`lem:site`). Bound on the mass of assignments with at least two changes. -/
 theorem many_changes {E : Type} [Fintype E] {a : E → ℝ} (ha : legal a) :
     (∑ z, if 2 ≤ (flips z).card then massAt a z else 0) ≤ total a ^ 2 := by
   have hn (z : E → Letter) (i j : E) :

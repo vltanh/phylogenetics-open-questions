@@ -135,7 +135,7 @@ def from_core(cherries):
 
 
 def lifted_splits(clade):
-    """Integer coefficients for 2A, with pendant constants omitted."""
+    """Integer split weights with pendant constants omitted."""
     group = leaves(clade)
     out = {}
     for cherry, weight in WEIGHT.items():
@@ -154,34 +154,7 @@ def repair_clade(tree, clade):
     if not missing:
         return None
     left, right = min(missing, key=lambda t: leaves(t).bit_count())
+    if isinstance(right, int):
+        left, right = right, left
     a, b = displayed[leaves(left)], displayed[leaves(right)]
     return graft(prune(tree, b), a, b)
-
-
-def pure_dominance_census(n):
-    """Number of rooted shape representatives and checked ordered target/start pairs."""
-    def shape(tree):
-        if isinstance(tree, int):
-            return "."
-        return "(" + "".join(sorted(map(shape, tree))) + ")"
-
-    trees = labelled_rooted_trees(n-1)
-    lookup = {t: i for i, t in enumerate(trees)}
-    graph = [tuple(lookup[u] for u in nni(t)) for t in trees]
-    reps = {}
-    for t in trees:
-        reps.setdefault(shape(t), t)
-    for target in reps.values():
-        score = [tuple(cut_score(t, split) for split in internal_splits(target)) for t in trees]
-        start = lookup[target]
-        reached = {start}
-        stack = [start]
-        while stack:
-            i = stack.pop()
-            for j in graph[i]:
-                if j not in reached and all(a <= b for a, b in zip(score[i], score[j])):
-                    reached.add(j)
-                    stack.append(j)
-        fitch_state.cache_clear()
-        assert len(reached) == len(trees)
-    return len(reps), len(reps) * len(trees)

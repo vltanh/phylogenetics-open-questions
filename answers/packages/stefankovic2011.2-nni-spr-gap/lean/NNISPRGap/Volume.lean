@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Sampling
+public import NNISPRGap.Model
 public import NNISPRGap.Boxes
 
 @[expose] public noncomputable section
@@ -37,6 +37,7 @@ theorem uniform_probability {E : Type} [Fintype E] :
       exact measurableSet_Icc
     exact Measure.ae_smul_measure (ae_restrict_mem hs) _
 
+/-- **Equation 14** (`eq:budget`). Prior mass of a box for independent uniform coordinates. -/
 theorem uniform_box {E : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     {r : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1) :
     (uniformJC E).real (box a r) = (1-r)^Fintype.card E := by

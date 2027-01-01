@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Edits
+public import NNISPRGap.Model
 public import NNISPRGap.Stable
 public import NNISPRGap.Scored
 public import NNISPRGap.Regraft
@@ -13,6 +13,7 @@ open Finset
 
 open scoped Classical
 
+/-- **Lemma 6** (`lem:ratios`). Patternwise lower bound from cut, retained-edge or projection conditions. -/
 theorem charge_site {E X R : Type} [Fintype E] [Fintype X] {D : Classes X R}
     {n : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n)
     {f g : Report E X} (hf : regular n D f) (hg : regular n D g)

@@ -83,6 +83,7 @@ private theorem tv_contract (hP : stochastic P) (p q : Distribution Ω) :
 
 end
 
+/-- **Equation 13** (`eq:average`). Distance to stationarity from an averaged drift inequality. -/
 theorem average_mixes {Ω : Type} [Fintype Ω] [DecidableEq Ω]
     {P : Kernel Ω} {π : Distribution Ω} {V : Ω → ℝ} {z : Ω} {a h L : ℝ}
     (hP : stochastic P) (hπ : pmf π) (hs : stationary P π)

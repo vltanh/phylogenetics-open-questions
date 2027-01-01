@@ -12,6 +12,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Lemma 7** (`lem:gain`). Gain in profile likelihood on the frequency event for a certified move. -/
 theorem edit_profile {E X R : Type} [Fintype E] [Fintype X] [Fintype R] {D : Classes X R}
     {n N : ℕ} (q : Scale n) (hm : Fintype.card E ≤ 2*n) (hr : Fintype.card R ≤ 2*n)
     (hN : 0 < N) {d : Fin N → X} (hd : good D q d)

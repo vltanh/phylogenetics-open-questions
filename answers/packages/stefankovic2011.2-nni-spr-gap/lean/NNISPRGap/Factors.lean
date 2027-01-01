@@ -35,6 +35,7 @@ private theorem massAt_split {E : Type} [Fintype E] (a : E → ℝ) (z : E → L
     have hz : z e = 0 := by simpa [flips] using he
     exact ite_eq_left hz
 
+/-- **Lemma 2** (`lem:site`). Lower bound from an assignment of edge increments. -/
 theorem reconstruction {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     {f : Report E X} {x : X} {z : E → Letter} (h : f z = x)
     {b : ℝ} (hb : 0 ≤ b) (hz : ∀ e ∈ flips z, b ≤ a e) :
@@ -50,6 +51,7 @@ theorem reconstruction {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
   · positivity
   · exact Finset.prod_nonneg fun e _ ↦ by linarith [(ha e).2]
 
+/-- **Lemma 2** (`lem:site`). One-change upper estimate for a site. -/
 theorem one_change {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     {f : Report E X} {x : X} {z : E → Letter} {i : E} (hz : flips z = {i})
     (h : ∀ y, f y = x → (flips y).card < 2 → y = z) :
@@ -60,6 +62,7 @@ theorem one_change {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     (Finset.prod_le_one₀ (fun e _ ↦ by linarith [(ha e).2])
       (fun e _ ↦ sub_le_self _ (ha e).1))
 
+/-- **Lemma 2** (`lem:site`). Bounds for a constant relative pattern. -/
 theorem no_change {E X : Type} [Fintype E] {a : E → ℝ} (ha : legal a)
     {f : Report E X} (h : ∀ y, f y = f 0 → (flips y).card < 2 → y = 0) :
     1 - total a ≤ site f a (f 0) ∧ site f a (f 0) ≤ 1 - total a + 2 * total a ^ 2 := by

@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Scale
+public import NNISPRGap.Model
 public import NNISPRGap.Factors
 
 @[expose] public noncomputable section
@@ -11,6 +11,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Lemma 3** (`lem:scale`). Elementary consequences of the scale inequalities. -/
 theorem scale_bounds {n : ℕ} (q : Scale n) :
     (1:ℝ) ≤ n ∧ 0 < q.L ∧ 0 < q.T ∧ q.T ≤ q.H ∧ q.s ≤ 1/4 ∧
     Real.exp (-1) ≤ 1-q.H := by

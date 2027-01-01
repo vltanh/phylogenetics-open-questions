@@ -1,6 +1,6 @@
 module
 
-public import NNISPRGap.Construction
+public import NNISPRGap.Model
 public import NNISPRGap.Bath
 
 @[expose] public noncomputable section
@@ -11,6 +11,7 @@ open MeasureTheory
 
 open scoped Classical
 
+/-- **Theorem B** (`ext:metropolis`). Symmetry of uniform regrafting and probability of proposing an improvement. -/
 theorem uniform_proposal {Ω : Type} [Fintype Ω] {n : ℕ} {k : Finset Ω → ℝ}
     (hn : 0 < n) (hk : blocks n k) :
     stochastic (proposal k) ∧ (∀ x y, proposal k x y = proposal k y x) ∧

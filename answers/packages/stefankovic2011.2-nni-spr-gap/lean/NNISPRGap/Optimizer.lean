@@ -31,6 +31,7 @@ theorem optimizer_bound {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : 
   apply le_of_mul_le_mul_left _ (show 0 < (N:ℝ) by positivity)
   linarith only [hh]
 
+/-- **Lemma 5** (`lem:fit`). Restriction of profile fits to the small positive cube. -/
 theorem floored_peak {E X R : Type} [Fintype E] [Fintype R] {n N : ℕ} {D : Classes X R}
     (q : Scale n) (hr : Fintype.card R ≤ 2*n) (hm : Fintype.card E ≤ 2*n) (hN : 0 < N)
     {d : Fin N → X} (hd : good D q d) {f : Report E X} (hf : regular n D f) :
