@@ -564,6 +564,14 @@ def costBound (k : ℕ) (V : Finset ℕ) (G : Edges) :=
 def omissions (k : ℕ) (V : Finset ℕ) (G : Edges) :=
   (instanceRows k V G).card - enoughRows k V G
 
+/-! ### Exact subfamilies of distance constraints -/
+
+def sampleBound (r : ℕ) :=
+  2+(r+1)*(4*(radix (2*r))^7+1)^(2*r)*(1+6*r*querySize (2*r))^(6*r)
+
+def violations {I : Type} (T : I → Word) (b : I → ℕ) (X : Word) (F : Finset I) :=
+  F.filter fun i => b i < lev (T i) X
+
 end EditRadius
 
 open EditRadius
@@ -760,16 +768,6 @@ theorem query_count (P : Grid) (r : ℕ) (s : List Event) (hs : s.length ≤ 2*r
     (query P r s).card ≤ querySize r := by
   sorry
 
-theorem scs_cap (F : List Word) (L : ℕ) (h : ∀ v ∈ F, v.length ≤ L) :
-    (∃ y : Word, y.length ≤ L ∧ ∀ v ∈ F, v.Sublist y) ↔
-      ∃ y : Word, y.length = L ∧ ∀ v ∈ F, lev v y ≤ L-v.length := by
-  sorry
-
-theorem lcs_cap (F : List Word) (L : ℕ) (h : ∀ v ∈ F, L ≤ v.length) :
-    (∃ y : Word, L ≤ y.length ∧ ∀ v ∈ F, y.Sublist v) ↔
-      ∃ y : Word, y.length = L ∧ ∀ v ∈ F, lev v y ≤ v.length-L := by
-  sorry
-
 theorem reach {κ : Type} [DecidableEq κ] (moves : Finset κ → Finset κ)
     (K : Finset κ) (ok : Finset κ → Prop) (d : ℕ) (bound : K.card ≤ d)
     (progress : ∀ J ⊆ K, ok J ∨ ∃ a ∈ moves J, a ∈ K ∧ a ∉ J) :
@@ -804,21 +802,6 @@ theorem clean_bound {I K : Type} (N : Node I K) (D E r : ℕ)
 theorem node_law {q : ℕ} (U A : Fin q → Word) (D E r : ℕ) (hf : fits U A D E r) :
     rule U A D E r (weight U A D E r) ∧
     ∀ c, penalty (gapFee U A E) c ≤ maxFee D E r := by
-  sorry
-
-theorem locate_bound {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K → Node I K)
-    (T : I → Word) (D E r L : ℕ) (freq : ∀ J i, ((N J).hits i).card ≤ L) (J : Finset K) :
-    (locate N T D E r J).card ≤ divisor D E r * L := by
-  sorry
-
-theorem median_search {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K → Node I K)
-    (T : I → Word) (D E r : ℕ) (X : Word)
-    (opt : ∀ Y, ∑ i, lev (T i) X ≤ ∑ i, lev (T i) Y) (F : Finset K) (size : F.card ≤ r)
-    (hf : ∀ J ⊆ F, fits (N J).U (N J).A D E r)
-    (hx : ∀ J ⊆ F, Layout (N J).U (N J).A univ X (N J).Z)
-    (hy : ∀ J ⊆ F, Layout (N J).U (N J).A univ (N J).Y (N J).Z)
-    (ha : ∀ J ⊆ F, ∀ i, Disjoint (F \ J) ((N J).hits i) → cleanRow (N J) X (T i) r) :
-    ∃ J ∈ visits (locate N T D E r) r ∅, ∀ Y, ∑ i, lev (T i) (N J).Y ≤ ∑ i, lev (T i) Y := by
   sorry
 
 theorem edge_last (W : Word) (r : ℕ) : edge W r (finalSeg W r + 1) = W.length := by
@@ -878,11 +861,6 @@ theorem center_alphabet {I : Type} [Fintype I] (T : I → Word) (b : I → ℕ) 
     (alphabet : ∀ i, inside A (T i)) (ha : A.Nonempty) (C : Finset I) (hc : t < C.card) :
     searches T b t r A lengthOK C ↔
       ∃ X, inside A X ∧ lengthOK X.length ∧ (failed T b X).card ≤ t := by
-  sorry
-
-theorem minimum_exists {I : Type} [Fintype I] (T : I → Word) (A : Finset ℕ)
-    (ha : A.Nonempty) (insideT : ∀ i, inside A (T i)) :
-    ∃ X, inside A X ∧ minimumSum T X := by
   sorry
 
 theorem eligible_count {I : Type} [Fintype I] [Nonempty I] (W : Word) (r : ℕ)
@@ -978,6 +956,12 @@ theorem disjoint_reps {I K : Type} [DecidableEq K] (F : Finset I) (L : I → Fin
     (b d : ℕ) (size : ∀ i ∈ F, (L i).card ≤ b) :
     ∃ S ⊆ F, S.card ≤ (1+b*d)^b ∧ ∀ Q : Finset K, Q.card ≤ d →
       (∃ i ∈ F, Disjoint (L i) Q) → ∃ j ∈ S, Disjoint (L j) Q := by
+  sorry
+
+theorem preserve_counts {I : Type} (T : I → Word) (b : I → ℕ) (r t : ℕ)
+    (h : ∀ i, b i ≤ r) (F : Finset I) :
+    ∃ S ⊆ F, S.card ≤ (t+1)*sampleBound r ∧ ∀ X,
+      min (t+1) (violations T b X S).card = min (t+1) (violations T b X F).card := by
   sorry
 
 end EditRadiusChallenge

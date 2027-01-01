@@ -564,4 +564,12 @@ def costBound (k : ℕ) (V : Finset ℕ) (G : Edges) :=
 def omissions (k : ℕ) (V : Finset ℕ) (G : Edges) :=
   (instanceRows k V G).card - enoughRows k V G
 
+/-! ### Exact subfamilies of distance constraints -/
+
+def sampleBound (r : ℕ) :=
+  2+(r+1)*(4*(radix (2*r))^7+1)^(2*r)*(1+6*r*querySize (2*r))^(6*r)
+
+def violations {I : Type} (T : I → Word) (b : I → ℕ) (X : Word) (F : Finset I) :=
+  F.filter fun i => b i < lev (T i) X
+
 end EditRadius
