@@ -8,7 +8,7 @@ For an arbitrary finite channel, take any nonempty closed irreducible class $R$.
 
 ## Formal statements
 
-[Broadcast process](lean/CriticalCensus/Model.lean) · [Limiting criterion](lean/CriticalCensus/Criterion.lean) · [Distance profile](lean/CriticalCensus/Application.lean) · [Finite channels](lean/CriticalCensus/Classification.lean) · [Challenge](lean/palomar/CriticalCensus/Challenge.lean) · [Solution](lean/palomar/CriticalCensus/Solution.lean) · [Comparator](lean/palomar/CriticalCensus/comparator.json) · [Metadata](lean/palomar/CriticalCensus/formalization.yaml)
+[Broadcast process](lean/CriticalCensus/Model.lean) · [Limiting criterion](lean/CriticalCensus/Criterion.lean) · [Distance profile](lean/CriticalCensus/Application.lean) · [Finite channels](lean/CriticalCensus/Classification.lean) · [Challenge](lean/palomar/CriticalCensus/Challenge.lean) · [Solution](lean/palomar/CriticalCensus/Solution.lean) · [Comparator](lean/palomar/CriticalCensus/comparator.json) · [Metadata](lean/palomar/CriticalCensus/formalization.yaml) · [Standalone project](https://github.com/vltanh/phylogenetics-open-questions/tree/a85169106595c9627bc4cda5041c791fdd4ae6d3)
 
 The proof starts with independent draws from the rows of a stochastic matrix. Its analytic argument includes the lattice estimate, Gaussian smoothing and the fixed-pair lower bound. The [formal audit](docs/REPORT.md) explains the representation of the spectral and limiting conditions.
 
