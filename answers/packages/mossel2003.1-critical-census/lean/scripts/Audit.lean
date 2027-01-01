@@ -56,6 +56,6 @@ end Audit
 #print axioms CriticalCensusChallenge.energy_identity
 #print axioms CriticalCensusChallenge.control_energy
 #print axioms CriticalCensusChallenge.census_gaussian
-#print axioms CriticalCensusChallenge.census_forgets
 #print axioms CriticalCensusChallenge.census_rate
+#print axioms CriticalCensusChallenge.census_forgets
 #print axioms CriticalCensusChallenge.census_profile
