@@ -393,6 +393,34 @@ def locate {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K → Node I K)
 def cleanRow {I K : Type} (N : Node I K) (X T : Word) (r : ℕ) :=
   lev T X ≤ r ∧ ∃ c, SplitAt N.U N.A c univ X T (N.Z c) (lev T X)
 
+/-! ### Greedy partition of the anchor -/
+
+def B (r : ℕ) := 10 * D r
+
+def glyph (W : Word) (i : ℕ) := W[i]?.getD 0
+
+def shortPeriods (W : Word) (r a b : ℕ) :=
+  {p : ℕ | 0 < p ∧ p ≤ D r ∧ windowPeriod (glyph W) a (b-a) p}
+
+def farthest (W : Word) (r a : ℕ) :=
+  sSup {b : ℕ | b ≤ W.length ∧ (shortPeriods W r a b).Nonempty}
+
+def edge (W : Word) (r : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | k+1 => max (min W.length (edge W r k + B r)) (farthest W r (edge W r k))
+
+def finalSeg (W : Word) (r : ℕ) := sInf {k | edge W r (k+1) = W.length}
+
+def seg (W : Word) (r i : ℕ) :=
+  sInf {k | k = finalSeg W r ∨ i < edge W r (k+1)}
+
+def cycleLen (W : Word) (r k : ℕ) :=
+  sInf (shortPeriods W r (edge W r k) (edge W r (k+1)))
+
+def partitionGrid (W : Word) (r : ℕ) : Grid :=
+  ⟨seg W r, fun i => edge W r (seg W r i), fun i => edge W r (seg W r i + 1),
+    fun i => cycleLen W r (seg W r i)⟩
+
 end EditRadius
 
 open EditRadius
@@ -694,6 +722,22 @@ theorem median_search {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K →
     (hy : ∀ J ⊆ F, Layout (N J).U (N J).A univ (N J).Y (N J).Z)
     (ha : ∀ J ⊆ F, ∀ i, Disjoint (F \ J) ((N J).hits i) → cleanRow (N J) X (T i) r) :
     ∃ J ∈ visits (locate N T D E r) r ∅, ∀ Y, ∑ i, lev (T i) (N J).Y ≤ ∑ i, lev (T i) Y := by
+  sorry
+
+theorem edge_last (W : Word) (r : ℕ) : edge W r (finalSeg W r + 1) = W.length := by
+  sorry
+
+theorem edge_step {W : Word} {r k : ℕ} (h : k < finalSeg W r) :
+    edge W r k + B r ≤ edge W r (k+1) := by
+  sorry
+
+theorem edge_pair {W : Word} {r k : ℕ} (h : k < finalSeg W r) :
+    ∀ p, 0 < p → p ≤ D r →
+      ¬windowPeriod (glyph W) (edge W r k) (edge W r (k+2)-edge W r k) p := by
+  sorry
+
+theorem cycle_spec {W : Word} {r k : ℕ} (h : edge W r k + B r < edge W r (k+1)) :
+    cycleLen W r k ∈ shortPeriods W r (edge W r k) (edge W r (k+1)) := by
   sorry
 
 end EditRadiusChallenge

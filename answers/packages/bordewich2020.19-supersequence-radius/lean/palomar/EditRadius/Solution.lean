@@ -29,6 +29,10 @@ public import EditRadius.Slices
 public import EditRadius.Schedule
 public import EditRadius.Quiet
 public import EditRadius.Span
+public import EditRadius.Segments
+public import EditRadius.Address
+public import EditRadius.Repeat
+public import EditRadius.Echo
 
 @[expose] public noncomputable section
 
@@ -332,5 +336,21 @@ theorem median_search {I K : Type} [Fintype I] [DecidableEq K] (N : Finset K →
     (ha : ∀ J ⊆ F, ∀ i, Disjoint (F \ J) ((N J).hits i) → cleanRow (N J) X (T i) r) :
     ∃ J ∈ visits (locate N T D E r) r ∅, ∀ Y, ∑ i, lev (T i) (N J).Y ≤ ∑ i, lev (T i) Y := by
   exact @EditRadius.median_search I K _ _ N T D E r X opt F size hf hx hy ha
+
+theorem edge_last (W : Word) (r : ℕ) : edge W r (finalSeg W r + 1) = W.length := by
+  exact @EditRadius.edge_last W r
+
+theorem edge_step {W : Word} {r k : ℕ} (h : k < finalSeg W r) :
+    edge W r k + B r ≤ edge W r (k+1) := by
+  exact @EditRadius.edge_step W r k h
+
+theorem edge_pair {W : Word} {r k : ℕ} (h : k < finalSeg W r) :
+    ∀ p, 0 < p → p ≤ D r →
+      ¬windowPeriod (glyph W) (edge W r k) (edge W r (k+2)-edge W r k) p := by
+  exact @EditRadius.edge_pair W r k h
+
+theorem cycle_spec {W : Word} {r k : ℕ} (h : edge W r k + B r < edge W r (k+1)) :
+    cycleLen W r k ∈ shortPeriods W r (edge W r k) (edge W r (k+1)) := by
+  exact @EditRadius.cycle_spec W r k h
 
 end EditRadiusChallenge

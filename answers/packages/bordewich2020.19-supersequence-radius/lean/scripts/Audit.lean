@@ -1,6 +1,7 @@
 module
 
 public meta import Lean.Elab.Command
+import all EditRadius.Address
 import all EditRadius.Advice
 import all EditRadius.Align
 import all EditRadius.Arrangement
@@ -11,6 +12,7 @@ import all EditRadius.Cuts
 import all EditRadius.Densities
 import all EditRadius.Discard
 import all EditRadius.Distance
+import all EditRadius.Echo
 import all EditRadius.Explore
 import all EditRadius.Extreme
 import all EditRadius.Feasible
@@ -26,9 +28,11 @@ import all EditRadius.Model
 import all EditRadius.NodeWeights
 import all EditRadius.Powers
 import all EditRadius.Quiet
+import all EditRadius.Repeat
 import all EditRadius.Reward
 import all EditRadius.Schedule
 import all EditRadius.Scripts
+import all EditRadius.Segments
 import all EditRadius.Signal
 import all EditRadius.Simple
 import all EditRadius.Sizes
@@ -116,3 +120,7 @@ end Audit
 #print axioms EditRadiusChallenge.node_law
 #print axioms EditRadiusChallenge.locate_bound
 #print axioms EditRadiusChallenge.median_search
+#print axioms EditRadiusChallenge.edge_last
+#print axioms EditRadiusChallenge.edge_step
+#print axioms EditRadiusChallenge.edge_pair
+#print axioms EditRadiusChallenge.cycle_spec
