@@ -1,0 +1,901 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.8in,
+            headheight=14pt,headsep=18pt]{geometry}
+\usepackage[unicode,hidelinks,bookmarksnumbered=true,
+            bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{3}
+
+\newtheorem*{mainanswer}{Main theorem}
+\newtheorem{extension}{Theorem}
+\renewcommand{\theextension}{\Alph{extension}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon #1}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\Ex}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\JC}{Jukes--Cantor}
+\hypersetup{
+  pdftitle={Absolute fast convergence of continuous phylogenetic likelihood},
+  pdfauthor={Formal Phylogenetics},
+  pdfsubject={Sample size for maximum likelihood reconstruction of an evolutionary tree},
+  pdfkeywords={phylogeny, maximum likelihood, absolute fast convergence, consensus}
+}
+
+\title[Continuous phylogenetic likelihood]{Absolute fast convergence of
+continuous phylogenetic likelihood}
+\author{Formal Phylogenetics}
+\subjclass[2020]{Primary 92D15. Secondary 62F12, 62G05, 05C05}
+\keywords{Phylogenetic reconstruction, maximum likelihood, sample complexity,
+Jukes--Cantor model, general Markov model}
+\date{}
+
+\begin{document}
+\begin{abstract}
+Warnow asked whether maximum likelihood can recover the unrooted
+tree with high probability from sequences of length polynomial in
+the number of species.
+We prove that it can for binary Jukes--Cantor trees with true branch
+lengths bounded above and away from zero by fixed constants.
+The likelihood search ranges over all positive real lengths
+without knowing either bound.
+
+On each side of a true branch we connect the species by pairs with
+short paths. Any tree missing that branch must disagree on a quartet
+formed by two such pairs. Rounding up and renormalizing the
+transition probabilities bounds the likelihood of all these
+competitors at once.
+
+We extend the guarantee to long branches even when others
+are arbitrarily short. At a multifurcation, sampling noise can
+favor a spurious resolution. We show how to recover the tree by
+keeping only splits shared by all nearly optimal topologies, and
+determine exactly which tolerances work at fixed tree size.
+\end{abstract}
+
+\maketitle
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+A phylogenetic tree describes the evolutionary relationships among
+species. Removing one of its branches divides the species into two
+groups. The resulting bipartitions, or splits, determine the unrooted
+tree. An alignment gives repeated observations at its leaves. How
+many independent sites does maximum likelihood need to recover the
+splits when the number of species grows?
+
+Warnow~\cite[Definition 2, p.~99, and \S6.5.2.2, p.~127]{warnow}
+asked in 2013 whether maximum likelihood is \emph{absolute fast
+converging}. Fix $0<f\le g<\infty$ and $0<\varepsilon<1$. The
+requirement is success probability greater than $1-\varepsilon$ for
+every tree on $n$ leaves with lengths in $[f,g]$, whenever the number
+of sites exceeds a polynomial in $n$. The polynomial may use
+$f,g,\varepsilon$. The method receives none of them. The target is
+the unrooted topology alone.
+
+We use the binary convention for this question. Warnow's definition
+specifies the length bounds and target without separately specifying
+the vertex degrees. Her account of the Jukes--Cantor model and
+likelihood in~\cite{warnowJC} explicitly uses rooted binary trees
+and a supremum over substitution probabilities. The distinction
+matters when several species diverge at a single vertex. We treat
+that case separately.
+
+\subsection{The answer}
+The polynomial guarantee holds even when competitors may fit
+arbitrarily short or long branches.
+
+For a law $P$ of one site and an alignment $x=(x_1,\ldots,x_k)$, write
+$L_P(x)=\prod_{i=1}^k P(x_i)$. The score of a topology is the
+supremum of $L_Q(x)$ over its fitted laws $Q$. Observations are
+independent and identically distributed. The \JC{} model uses
+a uniform root nucleotide. An edge of length $t$ transmits its
+parent's state with probability $e^{-4t/3}$ and otherwise redraws
+uniformly. Length is measured in expected substitutions per site.
+
+\begin{mainanswer}\label{main}
+For binary \JC{} trees, exact maximum likelihood over unrestricted
+positive real lengths is absolute fast converging. For every
+$f,g,\varepsilon$ as above there is a polynomial $p$ such that
+for all $n$ and all $k\ge p(n)$, with probability greater than
+$1-\varepsilon$ every maximizing topology is the true unrooted
+topology, uniformly for true lengths in $[f,g]$.
+\end{mainanswer}
+
+Thus arbitrary tie breaking is allowed. A topology score is defined
+even when a best length vector does not exist. Passing to zero or
+infinite lengths by continuity gives the same supremum. The sample
+bound gives no algorithm for carrying out the search in polynomial
+time.
+
+\subsection{Extensions}
+One short branch can be hard to distinguish from a multifurcation.
+Does it prevent recovery of its neighbors?
+For an unrooted tree we allow all internal degrees at least three.
+Call an internal edge \emph{long} if its length is at least a fixed
+$t>0$. This threshold is used to assess the result.
+
+\begin{extension}[Individual branches, Section~\ref{sec:branches}]\label{ext:branches}
+Suppose the true topology is among the candidates and the true
+\JC{} lengths are at most $g$. For every
+$t>0$ and $0<\varepsilon<1$, a polynomial number of sites suffices
+for every maximizing topology to contain every long split with
+probability greater than $1-\varepsilon$, without a lower bound on
+any other length.
+
+More generally, the same conclusion holds for the general Markov
+model with a fixed number of states, with all paralinear lengths at most
+$g$ and a fixed positive lower bound on true leaf state probabilities.
+All true vertex marginals are positive and all true edge joint
+matrices are nonsingular. The fit may use arbitrary stochastic
+matrices, or any subfamily containing the true law on the true
+topology in its closure.
+\end{extension}
+
+A split is long when its edge is long. For exact recovery at
+multifurcations we must also exclude spurious splits. Include
+unresolved topologies in the search. For $W\ge0$ keep every
+topology whose score is at least $e^{-W}$ times the best score.
+Their \emph{strict consensus} consists of the splits they all share.
+These splits form a tree obtained by edge contractions in any retained
+tree. Write $C$ for the number of candidate topologies, $r$ for the
+number of states, and $J=1+r(2n-3)$.
+
+\begin{extension}[Multifurcations, Section~\ref{sec:consensus}]\label{ext:consensus}
+With the assumptions of Theorem~\ref{ext:branches}, set
+\begin{equation}\label{eq:window}
+ W=Jr+\log\bigl(kC(k+1)^{Jr}\bigr).
+\end{equation}
+There is a polynomial $p$ such that whenever $k\ge p(n)$ the
+strict consensus contains all long splits and no false split with
+probability greater than $1-\varepsilon$.
+\end{extension}
+
+Thus the consensus recovers the exact topology if all existing
+internal lengths are bounded below by a positive constant.
+It uses only the topology scores and known dimensions. For a
+fixed number of species we can say exactly how much latitude
+the rule needs.
+
+\begin{extension}[Consistent tolerances, Section~\ref{sec:exact}]\label{ext:exact}
+Fix $n\ge4$ and a deterministic sequence $W_k\ge0$. Search all
+unrooted topologies on $n$ leaves by \JC{} likelihood over positive
+finite lengths. The strict consensus with tolerance $W_k$ recovers
+the true topology with probability tending to one at every fixed
+\JC{} tree with positive finite lengths if and only if
+\[
+ W_k\longrightarrow\infty\quad\text{and}\quad W_k/k\longrightarrow0 .
+\]
+Divergence is necessary at every multifurcating tree.
+At a star it suffices.
+\end{extension}
+
+In particular, if the question includes genuinely multifurcating
+trees, exact likelihood fails at each of them, even with ties
+resolved in favor of the truth. At tolerance zero there is positive probability, bounded
+away from zero as $k$ grows, that every maximizing tree contains
+the same false split.
+
+\subsection{Prior work}
+Erd\H{o}s, Steel, Sz\'ekely and Warnow~\cite{essw} used nearby
+representative leaves to recover a tree from short quartets.
+Gronau, Moran and Snir~\cite{gms} studied reliable recovery of
+long edges in the presence of very short ones.
+Dinh, Ho, Suchard and Matsen~\cite[Lemmas 6.2--6.4 and Theorems
+6.2--6.3]{dinh} obtained short-quartet separation and sample
+guarantees for regularized likelihood. Their fitting domain uses
+a known upper length bound and a known positive lower bound on
+pendant lengths. Their concentration and separation estimates
+also apply to ordinary likelihood on that domain.
+
+Roch and Sly~\cite[Theorem 1 and \S2.3]{rs} proved polynomial sample
+bounds for likelihood in a bounded grid model, and logarithmic bounds
+in the short-branch regime. They treat the two-state symmetric case
+and discuss the extension to more states. The mesh can be inverse
+polynomial in the polynomial regime. Both truth and fit lie on
+the specified grid. Zhang, Rao and Warnow~\cite{zrw} and Le et
+al.~\cite[\S3.1]{le} describe exact likelihood as absolute fast
+converging and cite Roch and Sly. The issue addressed here is
+uniform control when the true lengths are continuous and the
+fitted lengths unrestricted.
+
+Paralinear distances use determinants of joint distributions at
+pairs of leaves~\cite{lake,lockhart}. We apply the determinant
+identities directly to fitted trees, including singular ones.
+Our finite approximation to the search uses the normalized
+rounding argument of Tang et al.~\cite[Appendix C]{tang} for
+hidden-state models.
+
+Likelihood at a zero internal length is a boundary problem, as in
+Ota et al.~\cite{ota}. Zhang, Dinh and Matsen~\cite{lasso} study
+edge collapse on a fixed topology using adaptive penalties.
+Consensus among high-likelihood trees has a long history
+\cite{jermiin,whidden}. Theorem~\ref{ext:consensus} supplies
+a tolerance with a uniform guarantee over the whole topology
+search. Theorem~\ref{ext:exact} gives both obstructions to
+consistency for fixed tree size.
+
+\subsection{Proof strategy}
+We test one split at a time. Distant species on the same
+side can be connected by a chain of short paths. If a competing
+tree breaks the split, two links on opposite sides must disagree
+with that tree. Although the distance \emph{between} the links can
+be large, only the paths \emph{within} them need be short. This
+keeps the statistical separation inverse polynomial.
+
+A rounded Markov tree dominates a candidate pointwise up to a
+controlled factor. It stays on the same topology, so the same
+test excludes it. A finite union bound then controls even a
+supremum over unbounded lengths. Applied without a separation
+requirement, the rounding argument also bounds how much fitting
+can improve on the generating law.
+
+The obstruction at a multifurcation comes from inserting a branch of length
+of order $1/\sqrt k$. A typical sample from this slightly resolved
+tree can make every topology missing its split look much worse.
+A second-moment bound shows that such samples still have positive
+probability, uniformly in $k$, under the unresolved tree.
+
+\section{Proof of the main theorem}\label{sec:proof}
+
+\subsection{Fitted trees and site laws}
+For a fixed number $r\ge2$ of states the general Markov model chooses a
+root law and a stochastic matrix on each directed edge, with
+independent transitions given the parental states. It includes zero
+entries and singular matrices. A general Markov law can be rooted
+at any vertex by reversing conditional probabilities along a path.
+Rows at states of zero marginal mass are immaterial. To see this
+for one reversal, multiply the new root law by the reverse transition.
+The product is the joint probability on the reversed edge, just as
+in the original factorization.
+
+For the statistical bounds take $k\ge1$, $n\ge4$ and a finite set of $C\ge1$
+topologies. A topology is unrooted, with labelled leaves and no
+vertices of degree two. Thus $C\le(2n)^{2n}$. Indeed, at most $2n-2$
+vertices are needed by the degree sum. Number the leaves first and
+encode the remaining vertices, an arbitrary root and all parents
+by a list, allowing separate symbols for the root and unused slots.
+
+Each candidate has a nonempty family of fitted laws on that
+topology. Write $\tv(P,Q)=\tfrac12\sum_x|P(x)-Q(x)|$ for total
+variation distance on the finite set of site patterns.
+All logarithms are natural unless a base is indicated.
+
+\subsection{A split seen from its two sides}
+
+A split is the bipartition of the leaves obtained by deleting an edge.
+The split system records both sides of each split. Two splits are
+compatible if one of the four intersections of their sides is empty.
+All splits of a tree are pairwise compatible. A tree displays $ab\mid cd$
+if one of its splits separates $a,b$ from $c,d$. A link is a pair of
+distinct leaves. Links connect a set if every proper nonempty subset
+has a link to its complement in the set.
+
+\begin{lemma}\label{lem:links}
+Let $A\mid A^c$ be a bipartition with at least two leaves on each side.
+Take links connecting $A$ and links connecting $A^c$. If a tree displays
+$ab\mid cd$ for every link $ab$ in $A$ and every link $cd$ in $A^c$,
+it contains the split $A\mid A^c$.
+\end{lemma}
+\begin{proof}
+Fix $cd$. Every link of $A$ belongs to a side of the tree missing
+$\{c,d\}$. Intersecting sides that miss a common leaf are nested
+by compatibility. A maximal such side meeting $A$ contains all of $A$.
+Otherwise a link across its boundary would give a strictly larger side.
+Thus each link $cd$ on the other side belongs to a side disjoint from
+$A$. Repeating the same argument gives a side containing $A^c$ and
+disjoint from $A$, as required.
+\end{proof}
+
+\subsection{The quartet test}
+
+For a site law $P$ let $F_{ab}(P)$ be the joint probability matrix of
+leaves $a,b$ and put $D_{ab}(P)=|\det F_{ab}(P)|$.
+For any laws $P,Q$,
+\begin{equation}\label{eq:perturb}
+ |D_{ab}(P)-D_{ab}(Q)|\le 2\tv(P,Q).
+\end{equation}
+Indeed the entrywise $\ell_1$ error can only decrease under
+marginalization. Replace the columns of the matrix one at a time.
+The determinant change at a step is a determinant with one difference
+column. Its absolute value is bounded by the product of column
+$\ell_1$ norms by expansion in permutations. The other columns have
+norms at most one.
+
+\begin{lemma}\label{lem:gap}
+Suppose $P$ has four arm factors $w_a,w_b,w_c,w_d\ge s>0$ with
+$D_{ab}(P)=w_aw_b$, $D_{cd}(P)=w_cw_d$ and
+$D_{ij}(P)\le u w_iw_j$ for $i\in\{a,b\}$, $j\in\{c,d\}$, where
+$0\le u<1$. If a general Markov law $Q$ is fitted on a tree that
+does not display $ab\mid cd$, then
+\[
+ \tv(P,Q)\ge\delta,\qquad \delta=s^2(1-u)/4.
+\]
+\end{lemma}
+\begin{proof}
+Interchange $c,d$ if needed so that the competing quartet has
+split $ac\mid bd$ or is a star. Write $M$ for the joint law at
+the two ends of its central path, using a single vertex twice for
+a star. Conditional independence gives
+$F_{ij}(Q)=U_i^{\mathsf T} M U_j$ for $i\in\{a,c\}$,
+$j\in\{b,d\}$, with $U_i$ the conditional transition to leaf $i$.
+Conditional rows on null states may be chosen arbitrarily. Thus
+\begin{equation}\label{eq:cross}
+ D_{ab}(Q)D_{cd}(Q)=D_{ad}(Q)D_{cb}(Q)
+\end{equation}
+even for singular parameters. Divide each factor $D_{ij}$ by $w_iw_j$.
+Equality~\eqref{eq:cross} persists. If $\tv(P,Q)<\delta$, then by
+\eqref{eq:perturb} each normalized factor changes by less than
+$(1-u)/2$. The left factors are both greater than $(1+u)/2$ and
+the right factors are both smaller, a contradiction.
+\end{proof}
+
+\subsection{Short arms on both sides of an edge}
+
+Suppose a site law on a tree has leaf factors $v_i\ge v>0$ and
+nonnegative edge weights $d_e\le g_*$ with
+\begin{equation}\label{eq:metric}
+ D_{ij}(P)=v_iv_j\exp\biggl(-\sum_{e\in[i,j]}d_e\biggr)
+ \quad(i\ne j).
+\end{equation}
+Here $[i,j]$ is the path between leaves $i$ and $j$. Put
+$l=e^{-g_*}$ and $h=\lceil\log_2 n\rceil$.
+
+\begin{lemma}\label{lem:arms}
+If an internal edge has weight at least $t_*>0$, there are links
+connecting each side such that every opposing pair of links satisfies
+the hypotheses of Lemma~\ref{lem:gap} with
+$s=vl^{h+1}$ and $u=e^{-t_*}$.
+\end{lemma}
+\begin{proof}
+Root each side at its endpoint of the edge. Refine vertices with
+more than two children by inserting edges of weight zero. For a
+descendant leaf $i$ of a vertex $z$ write
+\[
+ w_i(z)=v_i\exp\biggl(-\sum_{e\in[z,i]} d_e\biggr).
+\]
+Moving from child to parent multiplies this weight by a number
+in $[l,1]$. For leaves in different children of $z$ we have
+$D_{ij}(P)=w_i(z)w_j(z)$.
+
+A rooted subtree on fewer than $2^{d+1}$ leaves has a leaf of depth
+at most $d$. At a fork choose the child with fewer leaves, breaking
+ties arbitrarily. This child has fewer than $2^d$ leaves, which proves
+the assertion by induction, starting from a single leaf at $d=0$.
+The resulting leaf has weight at least $vl^d$ at the subtree root.
+
+At every fork choose such a leaf from each child with $d=h$ and join
+the chosen leaves by a link. The links connect each side by induction
+because a link joins the connected child sets. For a link made at $z$,
+take the two factors at $z$, both at least $vl^{h+1}$. They can
+only decrease on the way to the root of that side. Every path
+between opposite sides crosses the given edge. Thus the cross
+determinants are at most $e^{-t_*}$ times the corresponding products
+of the chosen factors, proving the claim.
+\end{proof}
+
+\subsection{Rounding independent choices}
+
+
+For each topology let the observation be a fixed function of $J$
+independent draws on $r$ letters. A row is the probability vector of
+one draw. In a general Markov tree we draw the root and independently
+sample one child state for each possible parent state on each edge.
+Follow the sampled choices from the root, using the row for the actual
+parent state. Unused rows integrate to one. With $n$ leaves there are
+at most $2n-3$ edges, so we can pad this representation to
+$J=1+r(2n-3)$ draws. Every stochastic input gives a Markov law on
+that topology. The fitted model can restrict the input rows in any way.
+
+\begin{lemma}\label{lem:grid}
+For any subcollection of $C$ observation maps and any positive
+integer $m$, there is a family of at most
+$N=C(m+1)^{Jr}$ output laws $Q^+$ on the same maps such that each
+output law $Q$ has a member satisfying
+\[
+ Q(x)\le e^c Q^+(x)\quad\text{for every pattern }x,\qquad c=Jr/m.
+\]
+\end{lemma}
+\begin{proof}
+Following the normalized rounding of Tang et al.~\cite{tang}, replace
+a probability row $v$ by
+\[
+ v_i^+=\frac{\lceil m v_i\rceil}{\sum_l\lceil m v_l\rceil}.
+\]
+The denominator lies between $m$ and $m+r$, so $v_i\le(1+r/m)v_i^+$.
+Each integer in the table lies between zero and $m$, giving the stated
+cardinality bound. Multiply over the independent draws and sum over
+all inputs with output $x$. The total multiplier is at most
+$(1+r/m)^J\le e^c$.
+\end{proof}
+
+\subsection{A bound for the continuous search}
+\begin{proposition}\label{prop:tail}
+Suppose~\eqref{eq:metric} holds. Let $\mathcal B$ be the family of
+all general Markov laws on candidate trees missing at least one
+true internal split of weight at least $t_*>0$. Call these true
+splits \emph{protected}.
+With $s,u$ as in Lemma~\ref{lem:arms}, put
+$\delta=s^2(1-u)/4$. Let $m\ge1$ be an integer,
+$N=C(m+1)^{Jr}$ and $c=Jr/m$. If $b+c\le\delta^2/2$, then
+\begin{equation}\label{eq:competitive}
+ \Prob_P\bigl\{\sup_{Q\in\mathcal B}L_Q\ge e^{-kb}L_P\bigr\}
+ \le N\exp(-k\delta^2/4).
+\end{equation}
+The event is empty when there is no competing topology.
+\end{proposition}
+\begin{proof}
+Lemmas~\ref{lem:links}, \ref{lem:gap} and~\ref{lem:arms} give
+$\tv(P,Q)\ge\delta$ for every $Q\in\mathcal B$.
+In particular this holds for the rounded laws on those same
+topologies in Lemma~\ref{lem:grid}. The likelihood supremum is at
+most $e^{kc}$ times the maximum rounded likelihood. Thus the event
+in~\eqref{eq:competitive} requires some rounded law $R$ to satisfy
+$L_P\le e^{k(b+c)}L_R$.
+
+Write $A=\sum_x\sqrt{P(x)R(x)}$ for the one-site affinity.
+Applying Cauchy--Schwarz to
+$|\sqrt P-\sqrt R|(\sqrt P+\sqrt R)$ gives
+$\tv(P,R)^2\le 1-A^2\le2(1-A)$. On the event for $R$,
+$L_P\le e^{k(b+c)/2}\sqrt{L_PL_R}$. Summing over alignments,
+and using independence, bounds its probability by
+\[
+ e^{k(b+c)/2} A^k\le e^{k(b+c)/2-k\delta^2/2}
+ \le e^{-k\delta^2/4}.
+\]
+A union bound proves the assertion. This comparison also works
+when some site patterns have zero probability.
+\end{proof}
+
+\subsection{Application to binary \texorpdfstring{\JC{}}{Jukes-Cantor} trees}
+
+\begin{proof}[Proof of the main theorem]
+For a \JC{} tree the single-edge transition of length $z$ has
+eigenvalue $1$ on the constants and $e^{-4z/3}$ on their
+orthogonal complement. These matrices multiply by adding lengths.
+The root is uniform and the transitions are symmetric, so
+$F_{ij}$ is one quarter of the transition along the path from $i$
+to $j$. Its absolute determinant is
+$4^{-4}\exp(-4\sum_{e\in[i,j]}z_e)$.
+Thus~\eqref{eq:metric} holds with $v_i=4^{-2}$ and $d_e=4z_e$.
+
+Suppressing a root of degree two combines the lengths of its two
+incident edges. We can take $g_*=8g$ and $t_*=4f$ to cover this
+possibility. Every internal edge is then protected. A binary tree
+has $n-3$ internal splits. Any different topology misses at least
+one, since no tree can have more and the splits determine the tree.
+The true topology has score at least $L_P$, so a wrong maximizing
+topology implies the event in Proposition~\ref{prop:tail} with $b=0$.
+
+Take $m=\lceil4Jr/\delta^2\rceil$. Then $c\le\delta^2/4$.
+For fixed $f,g$ the factor $1-u$ is a positive constant, and
+\[
+ \delta^{-2}=\frac{16e^{4g_*(h+1)}}{v^4(1-u)^2}
+ =O_{f,g}\bigl(n^{4g_*/\log 2}\bigr).
+\]
+Consequently $m$ is polynomially bounded and $\log N=O_{f,g}(n\log n)$.
+It suffices to take
+\begin{equation}\label{eq:sample}
+ k\ge 4\delta^{-2}\bigl(\log N+\log(2/\varepsilon)\bigr)
+\end{equation}
+to make the error at most $\varepsilon/2$. This is bounded by a
+polynomial depending only on $f,g,\varepsilon$, as required. With
+fewer than four leaves the unrooted topology is unique.
+\end{proof}
+
+\section{Recovery of individual branches}\label{sec:branches}
+
+\subsection{Paralinear length}
+Proposition~\ref{prop:tail} treats each split separately. To apply
+it beyond \JC{} trees we need the path formula~\eqref{eq:metric}
+in a model where state frequencies can change along an edge.
+
+Let $p_x$ be the marginal vector at vertex $x$, and let
+$B_x=\diag(p_x)$. For the true general Markov tree assume positive
+vertex marginals and nonsingular edge joint matrices. The
+paralinear weight of an edge is
+\[
+ d_{xy}=-\log\frac{|\det F_{xy}|}
+                         {\sqrt{\det B_x\det B_y}}.
+\]
+We measure $g$ and $t$ in these units for the general Markov
+assertion. The definition uses the joint law and is invariant
+under rerooting. A directed transition determinant alone can give
+a different length.
+
+\begin{proof}[Proof of Theorem~\ref{ext:branches}]
+The determinant of a stochastic matrix has absolute value at most
+one by the product bound on its row norms. Both $B_x^{-1}F_{xy}$
+and $B_y^{-1}F_{xy}^{\mathsf T}$ are stochastic. Their absolute
+determinants multiply to $e^{-2d_{xy}}$, so $d_{xy}\ge0$.
+Along a path through $y$, conditional independence gives
+$F_{xz}=F_{xy} B_y^{-1} F_{yz}$. Taking determinants proves
+\eqref{eq:metric} with $v_i=\sqrt{\det B_i}$, as in
+\cite{lake,lockhart}. A lower bound $\rho>0$ on the leaf state
+probabilities gives $v=\rho^{r/2}$.
+
+Apply Proposition~\ref{prop:tail} with $g_*=g$ and $t_*=t$.
+The true score is at least $L_P$ by continuity in the site law,
+including when $P$ is a limit of fitted laws. We may close each
+fitting family because the full general Markov family on a fixed
+topology is compact, being a continuous image of a finite product
+of simplices. Formula~\eqref{eq:sample} therefore applies with
+the same choice of $m$. Its right side is polynomially bounded
+for fixed $r,\rho,g,t,\varepsilon$, independently of all
+unprotected lengths. For \JC{} on an unrooted tree take
+$g_*=4g$, $t_*=4t$ and $v=4^{-2}$.
+\end{proof}
+
+For instance, stationary general time-reversible evolution with
+generator $Q$ and stationary probabilities $\pi_i\ge\rho$ gives
+$d_e=-z_e\operatorname{tr}Q$. In expected substitution units
+$\sum_i\pi_i(-Q_{ii})=1$, so $1\le-\operatorname{tr}Q\le1/\rho$.
+Fixed bounds on true lengths translate to uniform paralinear
+bounds even when the generator varies across the model class.
+
+\section{Resolving only the supported splits}\label{sec:consensus}
+
+\subsection{Admitting the true tree}
+Proposition~\ref{prop:tail} keeps trees missing a long split out of
+the consensus calculation. To exclude false splits we must also keep
+the true tree in it.
+
+\begin{proposition}\label{prop:over}
+With $N,c$ as in Proposition~\ref{prop:tail}, the best likelihood
+$L^*$ among all candidate topologies satisfies
+\[
+ \Prob_P\{L^*>e^W L_P\}\le N e^{kc-W}.
+\]
+\end{proposition}
+\begin{proof}
+Apply Lemma~\ref{lem:grid} to all the topologies. The likelihood
+supremum is bounded by $e^{kc}$ times the sum of the rounded
+likelihoods. On the displayed event this sum times $e^{kc-W}$
+dominates $L_P$. Each rounded likelihood sums to one over all
+alignments.
+\end{proof}
+
+\begin{proposition}\label{prop:consensus}
+Suppose the true topology is a candidate and its fitting closure
+contains the true law. Under~\eqref{eq:metric}, if
+$W/k+c\le\delta^2/2$, the probability that the consensus loses
+a protected split or contains a false one is at most
+\[
+ N\bigl(e^{-k\delta^2/4}+e^{kc-W}\bigr).
+\]
+\end{proposition}
+\begin{proof}
+Outside the event in Proposition~\ref{prop:over} the true tree
+qualifies, since its score is at least $L_P$. Hence all shared
+splits are true. If a qualifying tree misses a protected split,
+its score is at least $e^{-W}L^*\ge e^{-W}L_P$.
+Apply Proposition~\ref{prop:tail} with $b=W/k$.
+\end{proof}
+
+\begin{lemma}\label{lem:budget}
+Let $C\ge1$ be the number of topologies under consideration,
+$N=C(k+1)^{Jr}$ and $W=Jr+\log(kN)$. Suppose
+\[
+ U\ge\max\{1,\log C,Jr,\delta^{-2}\}
+ \quad\text{and}\quad k\ge(32U^2)^2.
+\]
+Then $(W+Jr)/k\le\delta^2/2$ and
+$N(e^{-k\delta^2/4}+e^{Jr-W})\le2/k$.
+\end{lemma}
+\begin{proof}
+Since $k+1\le(1+\sqrt k)^2$,
+$\log k\le\log(k+1)\le2\sqrt k$. Hence
+$\log(kN)\le5U\sqrt k$ and
+$W+Jr\le7U\sqrt k$. By assumption $\sqrt k\ge32U^2$
+and $U\delta^2\ge1$, so $k\delta^2/4\ge8U\sqrt k$.
+Consequently $Ne^{-k\delta^2/4}\le1/k$. The other term is
+$1/k$ by the choice of $W$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ext:consensus}]
+Take $m=k$ in Proposition~\ref{prop:consensus}, so $kc=Jr$.
+Lemmas~\ref{lem:arms} and~\ref{lem:budget} give error at most $2/k$
+for the tolerance~\eqref{eq:window} when $k\ge(32U^2)^2$.
+The bounds in Theorem~\ref{ext:branches} allow a polynomial choice
+of $U$. Increasing the sample threshold to exceed $2/\varepsilon$
+gives the required strict guarantee.
+\end{proof}
+
+\section{Which tolerances work at fixed tree size?}\label{sec:exact}
+
+\subsection{A local alternative}
+
+To see how an apparent resolution can arise by chance, we compare
+samples from an unresolved tree with samples from a nearby refinement.
+The following test handles every competing likelihood at once.
+Throughout this section $k\ge1$.
+
+\begin{lemma}\label{lem:local}
+Let $P,Q$ be positive laws on an alphabet of size $d$, and $\mathcal S$
+a nonempty family of laws on it. Suppose
+\[
+ \sum_y Q(y)^2/P(y)\le1+K/k,\qquad
+ k\tv(Q,R)^2\ge8d+2W+2\quad(R\in\mathcal S).
+\]
+With probability at least $e^{-K}/4$ under $P$,
+$L_Q>e^W\sup_{R\in\mathcal S} L_R$.
+\end{lemma}
+\begin{proof}
+Let $N_y$ be the observed frequency count of $y$, and write
+$D=\sum_y(N_y-kQ(y))^2/Q(y)$. Under $Q$ the variance of $N_y$
+is $kQ(y)(1-Q(y))$ by independence. Thus $\Ex_Q D\le kd$,
+so the event $E=\{D\le2kd\}$ has probability at least $1/2$.
+
+For $R\in\mathcal S$, put $a_y=\sqrt{R(y)/Q(y)}$ and let
+$A=\sum_y\sqrt{Q(y)R(y)}$ be the affinity. Then
+$\sum_y Q(y)(a_y-1)^2=2(1-A)$. Completing a square yields
+\begin{align*}
+ \sum_y N_y(a_y-1)
+ &\le k(A-1)+D/k+\tfrac k4\sum_y Q(y)(a_y-1)^2\\
+ &\le D/k-k\tv(Q,R)^2/4.
+\end{align*}
+The last step uses $1-A\ge\tv(Q,R)^2/2$, as in the proof of
+Proposition~\ref{prop:tail}. Multiply
+$a_y\le\exp(a_y-1)$ over the observations and square to obtain
+$L_R\le\exp(2D/k-k\tv(Q,R)^2/2)L_Q$.
+On $E$ the multiplier is at most $e^{-W-1}$ uniformly in $R$.
+
+Finally Cauchy--Schwarz gives
+\[
+ 1/4\le Q^k(E)^2\le P^k(E)\sum_x L_Q(x)^2/L_P(x)
+ =P^k(E)\biggl(\sum_y Q(y)^2/P(y)\biggr)^k\le P^k(E)e^K.
+\]
+\end{proof}
+
+\subsection{Controlling the gain from fitting}
+At fixed $n$, the alphabet of site patterns has fixed size. We
+can control the gain over the true law by the fluctuations of the
+pattern counts themselves. This avoids paying for a grid.
+
+\begin{lemma}\label{lem:fixed}
+Suppose $Q$ is positive on an alphabet of size $d$ and $\mathcal M$
+is any nonempty family of laws on it. For $W>0$,
+\[
+ \Prob_Q\{\sup_{R\in\mathcal M}L_R>e^WL_Q\}\le 2d/W .
+\]
+\end{lemma}
+\begin{proof}
+For the statistic $D$ in Lemma~\ref{lem:local} we have
+$\Ex_Q D\le kd$ and $L_R\le e^{2D/k}L_Q$ simultaneously for
+all $R$. Thus the event requires $2D>kW$, and Markov's inequality
+gives the bound.
+\end{proof}
+
+\subsection{Refining a multifurcation}
+\begin{proof}[Proof of Theorem~\ref{ext:exact}]
+Set $d=4^n$. Every positive finite \JC{} tree gives positive mass
+to all patterns. Apply Lemma~\ref{lem:fixed} with the generating
+law and the family of all fits. If $W_k\to\infty$ the true topology
+qualifies with probability tending to one. For a star this suffices.
+
+If there are internal edges, use the minimum of their lengths as
+$t$ in Theorem~\ref{ext:branches}. The separation $\delta$ is
+positive and fixed. Choose a fixed $m$ with $c\le\delta^2/4$.
+When $W_k/k\to0$, Proposition~\ref{prop:tail} with $b=W_k/k$
+eventually bounds the probability of retaining any tree missing
+a true split by $N\exp(-k\delta^2/4)$. Both errors tend to zero.
+
+For necessity, let $P$ be the law of a tree with a vertex of
+degree at least four. Divide its incident branches into two groups
+of at least two branches each, giving a bipartition $A\mid A^c$
+of the leaves. This split is absent since each existing edge lies
+in a single incident branch or farther down its subtree.
+Root at the vertex and replace it by two vertices separated by
+a new branch. Attach the groups to opposite ends. On the new
+branch redraw a uniform nucleotide with probability $z$, otherwise
+retaining the parental state. For $0<z<1$ its length is
+$-\frac34\log(1-z)$. The site law is
+\[
+ Q_z=(1-z)P+zV,
+\]
+where $V$ uses independent uniform states at the two vertices.
+Take $\mathcal S$ to consist of all laws fitted to topologies
+missing $A\mid A^c$.
+
+In each group link all pairs of leaves in distinct incident
+subtrees. The links connect the group because every subtree can
+reach every other. With $z_i$ the original path length from the
+vertex to leaf $i$, the arm factors of $Q_z$ for these links are
+$4^{-2}e^{-4z_i}$ and the cross factor is $(1-z)^3$.
+Write $s$ for the minimum arm factor over all leaves. By
+Lemmas~\ref{lem:links} and~\ref{lem:gap},
+\[
+ \tv(Q_z,R)\ge s^2(1-(1-z)^3)/4\ge s^2z/4
+ \qquad(R\in\mathcal S).
+\]
+Suppose $W_k\le B$ along a subsequence. Choose $H$ so large that
+$(s^2H/4)^2\ge8d+2B+2$. For $k>H^2$ take $z=H/\sqrt k$. Then
+\[
+ \sum_y\frac{Q_z(y)^2}{P(y)}
+ =1+\frac{H^2}{k}\sum_y\frac{(V(y)-P(y))^2}{P(y)}.
+\]
+By Lemma~\ref{lem:local} with $W=B$, the probability under $P$
+that $L_{Q_z}>e^B\sup_{R\in\mathcal S}L_R$ is bounded below by
+a positive constant independent of $k$. On this event every
+qualifying tree contains the false split $A\mid A^c$.
+This proves the necessity of divergence.
+
+Finally, if $W_k\ge bk$ along a subsequence for some $b>0$, choose
+a star as $P$ in this construction and choose a \emph{fixed}
+$z>0$ small enough that $Q_z(y)\le e^{b/2}P(y)$
+for every $y$. Such a choice exists because $P$ is positive and
+the alphabet is finite. Under $Q_z$, Lemma~\ref{lem:fixed} gives
+\[
+ L^*\le e^{bk/2} L_{Q_z}\le e^{bk}L_P
+\]
+with probability at least $1-4d/(bk)$. Thus the star qualifies
+along the subsequence with probability tending to one. The
+consensus then loses the internal split of this fixed tree.
+\end{proof}
+
+\section{Discussion}
+
+\subsection{Mathematical implications and limitations}
+For bounded positive true lengths on binary trees the polynomial
+bound holds even though a competing likelihood may approach its
+supremum at extreme parameter values. If a true internal edge is
+very short, the same proof still protects the other edges.
+There is a distinction between agreement on those edges and
+accuracy on the entire tree. At a genuine multifurcation, a
+sampling fluctuation can justify a spurious resolution by any
+fixed amount of log likelihood. The tolerance gives a way to
+withhold that resolution.
+
+\subsection{Open questions and promising directions}
+Can the logarithmic sample guarantee of Roch and Sly~\cite{rs}
+be proved for unrestricted continuous likelihood on short-branch
+trees? Counting all rounded laws charges the same cost for
+changing one branch and changing many. A more local comparison
+would have to control refitting of the shared branches as well
+as the likelihood gain on the changed ones.
+
+How narrow can the consensus tolerance be as the number of leaves
+grows? The fixed-size characterization leaves open the dependence
+on the number of multifurcations. A sharper understanding of the largest
+likelihood gain from refining several multifurcations might yield
+a tolerance adapted to the tree. It would also be useful to certify
+that a practical search has explored enough of the high-likelihood
+set to infer a particular split.
+
+\subsection{AI usage}
+The-Anh Vu-Le directed the research. AI tools were used for the
+mathematical arguments, exposition, code and Lean proofs. Separate AI reviews examined the source
+question, related work, the proofs and the formal statements.
+No human verification of the mathematics is claimed.
+
+\subsection{Lean formalization}
+The Lean library~\cite{lean} proves the split test for compatible
+split systems and the construction of short links by induction on
+rooted sides satisfying the leaf, edge and fork identities.
+The statistical results take a finite family of observation maps
+on independent draws, with the stated cross factorizations on
+undisplayed quartets. Lean proves the determinant perturbation and
+separation, the finite cover, the bounds on suprema, the polynomial
+threshold and the consensus guarantee. For fixed tree size Lean
+proves the residual estimate, the overfit bound and the change of law for a separated reset mixture.
+
+The representation of Markov trees by these maps and identities,
+the topology count, root suppression, the translation of length
+bounds to the polynomial parameters and the application to the
+mixture obtained by refining a vertex are on paper, as are the subsequence
+arguments for Theorem~\ref{ext:exact}. The formal consensus result
+controls admission of the true topology and inclusion of the
+protected splits. Its interpretation by tree contractions is
+combinatorial.
+
+\begin{thebibliography}{99}
+
+\bibitem{dinh}
+V.~Dinh, L.~S.~T.~Ho, M.~A.~Suchard and F.~A.~Matsen IV,
+\emph{Consistency and convergence rate of phylogenetic inference via
+regularization}, Ann. Statist. \textbf{46} (2018), 1481--1512.
+\doi{10.1214/17-AOS1592}.
+
+\bibitem{essw}
+P.~L.~Erd\H{o}s, M.~A.~Steel, L.~A.~Sz\'ekely and T.~J.~Warnow,
+\href{https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf}{\emph{A few logs suffice to build (almost) all trees (I)}},
+Random Structures Algorithms \textbf{14} (1999), 153--184.
+
+\bibitem{lean}
+Formal Phylogenetics,
+\emph{Absolute fast convergence of continuous phylogenetic likelihood},
+Lean formalization, 2027.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/4687fe650dd31003de0fa9e7fa49bd9b40793126/answers/packages/warnow2013.12-continuous-likelihood/lean}{GitHub, commit \texttt{4687fe650d}}.
+
+\bibitem{gms}
+I.~Gronau, S.~Moran and S.~Snir, \emph{Fast and reliable reconstruction
+of phylogenetic trees with indistinguishable edges}, Random Structures
+Algorithms \textbf{40} (2012), 350--384. \doi{10.1002/rsa.20372}.
+
+\bibitem{jermiin}
+L.~S.~Jermiin, G.~J.~Olsen, K.~L.~Mengersen and S.~Easteal,
+\emph{Majority-rule consensus of phylogenetic trees obtained by
+maximum-likelihood analysis}, Mol. Biol. Evol. \textbf{14} (1997),
+1296--1302. \doi{10.1093/oxfordjournals.molbev.a025739}.
+
+\bibitem{lake}
+J.~A.~Lake, \emph{Reconstructing evolutionary trees from DNA and
+protein sequences: paralinear distances}, Proc. Natl. Acad. Sci. USA
+\textbf{91} (1994), 1455--1459. \doi{10.1073/pnas.91.4.1455}.
+
+\bibitem{le}
+T.~Le, A.~Sy, E.~K.~Molloy, Q.~Zhang, S.~Rao and T.~Warnow,
+\emph{Using Constrained-INC for large-scale gene tree and species tree
+estimation}, IEEE/ACM Trans. Comput. Biol. Bioinform. \textbf{18}
+(2021), 2--15. \doi{10.1109/TCBB.2020.2990867}.
+
+\bibitem{lockhart}
+P.~J.~Lockhart, M.~A.~Steel, M.~D.~Hendy and D.~Penny,
+\emph{Recovering evolutionary trees under a more realistic model of
+sequence evolution}, Mol. Biol. Evol. \textbf{11} (1994), 605--612.
+\doi{10.1093/oxfordjournals.molbev.a040136}.
+
+\bibitem{ota}
+R.~Ota, P.~J.~Waddell, M.~Hasegawa, H.~Shimodaira and H.~Kishino,
+\emph{Appropriate likelihood ratio tests and marginal distributions
+for evolutionary tree models with constraints on parameters},
+Mol. Biol. Evol. \textbf{17} (2000), 798--803.
+\doi{10.1093/oxfordjournals.molbev.a026358}.
+
+\bibitem{rs}
+S.~Roch and A.~Sly, \emph{Phase transition in the sample complexity
+of likelihood-based phylogeny inference}, Probab. Theory Related
+Fields \textbf{169} (2017), 3--62. \doi{10.1007/s00440-017-0793-x}.
+
+\bibitem{tang}
+D.~Tang, D.~Ye, R.~Jain, A.~Nayyar and P.~Nuzzo, \emph{Posterior
+sampling-based online learning for episodic POMDPs}, 2024.
+\arx{2310.10107v4}.
+
+\bibitem{warnowJC}
+T.~Warnow, \emph{Standard maximum likelihood analyses of alignments
+with gaps can be statistically inconsistent}, PLoS Currents
+\textbf{4} (2012), RRN1308. \doi{10.1371/currents.RRN1308}.
+
+\bibitem{warnow}
+T.~Warnow, \emph{Large-scale multiple sequence alignment and phylogeny
+estimation}, in C.~Chauve, N.~El-Mabrouk and E.~Tannier (eds.),
+\emph{Models and Algorithms for Genome Evolution}, Computational
+Biology \textbf{19}, Springer, 2013, 85--146.
+\doi{10.1007/978-1-4471-5298-9_6}.
+
+\bibitem{whidden}
+C.~Whidden, B.~C.~Claywell, T.~Fisher, A.~F.~Magee, M.~Fourment
+and F.~A.~Matsen IV, \emph{Systematic exploration of the high
+likelihood set of phylogenetic tree topologies}, Syst. Biol.
+\textbf{69} (2020), 280--293. \doi{10.1093/sysbio/syz047}.
+
+\bibitem{lasso}
+C.~Zhang, V.~Dinh and F.~A.~Matsen IV, \emph{Nonbifurcating
+phylogenetic tree inference via the adaptive LASSO}, J. Amer.
+Statist. Assoc. \textbf{116} (2021), 858--873.
+\doi{10.1080/01621459.2020.1778481}.
+
+\bibitem{zrw}
+Q.~Zhang, S.~Rao and T.~Warnow, \emph{New absolute fast converging
+phylogeny estimation methods with improved scalability and accuracy},
+WABI 2018, LIPIcs \textbf{113} (2018), article 8.
+\doi{10.4230/LIPIcs.WABI.2018.8}.
+
+\end{thebibliography}
+\end{document}
